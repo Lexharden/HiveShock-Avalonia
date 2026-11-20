@@ -1,0 +1,34 @@
+{
+  "id": "resident-evil-3",
+  "displayName": "Resident Evil 3 (Recompiled)",
+  "description": "Resident Evil 3: Nemesis (Project RE: Visited, PSXRecomp) con el mod HiveShock: actívalo en el launcher (HiveShock / Mods) y entra en una partida.",
+  "gameHost": "127.0.0.1",
+  "gamePort": 43000,
+  "testPort": 43001,
+  "eventPort": 43002,
+  "protocol": "json-line",
+  "supportsDeathEvents": false,
+  "supportsDeleteSave": false,
+  "supportsRescue": false,
+  "singletonEffects": [
+    "spawn_nemesis",
+    "spawn_boss"
+  ],
+  "enemyEffects": [
+    "spawn_zombie",
+    "spawn_zombie_horde",
+    "spawn_hunter",
+    "spawn_nemesis",
+    "spawn_random_enemy",
+    "spawn_boss"
+  ],
+  "helpNotes": "Los enemigos aparecen cerca de Jill. Con el inventario, una escena o una puerta en pantalla esperan y salen después. Cada sala solo puede crear los enemigos que tiene cargados: un Hunter o Nemesis pedido en una sala de zombis espera a una sala donde sí estén. No abras a la vez otro juego con puente (mismo puerto 43000).",
+  "labels": {
+    "spawn_zombie": "Enemigo — Zombi",
+    "spawn_zombie_horde": "Enemigo — Horda de zombis",
+    "spawn_hunter": "Enemigo elite — Hunter",
+    "spawn_nemesis": "Jefe — Nemesis",
+    "spawn_random_enemy": "Enemigo — Aleatorio",
+    "spawn_boss": "Jefe — Nemesis reforzado"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "spawn_zombie": {
+    "action": "spawn_zombie",
+    "count": 1,
+    "difficulty": 1,
+    "priority": 3,
+    "cooldown": 0,
+    "_params": {
+      "count": { "label": "Cantidad", "unit": "raw", "scale": 1, "min": 1, "max": 8, "step": 1 },
+      "difficulty": { "label": "Dificultad (vida x1 … x4)", "unit": "raw", "scale": 1, "min": 1, "max": 5, "step": 1 },
+      "priority": { "label": "Prioridad", "unit": "raw", "scale": 1, "min": 0, "max": 10, "step": 1 },
+      "cooldown": { "label": "Cooldown (s)", "unit": "raw", "scale": 1, "min": 0, "max": 600, "step": 5 }
+    }
+  },
+  "spawn_zombie_horde": {
+    "action": "spawn_zombie_horde",
+    "count": 4,
+    "difficulty": 1,
+    "priority": 4,
+    "cooldown": 30,
+    "_params": {
+      "count": { "label": "Cantidad", "unit": "raw", "scale": 1, "min": 2, "max": 12, "step": 1 },
+      "difficulty": { "label": "Dificultad (vida x1 … x4)", "unit": "raw", "scale": 1, "min": 1, "max": 5, "step": 1 },
+      "priority": { "label": "Prioridad", "unit": "raw", "scale": 1, "min": 0, "max": 10, "step": 1 },
+      "cooldown": { "label": "Cooldown (s)", "unit": "raw", "scale": 1, "min": 0, "max": 600, "step": 5 }
+    }
+  },
+  "spawn_hunter": {
+    "action": "spawn_hunter",
+    "count": 1,
+    "difficulty": 1,
+    "priority": 5,
+    "cooldown": 30,
+    "_params": {
+      "count": { "label": "Cantidad", "unit": "raw", "scale": 1, "min": 1, "max": 4, "step": 1 },
+      "difficulty": { "label": "Dificultad (vida x1 … x4)", "unit": "raw", "scale": 1, "min": 1, "max": 5, "step": 1 },
+      "priority": { "label": "Prioridad", "unit": "raw", "scale": 1, "min": 0, "max": 10, "step": 1 },
+      "cooldown": { "label": "Cooldown (s)", "unit": "raw", "scale": 1, "min": 0, "max": 600, "step": 5 }
+    }
+  },
+  "spawn_nemesis": {
+    "action": "spawn_nemesis",
+    "difficulty": 1,
+    "priority": 7,
+    "cooldown": 120,
+    "_params": {
+      "difficulty": { "label": "Dificultad (vida x1 … x4)", "unit": "raw", "scale": 1, "min": 1, "max": 5, "step": 1 },
+      "priority": { "label": "Prioridad", "unit": "raw", "scale": 1, "min": 0, "max": 10, "step": 1 },
+      "cooldown": { "label": "Cooldown (s)", "unit": "raw", "scale": 1, "min": 0, "max": 900, "step": 10 }
+    }
+  },
+  "spawn_random_enemy": {
+    "action": "spawn_random_enemy",
+    "count": 1,
+    "difficulty": 1,
+    "priority": 3,
+    "cooldown": 0,
+    "_params": {
+      "count": { "label": "Cantidad", "unit": "raw", "scale": 1, "min": 1, "max": 6, "step": 1 },
+      "difficulty": { "label": "Dificultad (vida x1 … x4)", "unit": "raw", "scale": 1, "min": 1, "max": 5, "step": 1 },
+      "priority": { "label": "Prioridad", "unit": "raw", "scale": 1, "min": 0, "max": 10, "step": 1 },
+      "cooldown": { "label": "Cooldown (s)", "unit": "raw", "scale": 1, "min": 0, "max": 600, "step": 5 }
+    }
+  },
+  "spawn_boss": {
+    "action": "spawn_boss",
+    "difficulty": 3,
+    "priority": 8,
+    "cooldown": 300,
+    "_params": {
+      "difficulty": { "label": "Dificultad (vida x1 … x4)", "unit": "raw", "scale": 1, "min": 1, "max": 5, "step": 1 },
+      "priority": { "label": "Prioridad", "unit": "raw", "scale": 1, "min": 0, "max": 10, "step": 1 },
+      "cooldown": { "label": "Cooldown (s)", "unit": "raw", "scale": 1, "min": 0, "max": 1800, "step": 30 }
+    }
+  }
+}
