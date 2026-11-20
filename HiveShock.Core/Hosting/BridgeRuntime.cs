@@ -1,3 +1,4 @@
+using System.Text.Json;
 using HiveShock;
 using HiveShock.Configuration;
 using HiveShock.Input;
@@ -178,6 +179,41 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
     /// <summary>Cambió <see cref="SpawnQueue"/> (llega desde el hilo del lector de eventos).</summary>
     public event EventHandler? SpawnQueueChanged;
 
+    /// <summary>
+    /// The game could not run a spawn yet (spawn_waiting: the enemy is not loaded in this room, it stays queued) or
+    /// gave it up (spawn_failed). Without this the viewer's effect seems to do nothing.
+    /// </summary>
+    private static void LogSpawnProblem(GameEventArgs e)
+    {
+        static string? Str(JsonElement d, string name) =>
+            d.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+        if (e.Data is not { } data)
+        {
+            return;
+        }
+
+        var action = Str(data, "action") ?? "?";
+        var user = Str(data, "user");
+        var who = string.IsNullOrWhiteSpace(user) ? "" : $" de {user}";
+        var reason = Str(data, "reason") ?? "";
+        if (string.Equals(e.Event, "spawn_waiting", StringComparison.OrdinalIgnoreCase))
+        {
+            BridgeLog.Info($"{action}{who} en espera: ese enemigo no está cargado en esta sala; saldrá al llegar a una que lo tenga.");
+            return;
+        }
+
+        var text = reason switch
+        {
+            "no_space" => "no hay sitio libre cerca del jugador",
+            "not_resident" => "ese enemigo no está en esta sala",
+            "expired" => "llevaba demasiado tiempo en cola",
+            "em_set_refused" => "el juego no aceptó el enemigo",
+            _ => reason,
+        };
+        BridgeLog.Warn($"{action}{who} no se pudo hacer: {text}.");
+    }
+
     private void OnGameEvent(object? sender, GameEventArgs e)
     {
         if (string.Equals(e.Event, "spawn_queue", StringComparison.OrdinalIgnoreCase))
@@ -195,6 +231,13 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         {
             var action = e.Data is { } rejected && rejected.TryGetProperty("action", out var a) ? a.GetString() : null;
             BridgeLog.Warn($"El juego rechazó un spawn ({action ?? "?"}): la cola de enemigos está llena.");
+            return;
+        }
+
+        if (string.Equals(e.Event, "spawn_waiting", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(e.Event, "spawn_failed", StringComparison.OrdinalIgnoreCase))
+        {
+            LogSpawnProblem(e);
             return;
         }
 

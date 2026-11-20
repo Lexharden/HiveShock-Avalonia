@@ -72,5 +72,39 @@
       "priority": { "label": "Prioridad", "unit": "raw", "scale": 1, "min": 0, "max": 10, "step": 1 },
       "cooldown": { "label": "Cooldown (s)", "unit": "raw", "scale": 1, "min": 0, "max": 1800, "step": 30 }
     }
+  },
+  "heal": {
+    "action": "heal",
+    "value": 100,
+    "_params": {
+      "value": { "label": "Vida (Jill tiene 200)", "unit": "raw", "scale": 1, "min": 10, "max": 200, "step": 10 }
+    }
+  },
+  "full_heal": {
+    "action": "full_heal"
+  },
+  "damage": {
+    "action": "damage",
+    "value": 60,
+    "_params": {
+      "value": { "label": "Daño (nunca mata; deja 1)", "unit": "raw", "scale": 1, "min": 10, "max": 200, "step": 10 }
+    }
+  },
+  "insta_kill": {
+    "action": "insta_kill"
+  },
+  "invincible": {
+    "action": "invincible",
+    "duration": 20,
+    "_params": {
+      "duration": { "label": "Duración (s)", "unit": "raw", "scale": 1, "min": 5, "max": 300, "step": 5 }
+    }
+  },
+  "one_hit_kill": {
+    "action": "one_hit_kill",
+    "duration": 20,
+    "_params": {
+      "duration": { "label": "Duración (s)", "unit": "raw", "scale": 1, "min": 5, "max": 300, "step": 5 }
+    }
   }
 }
