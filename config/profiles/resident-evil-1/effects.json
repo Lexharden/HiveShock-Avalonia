@@ -1,0 +1,108 @@
+{
+  "heal": {
+    "action": "heal",
+    "value": 40,
+    "_params": {
+      "value": {
+        "label": "Vida",
+        "unit": "raw",
+        "scale": 1,
+        "min": 5,
+        "max": 200,
+        "step": 5
+      }
+    }
+  },
+  "heal_full": {
+    "action": "heal_full"
+  },
+  "damage": {
+    "action": "damage",
+    "value": 20,
+    "_params": {
+      "value": {
+        "label": "Vida",
+        "unit": "raw",
+        "scale": 1,
+        "min": 5,
+        "max": 200,
+        "step": 5
+      }
+    }
+  },
+  "danger": {
+    "action": "danger"
+  },
+  "kill": {
+    "action": "kill"
+  },
+  "poison": {
+    "action": "poison"
+  },
+  "poison_lethal": {
+    "action": "poison_lethal"
+  },
+  "cure": {
+    "action": "cure"
+  },
+  "shake": {
+    "action": "shake",
+    "duration": 5,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 30,
+        "step": 1
+      }
+    }
+  },
+  "msg_behind_you": {
+    "action": "message",
+    "value": 0
+  },
+  "msg_itchy_tasty": {
+    "action": "message",
+    "value": 1
+  },
+  "msg_jill_sandwich": {
+    "action": "message",
+    "value": 2
+  },
+  "msg_ammo": {
+    "action": "message",
+    "value": 3
+  },
+  "msg_save": {
+    "action": "message",
+    "value": 4
+  },
+  "msg_run": {
+    "action": "message",
+    "value": 5
+  },
+  "msg_trap": {
+    "action": "message",
+    "value": 6
+  },
+  "msg_good_luck": {
+    "action": "message",
+    "value": 7
+  },
+  "msg_door": {
+    "action": "message",
+    "value": 8
+  },
+  "msg_what": {
+    "action": "message",
+    "value": 9
+  },
+  "restart": {
+    "action": "restart"
+  },
+  "delete_save": {
+    "action": "delete_save"
+  }
+}

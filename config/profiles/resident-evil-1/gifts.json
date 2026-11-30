@@ -1,0 +1,127 @@
+{
+  "_help": "Perfil Resident Evil (PC decomp). Combos: minCount, each. overlay=true muestra chip OBS.",
+  "gifts": [
+    {
+      "gift": "Rose",
+      "also": [
+        "Rosa"
+      ],
+      "id": "5655",
+      "effect": "msg_behind_you",
+      "what": "Cartel BEHIND YOU!"
+    },
+    {
+      "gift": "Heart Me",
+      "id": "7934",
+      "effect": "heal",
+      "what": "Cura 40 de vida"
+    },
+    {
+      "gift": "TikTok",
+      "effect": "msg_itchy_tasty",
+      "what": "Cartel ITCHY. TASTY."
+    },
+    {
+      "gift": "Finger Heart",
+      "id": "5827",
+      "effect": "damage",
+      "what": "Golpe de 20"
+    },
+    {
+      "gift": "GG",
+      "effect": "shake",
+      "what": "Terremoto 5 s"
+    },
+    {
+      "gift": "Doughnut",
+      "effect": "poison",
+      "what": "Envenenado"
+    },
+    {
+      "gift": "Capybara",
+      "id": "14488",
+      "effect": "cure",
+      "what": "Cura el veneno"
+    },
+    {
+      "gift": "Popular Vote",
+      "id": "13651",
+      "effect": "danger",
+      "what": "Te deja en DANGER"
+    },
+    {
+      "gift": "Guardian Wings",
+      "id": "15104",
+      "effect": "heal_full",
+      "what": "Curación completa"
+    },
+    {
+      "gift": "Super Popular",
+      "id": "16690",
+      "effect": "poison_lethal",
+      "what": "Veneno letal: ¡busca una puerta!"
+    },
+    {
+      "gift": "Money Gun",
+      "effect": "kill",
+      "what": "Muerte instantánea"
+    },
+    {
+      "gift": "Galaxy",
+      "effect": "restart",
+      "what": "Reinicio al título (pierdes lo no guardado)"
+    }
+  ],
+  "likes": {
+    "every": 0,
+    "effect": "heal",
+    "what": ""
+  },
+  "follow": {
+    "effect": "msg_good_luck",
+    "what": ""
+  },
+  "share": {
+    "effect": "shake",
+    "what": ""
+  },
+  "chat": {
+    "enabled": false,
+    "prefix": "!",
+    "cooldownSec": 30,
+    "globalGapSec": 2,
+    "commands": {}
+  },
+  "unmappedGifts": "ignore",
+  "giftsByDiamonds": [
+    {
+      "min": 1,
+      "max": 9,
+      "effect": "msg_behind_you"
+    },
+    {
+      "min": 10,
+      "max": 49,
+      "effect": "damage"
+    },
+    {
+      "min": 50,
+      "max": 99,
+      "effect": "poison"
+    },
+    {
+      "min": 100,
+      "max": 199,
+      "effect": "danger"
+    },
+    {
+      "min": 200,
+      "max": 499,
+      "effect": "poison_lethal"
+    },
+    {
+      "min": 500,
+      "effect": "kill"
+    }
+  ]
+}

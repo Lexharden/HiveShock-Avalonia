@@ -123,4 +123,28 @@ public class ShippedProfilesTests
             Assert.True(action != null && SpaghettiKartActions.Contains(action), $"«{id}» envía «{action}», que SpaghettiKart no conoce.");
         }
     }
+
+    // Acciones que acepta el port de Resident Evil (src/game/hiveshock/HiveShockEffects.cpp, hs_apply).
+    // El juego ignora cualquier otra.
+    private static readonly HashSet<string> ResidentEvilActions =
+    [
+        "test", "heal", "heal_full", "damage", "danger", "kill", "poison", "poison_lethal", "cure",
+        "shake", "message", "restart", "delete_save",
+    ];
+
+    [Fact]
+    public void Resident_evil_1_profile_only_sends_actions_that_the_port_knows()
+    {
+        var profile = ProfileStore.LoadFromDirectory(Path.Combine(ProfilesDirectory(), "resident-evil-1"));
+        Assert.Equal(43000, profile.Info.GamePort);
+        Assert.Equal(43002, profile.Info.EventPort);
+        Assert.True(profile.Info.SupportsDeathEvents);
+
+        var effects = EffectCatalog.Load(profile.EffectsPath, profile.Info);
+        foreach (var id in effects.Ids)
+        {
+            var action = effects.Resolve(id, "tester")!["action"]?.ToString();
+            Assert.True(action != null && ResidentEvilActions.Contains(action), $"«{id}» envía «{action}», que el port de Resident Evil no conoce.");
+        }
+    }
 }

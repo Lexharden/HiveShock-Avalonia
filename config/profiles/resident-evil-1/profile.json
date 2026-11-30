@@ -1,0 +1,43 @@
+{
+  "id": "resident-evil-1",
+  "displayName": "Resident Evil (PC decomp)",
+  "description": "Port de Resident Evil 1: OPTIONS > HIVESHOCK y pon HIVESHOCK en ON.",
+  "gameHost": "127.0.0.1",
+  "gamePort": 43000,
+  "testPort": 43001,
+  "eventPort": 43002,
+  "protocol": "json-line",
+  "supportsDeathEvents": true,
+  "supportsDeleteSave": true,
+  "supportsRescue": false,
+  "singletonEffects": [
+    "kill",
+    "restart",
+    "delete_save"
+  ],
+  "enemyEffects": [],
+  "labels": {
+    "heal": "Curar (vida)",
+    "heal_full": "Curación completa (quita el veneno)",
+    "damage": "Daño (con animación de golpe)",
+    "danger": "Dejar en DANGER",
+    "kill": "Muerte instantánea",
+    "poison": "Envenenar (no mata)",
+    "poison_lethal": "Veneno letal (hasta cruzar una puerta)",
+    "cure": "Curar el veneno",
+    "shake": "Terremoto (temblor de pantalla)",
+    "msg_behind_you": "Cartel — BEHIND YOU!",
+    "msg_itchy_tasty": "Cartel — ITCHY. TASTY.",
+    "msg_jill_sandwich": "Cartel — JILL SANDWICH",
+    "msg_ammo": "Cartel — STOP WASTING AMMO!",
+    "msg_save": "Cartel — SAVE YOUR GAME!",
+    "msg_run": "Cartel — RUN!",
+    "msg_trap": "Cartel — IT'S A TRAP!",
+    "msg_good_luck": "Cartel — GOOD LUCK!",
+    "msg_door": "Cartel — DON'T OPEN THAT DOOR!",
+    "msg_what": "Cartel — WHAT IS IT?",
+    "restart": "Reiniciar al título (se pierde lo no guardado)",
+    "delete_save": "Borrar partidas (deja copia .bak)"
+  },
+  "helpNotes": "Abre OPTIONS > HIVESHOCK en el port (título o dentro de la partida) y pon HIVESHOCK en ON. Para el móvil u otro PC activa también ALLOW LAN. Los efectos esperan en cola mientras no controlas al personaje (menús, cinemáticas, puertas). Cada efecto sale en una burbuja con el nombre de quien lo mandó."
+}
