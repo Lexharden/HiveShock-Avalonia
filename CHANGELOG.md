@@ -4,6 +4,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Cualquier color, no solo la paleta
+* Junto a cada paleta de colores de los overlays hay un círculo **«Otro»**: abre un selector con espectro y un campo para escribir el código **#RRGGBB**. La paleta sigue igual para elegir rápido; el color propio se queda marcado y se ve su código.
+* Está en el acento de alertas, contador, metas, panel de regalos y Twitch, en los colores de bits y canjes, y en los colores de número, títulos y nombres de regalo.
+* En la app Android, cada color tiene además **«Cualquier color…»**, que despliega el mismo selector en el editor (el código #RRGGBB ya se podía escribir).
+
 ## [3.3.0] - 2026-12-01
 
 ### Overlays de Twitch con tus efectos

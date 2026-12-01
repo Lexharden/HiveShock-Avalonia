@@ -32,6 +32,7 @@
                 <ColorPaletteResources x:Key="Dark" Accent="#1A6FD1" RegionColor="#0B0E14" ErrorText="#E05656" />
             </FluentTheme.Palettes>
         </FluentTheme>
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
         <StyleInclude Source="/Themes/Controls.axaml" />
     </Application.Styles>
 </Application>

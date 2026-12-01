@@ -219,6 +219,7 @@
                         <ovp:OpacityEditor DataContext="{Binding BoardTransparency}" />
 
                         <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                        <WrapPanel ItemSpacing="12" LineSpacing="8">
                         <ItemsControl ItemsSource="{Binding BoardAccentOptions}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -236,6 +237,8 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                            <ctl:ColorPickerButton Color="{Binding BoardAccentColor}" Known="#FF4F9A,#25D9F5,#7BE35A,#A46BFF,#FF5A4F,#F7F7F7" />
+                        </WrapPanel>
                         <TextBlock Classes="caption" Margin="0,12,0,0" TextWrapping="Wrap"
                                    Text="Título, colores del texto y fondo se comparten con los demás overlays (Overlays para OBS → General). La opacidad de arriba es solo de este panel." />
                     </StackPanel>

@@ -137,7 +137,10 @@
                         <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
                         <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
-                        <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
+                        <WrapPanel ItemSpacing="12" LineSpacing="8">
+                            <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
+                            <ctl:ColorPickerButton Group="{Binding Accent}" />
+                        </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

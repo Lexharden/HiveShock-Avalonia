@@ -520,6 +520,7 @@
                                                         Command="{Binding SetNumberColorCommand}" CommandParameter="#0E1520" />
                                                 <TextBlock Text="Negro" />
                                             </StackPanel>
+                                            <ctl:ColorPickerButton Color="{Binding OverlayNumberColor}" Known="#EBA00A,#075BAA,#F7F7F7,#0E1520" />
                                         </WrapPanel>
                                         <TextBlock Classes="fieldLabel" Text="Títulos" />
                                         <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
@@ -543,6 +544,7 @@
                                                         Command="{Binding SetTitleColorCommand}" CommandParameter="#0E1520" />
                                                 <TextBlock Text="Negro" />
                                             </StackPanel>
+                                            <ctl:ColorPickerButton Color="{Binding OverlayTitleColor}" Known="#EBA00A,#F7F7F7,#0E1520" />
                                         </WrapPanel>
                                         <TextBlock Classes="fieldLabel" Text="Nombres de regalo" />
                                         <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,14">
@@ -566,6 +568,7 @@
                                                         Command="{Binding SetGiftColorCommand}" CommandParameter="#0E1520" />
                                                 <TextBlock Text="Negro" />
                                             </StackPanel>
+                                            <ctl:ColorPickerButton Color="{Binding OverlayGiftColor}" Known="#EBA00A,#F7F7F7,#0E1520" />
                                         </WrapPanel>
 
                                         <TextBlock Classes="overline" Text="POSICIÓN Y FONDO" Margin="0,0,0,10" />
