@@ -85,6 +85,15 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Studio.RefreshWebStatus();
         Overlays.PublishWeb(Prefs, Runtime.DeathCounter, Gifts.Models, Runtime.Goals.Snapshots());
         Runtime.Overlay.AlertRaised += OnOverlayAlert;
+        Runtime.Overlay.TwitchRaised += OnOverlayTwitch;
+        Overlays.TwitchAlertsClosedByUser += () =>
+        {
+            Studio.ShowTwitchAlertsOnStream = false;
+        };
+        Overlays.TwitchBoardClosedByUser += () =>
+        {
+            Studio.ShowTwitchBoardOnStream = false;
+        };
         Overlays.CounterClosedByUser += () =>
         {
             Studio.ShowCounterOnStream = false;
@@ -271,6 +280,16 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         if (Prefs.AlertOverlayEnabled)
         {
             Overlays.ShowAlerts(Prefs);
+        }
+
+        if (Prefs.TwitchAlertOverlayEnabled)
+        {
+            Overlays.ShowTwitchAlerts(Prefs);
+        }
+
+        if (Prefs.TwitchBoardOverlayEnabled)
+        {
+            Overlays.ShowTwitchBoard(Prefs);
         }
     }
 
@@ -735,6 +754,29 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         });
 
     /// <summary>
+    /// Bits o canje de puntos: alerta de Twitch y, para el panel, suma al registro de la sesión (que se guarda para
+    /// que la meta de bits sobreviva a un reinicio).
+    /// </summary>
+    private void OnOverlayTwitch(object? sender, OverlayTwitchEventArgs e) =>
+        Dispatch(() =>
+        {
+            Overlays.PushTwitch(e.Kind, e.User, e.Amount, e.Title, e.Message);
+            RecordTwitch(e.Kind, e.User, e.Amount, e.Title);
+        });
+
+    /// <summary>Anota bits o un canje en el panel de Twitch, lo guarda y lo publica.</summary>
+    public void RecordTwitch(string kind, string user, int amount, string title)
+    {
+        var tally = Prefs.ResolveTwitchTally();
+        tally = kind == HiveShock.Overlays.TwitchOverlayKinds.Redeem
+            ? tally.AddRedeem(user, title, amount)
+            : tally.AddCheer(user, amount);
+        Prefs.TwitchTally = tally;
+        Prefs.Save();
+        Overlays.RefreshTwitchTally(tally);
+    }
+
+    /// <summary>
     /// Llega desde cualquier hilo. No repinta por cada línea (unir 500 líneas en el hilo de la interfaz cientos de
     /// veces por segundo la frena en pleno directo): las acumula y <see cref="FlushLog"/> las vuelca juntas.
     /// </summary>
@@ -846,6 +888,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Overlays.CloseAll(Prefs);
         Runtime.Overlay.GiftReceived -= OnOverlayGift;
         Runtime.Overlay.AlertRaised -= OnOverlayAlert;
+        Runtime.Overlay.TwitchRaised -= OnOverlayTwitch;
         Runtime.Ports.Changed -= OnPortsChanged;
         Runtime.Guard.PausedChanged -= OnViewerPauseChanged;
         BridgeLog.Logged -= OnLogged;

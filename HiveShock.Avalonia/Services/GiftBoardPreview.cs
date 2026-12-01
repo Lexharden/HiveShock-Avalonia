@@ -44,3 +44,16 @@ public sealed record AlertRequest(string Kind, string User, string Title, int Co
     public static AlertRequest Create(string kind, string user, string title, int count, string? image, int? diamonds) =>
         new(kind, user, title, Math.Max(1, count), image, diamonds, Guid.NewGuid());
 }
+
+/// <summary>Diseño con el que se pintan las alertas de Twitch.</summary>
+public sealed record TwitchAlertLook(TwitchAlertDesign Design, UiPreferences Look, double Scale, int Version);
+
+/// <summary>Una alerta de Twitch (bits o canje). El Guid la distingue aunque se repita.</summary>
+public sealed record TwitchAlertRequest(string Kind, string User, int Amount, string Title, string Message, Guid Nonce)
+{
+    public static TwitchAlertRequest Create(string kind, string user, int amount, string? title = null, string? message = null) =>
+        new(kind, user, Math.Max(0, amount), title ?? "", message ?? "", Guid.NewGuid());
+}
+
+/// <summary>Lo que pinta el panel de Twitch: bits, top y canjes, con su diseño.</summary>
+public sealed record TwitchBoardPreview(TwitchTally Tally, TwitchBoardDesign Design, UiPreferences Look, double Scale, int Version);

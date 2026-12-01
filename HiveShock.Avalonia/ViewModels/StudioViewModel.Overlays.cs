@@ -15,6 +15,8 @@ public sealed partial class StudioViewModel
     [ObservableProperty] private bool _showGiftsOnStream;
     [ObservableProperty] private bool _showGoalsOnStream;
     [ObservableProperty] private bool _showAlertsOnStream;
+    [ObservableProperty] private bool _showTwitchAlertsOnStream;
+    [ObservableProperty] private bool _showTwitchBoardOnStream;
     [ObservableProperty] private double _overlayScale = 1.5;
     [ObservableProperty] private string _counterTitleText = "";
     [ObservableProperty] private string _giftsTitleText = "Regalos";
@@ -141,6 +143,8 @@ public sealed partial class StudioViewModel
         CounterDesigner?.RefreshPreview();
         GoalDesigner?.RefreshPreview();
         AlertDesigner?.RefreshPreview();
+        TwitchAlertDesigner?.RefreshPreview();
+        TwitchBoardDesigner?.RefreshPreview();
     }
 
     private void NotifyPreview()
@@ -231,6 +235,8 @@ public sealed partial class StudioViewModel
         ShowGiftsOnStream = _shell.Prefs.GiftOverlayEnabled;
         ShowGoalsOnStream = _shell.Prefs.GoalOverlayEnabled;
         ShowAlertsOnStream = _shell.Prefs.AlertOverlayEnabled;
+        ShowTwitchAlertsOnStream = _shell.Prefs.TwitchAlertOverlayEnabled;
+        ShowTwitchBoardOnStream = _shell.Prefs.TwitchBoardOverlayEnabled;
         OverlayScale = _shell.Prefs.ResolveOverlayScale();
         var resolvedTitle = _shell.Prefs.ResolveOverlayTitle();
         CounterTitleText = resolvedTitle;
@@ -395,6 +401,44 @@ public sealed partial class StudioViewModel
         else
         {
             _shell.Overlays.HideAlerts(_shell.Prefs);
+        }
+    }
+
+    partial void OnShowTwitchAlertsOnStreamChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        _shell.Prefs.TwitchAlertOverlayEnabled = value;
+        _shell.Prefs.Save();
+        if (value)
+        {
+            _shell.Overlays.ShowTwitchAlerts(_shell.Prefs);
+        }
+        else
+        {
+            _shell.Overlays.HideTwitchAlerts(_shell.Prefs);
+        }
+    }
+
+    partial void OnShowTwitchBoardOnStreamChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        _shell.Prefs.TwitchBoardOverlayEnabled = value;
+        _shell.Prefs.Save();
+        if (value)
+        {
+            _shell.Overlays.ShowTwitchBoard(_shell.Prefs);
+        }
+        else
+        {
+            _shell.Overlays.HideTwitchBoard(_shell.Prefs);
         }
     }
 

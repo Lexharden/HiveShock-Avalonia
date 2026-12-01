@@ -192,7 +192,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
                 _router.HandleChat(viewer, text, ct);
             },
             viewer => _router.HandleFollow(viewer, ct),
-            (viewer, bits) => _router.HandleCheer(viewer, bits, ct),
+            (viewer, bits, message) => _router.HandleCheer(viewer, bits, ct, message),
             () =>
             {
                 onLive();

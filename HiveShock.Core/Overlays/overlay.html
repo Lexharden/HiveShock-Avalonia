@@ -229,6 +229,53 @@
   @keyframes picIn { from { transform: scale(0) rotate(-25deg); } to { transform: none; } }
   @keyframes glowPulse { 0%, 100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
 
+  .alert .msg { color: var(--gift); opacity: .9; font-size: calc(19px * var(--scale)); font-style: italic; font-weight: 600;
+    max-width: calc(560px * var(--scale)); line-height: 1.25; margin-top: calc(4px * var(--scale)); }
+  .alert.a-minimal .msg { display: none; }
+  .alert .n.cost { display: inline-flex; align-items: center; gap: calc(5px * var(--scale)); }
+  .alert .n.cost .ico { width: .9em; height: .9em; filter: none; }
+
+  /* ---- Panel de Twitch ---- */
+  .tw { --hl-accent: #9146FF; --bar: 10px; display: inline-flex; flex-direction: column; gap: calc(14px * var(--scale));
+    border-radius: calc(18px * var(--scale)); padding: calc(14px * var(--scale)); max-width: 100%; }
+  .tw.row { flex-direction: row; align-items: stretch; }
+  .tw .blk { display: flex; flex-direction: column; gap: calc(8px * var(--scale)); min-width: calc(240px * var(--scale));
+    padding: calc(12px * var(--scale)) calc(14px * var(--scale)); border-radius: calc(14px * var(--scale)); box-sizing: border-box;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 50%), rgba(0, 0, 0, .18);
+    border: 1px solid var(--card-border); transition: box-shadow .3s, border-color .3s; }
+  .nobg .tw .blk { background: transparent; border-color: transparent; }
+  .tw .bt { display: flex; align-items: center; gap: calc(8px * var(--scale)); color: var(--title); font-size: var(--title-size);
+    font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .tw .bt .ico { width: 1.15em; height: 1.15em; color: var(--hl-accent); }
+  .tw .gnum { color: var(--number); font-size: calc(var(--number-size) * .42); font-weight: 900; line-height: 1.05;
+    font-variant-numeric: tabular-nums; text-shadow: 0 2px 8px rgba(0, 0, 0, .45); display: flex; align-items: baseline; gap: calc(10px * var(--scale)); }
+  .tw .gnum .pct { color: var(--hl-accent); font-size: calc(var(--title-size) * 1.05); font-weight: 800; }
+  .tw .bar { position: relative; height: var(--bar); border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+  .tw .bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
+    background: linear-gradient(90deg, var(--bar-soft, var(--accent-soft)), var(--bar-color, var(--hl-accent)));
+    transition: width .9s cubic-bezier(.2, .9, .3, 1); }
+  .tw.shine .bar > i::after { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .55) 50%, transparent 80%); background-size: 200% 100%;
+    animation: barShine 2.4s linear infinite; }
+  .tw .last { color: var(--title); font-size: calc(var(--title-size) * .85); }
+  .tw .last b { color: var(--gift); }
+  .tw .list { display: flex; flex-direction: column; gap: calc(6px * var(--scale)); }
+  .tw .it { display: flex; align-items: center; gap: calc(10px * var(--scale)); color: var(--gift); font-size: var(--gift-size); font-weight: 700; }
+  .tw .it .rk { width: calc(26px * var(--scale)); height: calc(26px * var(--scale)); border-radius: 50%; display: grid; place-items: center;
+    flex: none; font-size: calc(var(--gift-size) * .85); font-weight: 900; color: #111; background: rgba(255, 255, 255, .55); }
+  .tw .it .rk.r1 { background: linear-gradient(160deg, #FFE27A, #E0A400); }
+  .tw .it .rk.r2 { background: linear-gradient(160deg, #F2F4F7, #A9B1BC); }
+  .tw .it .rk.r3 { background: linear-gradient(160deg, #F3B58A, #B8682F); }
+  .tw .it .u { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tw .it .sub { color: var(--title); font-weight: 600; }
+  .tw .it .v { display: inline-flex; align-items: center; gap: 4px; color: var(--hl-accent); font-weight: 900; font-variant-numeric: tabular-nums;
+    background: rgba(0, 0, 0, .32); border-radius: 999px; padding: 1px 9px 1px 6px; flex: none; }
+  .tw .it .v .ico { width: 1em; height: 1em; filter: none; }
+  .tw .it.new { animation: slideIn .6s cubic-bezier(.2, 1.1, .35, 1) both; }
+  .tw .none { color: var(--title); font-size: calc(var(--title-size) * .85); opacity: .8; }
+  .tw .blk.celebrate { border-color: var(--hl-accent); box-shadow: 0 0 0 2px var(--hl-accent), 0 0 calc(34px * var(--scale)) var(--accent-glow); }
+  .tw .blk.celebrate .gnum { animation: cPop .5s cubic-bezier(.2, 1.4, .4, 1) 3; }
+
   /* ---- Confeti ---- */
   .confetti { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 50; }
   .confetti i { position: absolute; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
@@ -248,7 +295,8 @@
   var key = q.get('k') || '';
   var withKey = function (u) { return key ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(key) : u; };
   var root = document.getElementById('root');
-  var state = { look: null, counter: null, gifts: null, goals: null, board: null, counterDesign: null, goalDesign: null, alertDesign: null };
+  var state = { look: null, counter: null, gifts: null, goals: null, board: null, counterDesign: null, goalDesign: null, alertDesign: null,
+    twitchAlertDesign: null, twitchBoardDesign: null, twitchTally: null };
 
   function rgba(hex, op) {
     var m = /^#([0-9a-f]{6})$/i.exec((hex || '').trim());
@@ -294,6 +342,7 @@
     if (kind === 'contador') counter.render();
     else if (kind === 'regalos') board.rebuild();
     else if (kind === 'metas') goals.render();
+    else if (kind === 'twitch-panel') twitchPanel.render();
   }
 
   // Iconos vectoriales (los mismos trazos que la ventana nativa).
@@ -301,7 +350,10 @@
     heart: '<path d="M12,21 C12,21 3,15.5 2,10 C1.3,6.3 3.8,3.5 7,3.5 C9.2,3.5 11,5 12,6.6 C13,5 14.8,3.5 17,3.5 C20.2,3.5 22.7,6.3 22,10 C21,15.5 12,21 12,21 Z"/>',
     skull: '<path fill-rule="evenodd" d="M12,2 C6.5,2 3,5.8 3,10.5 C3,13.4 4.4,15.6 6.5,16.8 L6.5,20 C6.5,21.1 7.4,22 8.5,22 L15.5,22 C16.6,22 17.5,21.1 17.5,20 L17.5,16.8 C19.6,15.6 21,13.4 21,10.5 C21,5.8 17.5,2 12,2 Z M8.5,9 C9.9,9 11,10.1 11,11.5 C11,12.9 9.9,14 8.5,14 C7.1,14 6,12.9 6,11.5 C6,10.1 7.1,9 8.5,9 Z M15.5,9 C16.9,9 18,10.1 18,11.5 C18,12.9 16.9,14 15.5,14 C14.1,14 13,12.9 13,11.5 C13,10.1 14.1,9 15.5,9 Z"/>',
     star: '<path d="M12,2 L14.9,8.6 L22,9.3 L16.6,14 L18.2,21 L12,17.3 L5.8,21 L7.4,14 L2,9.3 L9.1,8.6 Z"/>',
-    gift: '<path d="M3,10 L21,10 L21,13 L3,13 Z M4.5,13 L19.5,13 L19.5,21 L4.5,21 Z M11,10 L13,10 L13,21 L11,21 Z M12,10 C10,7 6,5.5 6,8 C6,9.5 9,10 12,10 C15,10 18,9.5 18,8 C18,5.5 14,7 12,10 Z"/>'
+    gift: '<path d="M3,10 L21,10 L21,13 L3,13 Z M4.5,13 L19.5,13 L19.5,21 L4.5,21 Z M11,10 L13,10 L13,21 L11,21 Z M12,10 C10,7 6,5.5 6,8 C6,9.5 9,10 12,10 C15,10 18,9.5 18,8 C18,5.5 14,7 12,10 Z"/>',
+    gem: '<path d="M12,2 L20.5,8.5 L12,22 L3.5,8.5 Z"/><path fill="rgba(255,255,255,.42)" d="M12,2 L12,9 L3.5,8.5 Z M12,9 L12,22 L3.5,8.5 Z"/><path fill="rgba(0,0,0,.18)" d="M12,9 L20.5,8.5 L12,22 Z"/>',
+    points: '<path fill-rule="evenodd" d="M12,2 A10,10 0 1,1 11.99,2 Z M12,5.5 A6.5,6.5 0 1,0 12.01,5.5 Z"/><path d="M12,8.2 L13.1,10.9 L15.8,12 L13.1,13.1 L12,15.8 L10.9,13.1 L8.2,12 L10.9,10.9 Z"/>',
+    trophy: '<path d="M7,3 L17,3 L17,5 L21,5 L21,8 C21,10.5 19.2,12.4 16.6,12.9 C15.9,14.6 14.4,15.8 13,16.1 L13,19 L17,19 L17,21 L7,21 L7,19 L11,19 L11,16.1 C9.6,15.8 8.1,14.6 7.4,12.9 C4.8,12.4 3,10.5 3,8 L3,5 L7,5 Z M5,7 L5,8 C5,9.3 5.8,10.4 7,10.8 L7,7 Z M17,7 L17,10.8 C18.2,10.4 19,9.3 19,8 L19,7 Z"/>'
   };
   function icon(name, cls) {
     var span = el('span', 'ico' + (cls ? ' ' + cls : ''));
@@ -319,6 +371,19 @@
     node.style.setProperty('--accent-glow', rgba(accent, 0.5));
   }
   function boxed() { return !!(state.look && state.look.showBackground && q.get('fondo') !== '0'); }
+  // Opacidad del overlay entero (?opacidad=0.8 manda sobre la de la app).
+  function opacityOf(d) {
+    var o = num('opacidad', 0.1, 1);
+    if (o !== null) return o;
+    return d && d.opacity > 0 ? Math.max(0.1, Math.min(1, d.opacity)) : 1;
+  }
+  // Fondo de las tarjetas: la opacidad propia del overlay o la general (con un mínimo para las alertas).
+  function paintBg(node, d, min) {
+    var l = state.look; if (!l) return;
+    var op = d && d.backgroundOpacity > 0 ? d.backgroundOpacity : Math.max(l.backgroundOpacity, min || 0);
+    node.style.setProperty('--card-bg', rgba(l.cardColor, op));
+    node.style.setProperty('--card-border', rgba(l.borderColor, op));
+  }
 
   // Confeti que sale de un elemento (o del centro de la pantalla).
   function confetti(from, accent) {
@@ -358,6 +423,8 @@
       root.textContent = '';
       var box = el('div', 'counter c-' + d.style);
       paintAccent(box, accentOf(d));
+      paintBg(box, d);
+      root.style.opacity = opacityOf(d);
       if (boxed() && d.style !== 'minimal') box.classList.add('boxed');
       if (d.warnAt > 0 && c.value <= d.warnAt) box.classList.add('warn');
       var ic = d.icon === 'auto' ? (c.lives ? 'heart' : 'skull') : d.icon;
@@ -467,6 +534,8 @@
       root.textContent = '';
       var box = el('div', 'goals t-' + d.transition + (d.barShine ? ' shine' : ''));
       paintAccent(box, accentOf(d));
+      paintBg(box, d);
+      root.style.opacity = opacityOf(d);
       box.style.setProperty('--bar', d.barThickness + 'px');
       box.style.setProperty('--t', (d.transition === 'none' ? 0 : d.transitionMs) + 'ms');
       if (boxed()) box.classList.add('boxed');
@@ -542,9 +611,234 @@
     return { render: render };
   })();
 
+  // Aviso sonoro corto (solo web: OBS lo mezcla con la fuente de navegador).
+  var audioCtx = null;
+  function tones(notes, volume, type) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      notes.forEach(function (f, i) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + i * 0.12;
+        o.type = type || 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.01, volume * 0.5), t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.4);
+      });
+    } catch (e) { /* sin audio */ }
+  }
+  // Niveles de los bits, como las gemas de Twitch (mismos valores que BitsTier en Core).
+  var TIERS = [[10000, '#F43021'], [5000, '#0099FE'], [1000, '#1DB2A5'], [100, '#9C3EE8'], [1, '#979797']];
+  function tierColor(bits) {
+    for (var i = 0; i < TIERS.length; i++) if (bits >= TIERS[i][0]) return TIERS[i][1];
+    return TIERS[TIERS.length - 1][1];
+  }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  // ---- Alertas de Twitch (bits y puntos del canal) ----
+  var twitchAlerts = (function () {
+    var queue = [], showing = false;
+    var allowed = q.get('tipos') ? q.get('tipos').split(',') : null;
+    function design() {
+      var d = Object.assign({ position: 'top', style: 'banner', enter: 'pop', durationSeconds: 6, iconSize: 84, showBits: true,
+        showRedemptions: true, minBits: 0, bigBits: 1000, minCost: 0, bitsText: 'envió {bits} bits', redeemText: 'canjeó {reward}',
+        showMessage: true, showCost: true, tierColors: true, bitsColor: '', redeemColor: '', sound: false, volume: 0.5 },
+        state.twitchAlertDesign || {});
+      var s = num('duracion', 2, 30); if (s !== null) d.durationSeconds = s;
+      if (q.get('sonido') === '1') d.sound = true;
+      if (q.get('sonido') === '0') d.sound = false;
+      if (['top', 'center', 'bottom'].indexOf(q.get('posicion')) >= 0) d.position = q.get('posicion');
+      if (['banner', 'card', 'minimal'].indexOf(q.get('estilo')) >= 0) d.style = q.get('estilo');
+      return d;
+    }
+    function accepts(a, d) {
+      if (allowed && allowed.indexOf(a.kind) < 0) return false;
+      if (a.kind === 'bits') return d.showBits && a.amount > 0 && a.amount >= d.minBits;
+      if (a.kind === 'redeem') return d.showRedemptions && a.amount >= d.minCost;
+      return false;
+    }
+    function accent(a, d) {
+      if (a.kind === 'redeem') return d.redeemColor || '#9146FF';
+      return d.tierColors ? tierColor(a.amount) : (d.bitsColor || accentOf(null));
+    }
+    function line(a, d) {
+      var t = a.kind === 'redeem' ? d.redeemText : d.bitsText;
+      return t.replace(/\{bits\}/gi, fmt(a.amount)).replace(/\{cost\}/gi, fmt(a.amount))
+        .replace(/\{reward\}/gi, a.title || 'una recompensa');
+    }
+    // Quita los «cheermotes» (Cheer100, Kappa50…) del mensaje: ya se cuentan en los bits.
+    function clean(m) {
+      var t = String(m || '').replace(/(^|[^\w])[A-Za-z]+\d+(?=$|[^\w])/g, '$1 ').replace(/\s+/g, ' ').trim();
+      return t.length > 140 ? t.slice(0, 140).trim() + '…' : t;
+    }
+    function next() {
+      if (showing || !queue.length) return;
+      showing = true;
+      var a = queue.shift(), d = design();
+      var big = a.kind === 'bits' && d.bigBits > 0 && a.amount >= d.bigBits;
+      var color = accent(a, d);
+      var host = document.getElementById('alerts');
+      host.className = 'p-' + d.position;
+      host.style.opacity = opacityOf(d);
+      var box = el('div', 'alert a-' + d.style + ' e-' + d.enter + (big ? ' big' : ''));
+      paintAccent(box, color);
+      paintBg(box, d, 0.85);
+      box.style.setProperty('--img', d.iconSize * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1) + 'px');
+      var pic = el('div', 'pic');
+      pic.appendChild(icon(a.kind === 'redeem' ? 'points' : 'gem'));
+      box.appendChild(pic);
+      var txt = el('div', 'txt');
+      txt.appendChild(el('div', 'who', a.user || 'Alguien'));
+      var what = el('div', 'what');
+      what.appendChild(el('span', '', line(a, d)));
+      if (a.kind === 'redeem' && d.showCost && a.amount > 0 && !/\{cost\}/i.test(d.redeemText)) {
+        var pill = el('span', 'n cost');
+        pill.appendChild(icon('points'));
+        pill.appendChild(document.createTextNode(fmt(a.amount)));
+        what.appendChild(pill);
+      }
+      txt.appendChild(what);
+      var msg = a.kind === 'bits' ? clean(a.message) : String(a.message || '').trim();
+      if (d.showMessage && msg) txt.appendChild(el('div', 'msg', '“' + msg + '”'));
+      box.appendChild(txt);
+      host.appendChild(box);
+      if (d.sound) {
+        tones(a.kind === 'redeem' ? [784, 988] : (big ? [880, 1175, 1568] : [880, 1175]), d.volume,
+          a.kind === 'redeem' ? 'triangle' : 'sine');
+      }
+      if (big) setTimeout(function () { confetti(box, color); }, 250);
+      var ms = d.durationSeconds * 1000 * (big ? 1.5 : 1);
+      setTimeout(function () { box.classList.add('out'); }, ms - 450);
+      setTimeout(function () { box.remove(); showing = false; next(); }, ms);
+    }
+    function push(a) {
+      if (!accepts(a, design())) return;
+      queue.push(a);
+      if (queue.length > 20) queue.shift();
+      next();
+    }
+    return { push: push };
+  })();
+
+  // ---- Panel de Twitch: meta de bits, top y últimos canjes ----
+  var twitchPanel = (function () {
+    var lastTotal = null, seenTop = null, seenRedeems = null;
+    function design() {
+      var d = Object.assign({ layout: 'column', showGoal: true, goalTitle: 'Meta de bits', goalTarget: 1000, goalOverflow: true,
+        showTop: true, topTitle: 'Top bits', topCount: 3, showRedeems: true, redeemTitle: 'Últimos canjes', redeemCount: 3,
+        showCost: true, barThickness: 10, barShine: true, tierColors: false, celebrate: 'confetti', accentColor: '' },
+        state.twitchBoardDesign || {});
+      var m = num('meta', 1, 10000000); if (m !== null) d.goalTarget = Math.round(m);
+      if (q.get('disposicion') === 'fila') d.layout = 'row';
+      if (q.get('disposicion') === 'columna') d.layout = 'column';
+      if (q.get('bloques')) {
+        var b = q.get('bloques').split(',');
+        d.showGoal = b.indexOf('meta') >= 0; d.showTop = b.indexOf('top') >= 0; d.showRedeems = b.indexOf('canjes') >= 0;
+      }
+      return d;
+    }
+    function title(text, ic) {
+      var t = el('div', 'bt');
+      t.appendChild(icon(ic));
+      t.appendChild(el('span', '', text));
+      return t;
+    }
+    function value(n, ic) {
+      var v = el('span', 'v');
+      v.appendChild(icon(ic));
+      v.appendChild(document.createTextNode(fmt(n)));
+      return v;
+    }
+    function render() {
+      var d = design(), t = state.twitchTally || { bitsTotal: 0, top: [], redeems: [] };
+      var accent = d.accentColor || '#9146FF';
+      root.textContent = '';
+      root.style.opacity = opacityOf(d);
+      var box = el('div', 'tw' + (d.layout === 'row' ? ' row' : '') + (d.barShine ? ' shine' : ''));
+      paintAccent(box, accent);
+      paintBg(box, d);
+      box.style.setProperty('--bar', d.barThickness + 'px');
+      if (boxed()) box.classList.add('boxed');
+      var total = t.bitsTotal || 0, goalBlock = null;
+      if (d.showGoal) {
+        goalBlock = el('div', 'blk');
+        goalBlock.appendChild(title(d.goalTitle, 'gem'));
+        var f = Math.max(0, Math.min(1, total / d.goalTarget));
+        var was = lastTotal === null || !state.twitchTally ? f : Math.max(0, Math.min(1, lastTotal / d.goalTarget));
+        var shown = d.goalOverflow ? total : Math.min(total, d.goalTarget);
+        var pct = Math.floor(total * 100 / d.goalTarget);
+        if (!d.goalOverflow) pct = Math.min(100, pct);
+        var nums = el('div', 'gnum', fmt(shown) + ' / ' + fmt(d.goalTarget));
+        nums.appendChild(el('span', 'pct', pct + '%'));
+        goalBlock.appendChild(nums);
+        var bar = el('div', 'bar'), fill = el('i');
+        var bc = d.tierColors ? tierColor(Math.max(1, total)) : accent;
+        bar.style.setProperty('--bar-color', bc);
+        bar.style.setProperty('--bar-soft', rgba(bc, 0.35));
+        fill.style.width = was * 100 + '%';
+        bar.appendChild(fill);
+        goalBlock.appendChild(bar);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.width = f * 100 + '%'; }); });
+        if (t.lastUser && t.lastBits > 0) {
+          var last = el('div', 'last', 'Último: ');
+          last.appendChild(el('b', '', t.lastUser));
+          last.appendChild(document.createTextNode(' · ' + fmt(t.lastBits) + ' bits'));
+          goalBlock.appendChild(last);
+        }
+        box.appendChild(goalBlock);
+      }
+      if (d.showTop) {
+        var top = el('div', 'blk');
+        top.appendChild(title(d.topTitle, 'trophy'));
+        var list = el('div', 'list'), rows = (t.top || []).slice(0, d.topCount), keys = {};
+        if (!rows.length) list.appendChild(el('div', 'none', 'Aún no hay bits'));
+        rows.forEach(function (c, i) {
+          var key = c.user + '|' + c.bits;
+          keys[key] = 1;
+          var it = el('div', 'it' + (seenTop && !seenTop[key] ? ' new' : ''));
+          it.appendChild(el('span', 'rk' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1)));
+          it.appendChild(el('span', 'u', c.user));
+          it.appendChild(value(c.bits, 'gem'));
+          list.appendChild(it);
+        });
+        seenTop = keys;
+        top.appendChild(list);
+        box.appendChild(top);
+      }
+      if (d.showRedeems) {
+        var rb = el('div', 'blk');
+        rb.appendChild(title(d.redeemTitle, 'points'));
+        var rl = el('div', 'list'), reds = (t.redeems || []).slice(0, d.redeemCount), rk = {};
+        if (!reds.length) rl.appendChild(el('div', 'none', 'Aún no hay canjes'));
+        reds.forEach(function (r) {
+          var key = r.user + '|' + r.reward + '|' + r.at;
+          rk[key] = 1;
+          var it = el('div', 'it' + (seenRedeems && !seenRedeems[key] ? ' new' : ''));
+          var who = el('span', 'u', r.user);
+          who.appendChild(el('span', 'sub', ' · ' + r.reward));
+          it.appendChild(who);
+          if (d.showCost && r.cost > 0) it.appendChild(value(r.cost, 'points'));
+          rl.appendChild(it);
+        });
+        seenRedeems = rk;
+        rb.appendChild(rl);
+        box.appendChild(rb);
+      }
+      if (!box.childNodes.length) box.appendChild(el('div', 'none', 'Activa algún bloque del panel de Twitch.'));
+      root.appendChild(box);
+      // Sin datos aún (al abrir llega antes el diseño que los bits) no se compara: recargar la fuente no celebra.
+      if (!state.twitchTally) return;
+      if (goalBlock && lastTotal !== null && lastTotal < d.goalTarget && total >= d.goalTarget && d.celebrate !== 'none') {
+        goalBlock.classList.add('celebrate');
+        setTimeout(function () { goalBlock.classList.remove('celebrate'); }, 3000);
+        if (d.celebrate === 'confetti') setTimeout(function () { confetti(goalBlock, accent); }, 200);
+      }
+      lastTotal = total;
+    }
+    return { render: render };
+  })();
+
   // ---- Alertas ----
   var alerts = (function () {
-    var queue = [], showing = false, audio = null;
+    var queue = [], showing = false;
     var allowed = q.get('tipos') ? q.get('tipos').split(',') : null;
     function design() {
       var d = Object.assign({ position: 'top', style: 'banner', enter: 'drop', durationSeconds: 6, imageSize: 84, showGifts: true,
@@ -564,19 +858,7 @@
       if (!d.showGifts) return false;
       return d.minDiamonds <= 0 || !a.diamonds || total(a) >= d.minDiamonds;
     }
-    function chime(big, d) {
-      if (!d.sound) return;
-      try {
-        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-        (big ? [660, 880, 1320] : [660, 880]).forEach(function (f, i) {
-          var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.14;
-          o.type = 'sine'; o.frequency.value = f;
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.01, d.volume * 0.5), t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-          o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.4);
-        });
-      } catch (e) { /* sin audio */ }
-    }
+    function chime(big, d) { if (d.sound) tones(big ? [660, 880, 1320] : [660, 880], d.volume, 'sine'); }
     function line(a, d) {
       var t = a.kind === 'follow' ? d.followText : d.giftText;
       return t.replace(/\{gift\}/gi, a.title || '').replace(/\{count\}/gi, String(Math.max(1, a.count || 1)));
@@ -588,8 +870,10 @@
       var big = a.kind === 'gift' && d.bigDiamonds > 0 && a.diamonds > 0 && total(a) >= d.bigDiamonds;
       var host = document.getElementById('alerts');
       host.className = 'p-' + d.position;
+      host.style.opacity = opacityOf(d);
       var box = el('div', 'alert a-' + d.style + ' e-' + d.enter + (big ? ' big' : ''));
       paintAccent(box, accentOf(d));
+      paintBg(box, d, 0.85);
       box.style.setProperty('--img', d.imageSize * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1) + 'px');
       var pic = el('div', 'pic');
       if (a.image) {
@@ -769,6 +1053,8 @@
       root.textContent = '';
       var accent = cfg.accentColor || (state.look && state.look.accentColor) || '#EBA00A';
       var box = el('div', 'board t-' + cfg.transition + (cfg.idleFloat ? ' float' : ''));
+      paintBg(box, cfg);
+      root.style.opacity = opacityOf(cfg);
       if (state.look && state.look.showBackground && q.get('fondo') !== '0' && cfg.cardStyle !== 'icon') box.classList.add('boxed');
       var s = box.style;
       var sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1;
@@ -855,6 +1141,10 @@
     on('alertDesign', function (d) { state.alertDesign = d; });
     on('hit', function (d) { if (kind === 'regalos') board.hit(d); });
     on('alert', function (d) { if (kind === 'alertas') alerts.push(d); });
+    on('twitchAlertDesign', function (d) { state.twitchAlertDesign = d; });
+    on('twitchAlert', function (d) { if (kind === 'twitch') twitchAlerts.push(d); });
+    on('twitchBoardDesign', mine('twitch-panel', 'twitchBoardDesign'));
+    on('twitchTally', mine('twitch-panel', 'twitchTally'));
   }
   connect();
 })();

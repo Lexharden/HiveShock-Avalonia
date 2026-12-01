@@ -192,7 +192,7 @@ public sealed class GiftLedgerTests : IDisposable
         for (var i = 0; i < 3; i++)
         {
             TwitchEventSubClient.HandleNotification(
-                doc.RootElement, (_, _) => { }, _ => follows++, (_, _) => { }, id => seen.Add(id));
+                doc.RootElement, (_, _) => { }, _ => follows++, (_, _, _) => { }, id => seen.Add(id));
         }
 
         Assert.Equal(1, follows);

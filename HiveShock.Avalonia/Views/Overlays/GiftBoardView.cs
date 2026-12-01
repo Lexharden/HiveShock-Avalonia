@@ -230,8 +230,9 @@ public sealed class GiftBoardView : Border
 
         var s = U;
         var accent = Accent;
-        var opacity = OverlayLook.BackgroundOpacity(_look);
+        var opacity = OverlayLook.BackgroundOpacity(_look, _cfg.BackgroundOpacity);
         var boxed = ShowBackground && _cfg.CardStyle != GiftBoard.StyleIcon;
+        Opacity = _cfg.Opacity;
 
         Padding = boxed ? new Thickness(14 * s) : new Thickness(4 * s);
         Margin = new Thickness(8 * s);
@@ -474,7 +475,7 @@ public sealed class GiftBoardView : Border
     private void PaintCard(Border card, bool hit)
     {
         var accent = Accent;
-        var opacity = OverlayLook.BackgroundOpacity(_look);
+        var opacity = OverlayLook.BackgroundOpacity(_look, _cfg.BackgroundOpacity);
         if (hit)
         {
             card.BorderBrush = new SolidColorBrush(accent);

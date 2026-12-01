@@ -3,6 +3,7 @@
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
              xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             xmlns:ovp="using:HiveShock.Avalonia.Views.Pages.Overlays"
              x:Class="HiveShock.Avalonia.Views.Pages.Overlays.GiftBoardDesigner"
              x:DataType="vm:StudioViewModel">
     <Grid>
@@ -215,6 +216,8 @@
                         <CheckBox Content="Si no está a la vista, mostrarlo al momento" IsChecked="{Binding BoardJumpToHit}"
                                   IsEnabled="{Binding BoardRotate}" Margin="0,0,0,12" />
 
+                        <ovp:OpacityEditor DataContext="{Binding BoardTransparency}" />
+
                         <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
                         <ItemsControl ItemsSource="{Binding BoardAccentOptions}">
                             <ItemsControl.ItemsPanel>
@@ -234,7 +237,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Classes="caption" Margin="0,12,0,0" TextWrapping="Wrap"
-                                   Text="Título, colores del texto, fondo y opacidad se comparten con los demás overlays (pestaña Overlays para OBS → Aspecto)." />
+                                   Text="Título, colores del texto y fondo se comparten con los demás overlays (Overlays para OBS → General). La opacidad de arriba es solo de este panel." />
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

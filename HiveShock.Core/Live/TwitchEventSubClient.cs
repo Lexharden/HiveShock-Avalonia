@@ -16,7 +16,7 @@ public sealed class TwitchEventSubClient
         string userId,
         Action<ViewerIdentity, string> onChat,
         Action<ViewerIdentity> onFollow,
-        Action<ViewerIdentity, int> onCheer,
+        Action<ViewerIdentity, int, string> onCheer,
         Action connected,
         CancellationToken ct,
         Func<string, bool>? isNew = null,
@@ -117,7 +117,7 @@ public sealed class TwitchEventSubClient
         JsonElement root,
         Action<ViewerIdentity, string> onChat,
         Action<ViewerIdentity> onFollow,
-        Action<ViewerIdentity, int> onCheer,
+        Action<ViewerIdentity, int, string> onCheer,
         Func<string, bool>? isNew = null,
         Action<ViewerIdentity, TwitchRedemption>? onRedeem = null)
     {
@@ -202,7 +202,8 @@ public sealed class TwitchEventSubClient
                 anonymous
                     ? ViewerIdentity.Twitch(null, null, null)
                     : ReadViewer(evt, "user_id", "user_login", "user_name"),
-                bits);
+                bits,
+                ReadString(evt, "message"));
         }
     }
 

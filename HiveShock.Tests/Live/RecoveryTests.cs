@@ -140,7 +140,7 @@ public sealed class RecoveryTests : IDisposable
             "{ \"metadata\": { \"message_id\": \"m1\", \"subscription_type\": \"channel.follow\" }," +
             " \"payload\": { \"event\": { \"user_id\": \"30\", \"user_login\": \"eva\", \"user_name\": \"Eva\", \"followed_at\": \"2026-10-21T19:58:00Z\" } } }");
 
-        TwitchEventSubClient.HandleNotification(doc.RootElement, (_, _) => { }, _ => { }, (_, _) => { }, id =>
+        TwitchEventSubClient.HandleNotification(doc.RootElement, (_, _) => { }, _ => { }, (_, _, _) => { }, id =>
         {
             claimed.Add(id);
             return true;

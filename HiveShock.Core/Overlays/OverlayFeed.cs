@@ -64,6 +64,30 @@ public sealed class OverlayFeed
     public void SetAlertDesign(AlertDesign design) =>
         _server.Publish("alertDesign", Serialize(design.Normalized()));
 
+    public void SetTwitchAlertDesign(TwitchAlertDesign design) =>
+        _server.Publish("twitchAlertDesign", Serialize(design.Normalized()));
+
+    public void SetTwitchBoardDesign(TwitchBoardDesign design) =>
+        _server.Publish("twitchBoardDesign", Serialize(design.Normalized()));
+
+    /// <summary>Bits de la sesión, top y últimos canjes para el panel de Twitch.</summary>
+    public void SetTwitchTally(TwitchTally tally)
+    {
+        var t = tally.Normalized();
+        _server.Publish("twitchTally", Serialize(new
+        {
+            bitsTotal = t.BitsTotal,
+            top = t.Top(10).Select(c => new { user = c.User, bits = c.Bits }),
+            redeems = t.Recent(10).Select(r => new { user = r.User, reward = r.Reward, cost = r.Cost, at = r.At.ToUnixTimeMilliseconds() }),
+            lastUser = t.LastCheerUser,
+            lastBits = t.LastCheerBits,
+        }));
+    }
+
+    /// <summary>Alerta de Twitch puntual (bits o canje): solo la ven las páginas abiertas en ese momento.</summary>
+    public void TwitchAlert(string kind, string user, int amount, string title, string message) =>
+        _server.Push("twitchAlert", Serialize(new { kind, user, amount, title, message }));
+
     private IReadOnlyList<EditableGift> _gifts = [];
     private GiftBoardSettings _board = GiftBoardSettings.Default;
 

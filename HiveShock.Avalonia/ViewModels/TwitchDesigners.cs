@@ -1,0 +1,399 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HiveShock.Avalonia.Services;
+using HiveShock.Overlays;
+
+namespace HiveShock.Avalonia.ViewModels;
+
+/// <summary>Un nivel de bits en la leyenda: desde cuántos y su color.</summary>
+public sealed record TierLegend(string Label, global::Avalonia.Media.IBrush Brush);
+
+/// <summary>Inicio → Overlays → Twitch → Alertas: bits y canjes de puntos del canal.</summary>
+public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
+{
+    public TwitchAlertDesignerViewModel(MainViewModel shell) : base(shell)
+    {
+        Position = Watch(new ChoiceGroup(AlertDesign.PositionTop)
+            .Add("Arriba", AlertDesign.PositionTop)
+            .Add("Centro", AlertDesign.PositionCenter)
+            .Add("Abajo", AlertDesign.PositionBottom));
+        Style = Watch(new ChoiceGroup(AlertDesign.StyleBanner)
+            .Add("Banner", AlertDesign.StyleBanner, "Gema o puntos a la izquierda y texto al lado")
+            .Add("Tarjeta", AlertDesign.StyleCard, "Icono grande arriba y texto centrado")
+            .Add("Mínima", AlertDesign.StyleMinimal, "Una píldora de texto (sin mensaje)"));
+        Enter = Watch(new ChoiceGroup(AlertDesign.EnterPop)
+            .Add("Rebotar", AlertDesign.EnterPop)
+            .Add("Caer", AlertDesign.EnterDrop)
+            .Add("Deslizar", AlertDesign.EnterSlide)
+            .Add("Aparecer", AlertDesign.EnterFade));
+        BitsColor = Watch(ChoiceGroup.Accents(""));
+        RedeemColor = Watch(new ChoiceGroup("")
+            .AddColor("Twitch", "", TwitchAlertDesign.TwitchPurple)
+            .AddColor("Rosa", "#FF4F9A")
+            .AddColor("Cian", "#25D9F5")
+            .AddColor("Lima", "#7BE35A")
+            .AddColor("Oro", "#EBA00A")
+            .AddColor("Rojo", "#FF5A4F")
+            .AddColor("Blanco", "#F7F7F7"));
+    }
+
+    public ChoiceGroup Position { get; }
+    public ChoiceGroup Style { get; }
+    public ChoiceGroup Enter { get; }
+    public ChoiceGroup BitsColor { get; }
+    public ChoiceGroup RedeemColor { get; }
+
+    /// <summary>Colores de las gemas, para la leyenda del diseñador.</summary>
+    public IReadOnlyList<TierLegend> Tiers { get; } = BitsTier.All
+        .Select(t => new TierLegend(t.Min.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + "+",
+            global::Avalonia.Media.Brush.Parse(t.Color)))
+        .ToList();
+
+    [ObservableProperty] private double _durationSeconds = 6;
+    [ObservableProperty] private double _iconSize = 84;
+    [ObservableProperty] private bool _showBits = true;
+    [ObservableProperty] private bool _showRedemptions = true;
+    [ObservableProperty] private decimal? _minBits = 0;
+    [ObservableProperty] private decimal? _bigBits = 1000;
+    [ObservableProperty] private decimal? _minCost = 0;
+    [ObservableProperty] private string _bitsText = TwitchAlertDesign.DefaultBitsText;
+    [ObservableProperty] private string _redeemText = TwitchAlertDesign.DefaultRedeemText;
+    [ObservableProperty] private bool _showMessage = true;
+    [ObservableProperty] private bool _showCost = true;
+    [ObservableProperty] private bool _tierColors = true;
+    [ObservableProperty] private bool _sound;
+    [ObservableProperty] private double _volume = 0.5;
+    [ObservableProperty] private TwitchAlertLook? _look;
+    [ObservableProperty] private TwitchAlertRequest? _test;
+
+    partial void OnDurationSecondsChanged(double value) => Persist();
+    partial void OnIconSizeChanged(double value) => Persist();
+    partial void OnShowBitsChanged(bool value) => Persist();
+    partial void OnShowRedemptionsChanged(bool value) => Persist();
+    partial void OnMinBitsChanged(decimal? value) => Persist();
+    partial void OnBigBitsChanged(decimal? value) => Persist();
+    partial void OnMinCostChanged(decimal? value) => Persist();
+    partial void OnBitsTextChanged(string value) => Persist();
+    partial void OnRedeemTextChanged(string value) => Persist();
+    partial void OnShowMessageChanged(bool value) => Persist();
+    partial void OnShowCostChanged(bool value) => Persist();
+    partial void OnTierColorsChanged(bool value) => Persist();
+    partial void OnSoundChanged(bool value) => Persist();
+    partial void OnVolumeChanged(double value) => Persist();
+
+    private TwitchAlertDesign Current() => new TwitchAlertDesign
+    {
+        Position = Position.Value,
+        Style = Style.Value,
+        Enter = Enter.Value,
+        DurationSeconds = DurationSeconds,
+        IconSize = IconSize,
+        ShowBits = ShowBits,
+        ShowRedemptions = ShowRedemptions,
+        MinBits = (int)Math.Clamp(MinBits ?? 0, 0, 1_000_000),
+        BigBits = (int)Math.Clamp(BigBits ?? 0, 0, 1_000_000),
+        MinCost = (int)Math.Clamp(MinCost ?? 0, 0, 10_000_000),
+        BitsText = BitsText,
+        RedeemText = RedeemText,
+        ShowMessage = ShowMessage,
+        ShowCost = ShowCost,
+        TierColors = TierColors,
+        BitsColor = BitsColor.Value,
+        RedeemColor = RedeemColor.Value,
+        Sound = Sound,
+        Volume = Volume,
+        Opacity = Transparency.OpacityValue,
+        BackgroundOpacity = Transparency.BackgroundValue,
+    }.Normalized();
+
+    protected override void Save() => Shell.Prefs.TwitchAlertDesign = Current();
+
+    protected override void ResetPrefs() => Shell.Prefs.TwitchAlertDesign = new TwitchAlertDesign();
+
+    public override void Load()
+    {
+        Loading = true;
+        var d = Shell.Prefs.ResolveTwitchAlertDesign();
+        Position.Load(d.Position);
+        Style.Load(d.Style);
+        Enter.Load(d.Enter);
+        BitsColor.Load(d.BitsColor);
+        RedeemColor.Load(d.RedeemColor);
+        DurationSeconds = d.DurationSeconds;
+        IconSize = d.IconSize;
+        ShowBits = d.ShowBits;
+        ShowRedemptions = d.ShowRedemptions;
+        MinBits = d.MinBits;
+        BigBits = d.BigBits;
+        MinCost = d.MinCost;
+        BitsText = d.BitsText;
+        RedeemText = d.RedeemText;
+        ShowMessage = d.ShowMessage;
+        ShowCost = d.ShowCost;
+        TierColors = d.TierColors;
+        Sound = d.Sound;
+        Volume = d.Volume;
+        LoadTransparency(d.Opacity, d.BackgroundOpacity);
+        Loading = false;
+        RefreshPreview();
+    }
+
+    public override void RefreshPreview() => Look = new TwitchAlertLook(Current(), Shell.Prefs, 1.5, NextVersion());
+
+    /// <summary>Alerta de prueba en la vista previa, en OBS y en la ventana (no cuenta para el panel).</summary>
+    [RelayCommand]
+    private void TestAlert(string? kind)
+    {
+        var request = kind switch
+        {
+            "bits" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Espectador", 100, null, "Cheer100 ¡vamos con todo!"),
+            "big" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "SuperFan",
+                Math.Max(Current().BigBits, 5000), null, "Cheer5000 ¡qué buen directo!"),
+            "small" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Nuevo", 1),
+            _ => TwitchAlertRequest.Create(TwitchOverlayKinds.Redeem, "Espectador", 500, "Hidratarse", "¡Bebe agua!"),
+        };
+        Test = request;
+        Shell.Overlays.PushTwitch(request.Kind, request.User, request.Amount, request.Title, request.Message);
+    }
+
+    [RelayCommand]
+    private void ApplyPreset(string? preset) => Batch(() =>
+    {
+        switch (preset)
+        {
+            case "gemas":
+                Position.Load(AlertDesign.PositionTop); Style.Load(AlertDesign.StyleBanner); Enter.Load(AlertDesign.EnterPop);
+                TierColors = true; ShowMessage = true; ShowCost = true; DurationSeconds = 6; IconSize = 84;
+                break;
+            case "impacto":
+                Position.Load(AlertDesign.PositionCenter); Style.Load(AlertDesign.StyleCard); Enter.Load(AlertDesign.EnterDrop);
+                TierColors = true; ShowMessage = true; DurationSeconds = 8; IconSize = 140; BigBits = 500;
+                break;
+            case "discreta":
+                Position.Load(AlertDesign.PositionBottom); Style.Load(AlertDesign.StyleMinimal); Enter.Load(AlertDesign.EnterSlide);
+                DurationSeconds = 4; ShowCost = true;
+                break;
+            case "morado":
+                Position.Load(AlertDesign.PositionTop); Style.Load(AlertDesign.StyleBanner); Enter.Load(AlertDesign.EnterFade);
+                TierColors = false; BitsColor.Load(TwitchAlertDesign.TwitchPurple); RedeemColor.Load("");
+                break;
+        }
+    });
+}
+
+/// <summary>Inicio → Overlays → Twitch → Panel: meta de bits, top de bits y últimos canjes.</summary>
+public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
+{
+    private TwitchTally? _simulated;
+
+    public TwitchBoardDesignerViewModel(MainViewModel shell) : base(shell)
+    {
+        Layout = Watch(new ChoiceGroup(TwitchBoardDesign.LayoutColumn)
+            .Add("En columna", TwitchBoardDesign.LayoutColumn, "Un bloque debajo de otro (lateral)")
+            .Add("En fila", TwitchBoardDesign.LayoutRow, "Bloques uno al lado de otro (borde inferior)"));
+        Celebrate = Watch(new ChoiceGroup(GoalDesign.CelebrateConfetti)
+            .Add("Confeti", GoalDesign.CelebrateConfetti)
+            .Add("Brillo", GoalDesign.CelebrateGlow)
+            .Add("Nada", GoalDesign.CelebrateNone));
+        Accent = Watch(new ChoiceGroup("")
+            .AddColor("Twitch", "", TwitchAlertDesign.TwitchPurple)
+            .AddColor("Rosa", "#FF4F9A")
+            .AddColor("Cian", "#25D9F5")
+            .AddColor("Lima", "#7BE35A")
+            .AddColor("Oro", "#EBA00A")
+            .AddColor("Rojo", "#FF5A4F")
+            .AddColor("Blanco", "#F7F7F7"));
+    }
+
+    public ChoiceGroup Layout { get; }
+    public ChoiceGroup Celebrate { get; }
+    public ChoiceGroup Accent { get; }
+
+    [ObservableProperty] private bool _showGoal = true;
+    [ObservableProperty] private string _goalTitle = TwitchBoardDesign.DefaultGoalTitle;
+    [ObservableProperty] private decimal? _goalTarget = 1000;
+    [ObservableProperty] private bool _goalOverflow = true;
+    [ObservableProperty] private bool _showTop = true;
+    [ObservableProperty] private string _topTitle = TwitchBoardDesign.DefaultTopTitle;
+    [ObservableProperty] private double _topCount = 3;
+    [ObservableProperty] private bool _showRedeems = true;
+    [ObservableProperty] private string _redeemTitle = TwitchBoardDesign.DefaultRedeemTitle;
+    [ObservableProperty] private double _redeemCount = 3;
+    [ObservableProperty] private bool _showCost = true;
+    [ObservableProperty] private double _barThickness = 10;
+    [ObservableProperty] private bool _barShine = true;
+    [ObservableProperty] private bool _tierColors;
+    [ObservableProperty] private TwitchBoardPreview? _preview;
+    [ObservableProperty] private string _summary = "";
+
+    partial void OnShowGoalChanged(bool value) => Persist();
+    partial void OnGoalTitleChanged(string value) => Persist();
+    partial void OnGoalTargetChanged(decimal? value) => Persist();
+    partial void OnGoalOverflowChanged(bool value) => Persist();
+    partial void OnShowTopChanged(bool value) => Persist();
+    partial void OnTopTitleChanged(string value) => Persist();
+    partial void OnTopCountChanged(double value) => Persist();
+    partial void OnShowRedeemsChanged(bool value) => Persist();
+    partial void OnRedeemTitleChanged(string value) => Persist();
+    partial void OnRedeemCountChanged(double value) => Persist();
+    partial void OnShowCostChanged(bool value) => Persist();
+    partial void OnBarThicknessChanged(double value) => Persist();
+    partial void OnBarShineChanged(bool value) => Persist();
+    partial void OnTierColorsChanged(bool value) => Persist();
+
+    private TwitchBoardDesign Current() => new TwitchBoardDesign
+    {
+        Layout = Layout.Value,
+        ShowGoal = ShowGoal,
+        GoalTitle = GoalTitle,
+        GoalTarget = (int)Math.Clamp(GoalTarget ?? 1000, 1, 10_000_000),
+        GoalOverflow = GoalOverflow,
+        ShowTop = ShowTop,
+        TopTitle = TopTitle,
+        TopCount = (int)Math.Round(TopCount),
+        ShowRedeems = ShowRedeems,
+        RedeemTitle = RedeemTitle,
+        RedeemCount = (int)Math.Round(RedeemCount),
+        ShowCost = ShowCost,
+        BarThickness = BarThickness,
+        BarShine = BarShine,
+        TierColors = TierColors,
+        Celebrate = Celebrate.Value,
+        AccentColor = Accent.Value,
+        Opacity = Transparency.OpacityValue,
+        BackgroundOpacity = Transparency.BackgroundValue,
+    }.Normalized();
+
+    protected override void Save() => Shell.Prefs.TwitchBoardDesign = Current();
+
+    protected override void ResetPrefs() => Shell.Prefs.TwitchBoardDesign = new TwitchBoardDesign();
+
+    public override void Load()
+    {
+        Loading = true;
+        var d = Shell.Prefs.ResolveTwitchBoardDesign();
+        Layout.Load(d.Layout);
+        Celebrate.Load(d.Celebrate);
+        Accent.Load(d.AccentColor);
+        ShowGoal = d.ShowGoal;
+        GoalTitle = d.GoalTitle;
+        GoalTarget = d.GoalTarget;
+        GoalOverflow = d.GoalOverflow;
+        ShowTop = d.ShowTop;
+        TopTitle = d.TopTitle;
+        TopCount = d.TopCount;
+        ShowRedeems = d.ShowRedeems;
+        RedeemTitle = d.RedeemTitle;
+        RedeemCount = d.RedeemCount;
+        ShowCost = d.ShowCost;
+        BarThickness = d.BarThickness;
+        BarShine = d.BarShine;
+        TierColors = d.TierColors;
+        LoadTransparency(d.Opacity, d.BackgroundOpacity);
+        Loading = false;
+        RefreshPreview();
+    }
+
+    /// <summary>El registro real si tiene algo; si está vacío, uno de muestra para ver cada ajuste.</summary>
+    private TwitchTally RealOrSample(out bool sample)
+    {
+        var real = Shell.Prefs.ResolveTwitchTally();
+        sample = real.BitsTotal == 0 && real.Redeems.Count == 0;
+        if (!sample)
+        {
+            return real;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        return TwitchTally.Empty
+            .AddCheer("NovaGamer", 500)
+            .AddCheer("Lupita_88", 250)
+            .AddCheer("ElProfe", 100)
+            .AddCheer("Kira", 40)
+            .AddRedeem("Mateo", "Hidratarse", 100, now.AddMinutes(-3))
+            .AddRedeem("Sofía", "Cambiar de arma", 1500, now.AddMinutes(-2))
+            .AddRedeem("Leo", "Soltar un zombi", 3000, now.AddMinutes(-1));
+    }
+
+    public override void RefreshPreview()
+    {
+        var tally = _simulated ?? RealOrSample(out _);
+        _ = RealOrSample(out var sample);
+        var d = Current();
+        Preview = new TwitchBoardPreview(tally, d, Shell.Prefs, 1.5, NextVersion());
+        var real = Shell.Prefs.ResolveTwitchTally();
+        Summary = (_simulated != null ? "Simulación (no cambia lo de OBS). " : sample ? "Vista previa con datos de muestra. " : "") +
+                  $"Sesión: {real.BitsTotal:N0} bits de {real.Cheerers.Count} espectador{(real.Cheerers.Count == 1 ? "" : "es")}" +
+                  $" · {real.Redeems.Count} canje{(real.Redeems.Count == 1 ? "" : "s")} reciente{(real.Redeems.Count == 1 ? "" : "s")}" +
+                  $" · meta {d.Percent(real.BitsTotal)} %";
+    }
+
+    /// <summary>Llegaron bits o un canje de verdad: la vista previa vuelve a lo real.</summary>
+    public void SyncWithTally()
+    {
+        _simulated = null;
+        RefreshPreview();
+    }
+
+    /// <summary>Solo en la vista previa: suma bits (o un canje) para ver la barra, el top y la celebración.</summary>
+    [RelayCommand]
+    private void Simulate(string? what)
+    {
+        var tally = _simulated ?? RealOrSample(out _);
+        var names = new[] { "NovaGamer", "Lupita_88", "ElProfe", "Kira", "Zeta" };
+        var who = names[Random.Shared.Next(names.Length)];
+        _simulated = what switch
+        {
+            "redeem" => tally.AddRedeem(who, new[] { "Hidratarse", "Cambiar de arma", "Soltar un zombi" }[Random.Shared.Next(3)],
+                Random.Shared.Next(1, 30) * 100),
+            "goal" => tally.AddCheer(who, Math.Max(1, Current().GoalTarget - tally.BitsTotal)),
+            _ => tally.AddCheer(who, 100),
+        };
+        RefreshPreview();
+    }
+
+    /// <summary>Quita la simulación y vuelve a enseñar lo real.</summary>
+    [RelayCommand]
+    private void StopSimulation() => SyncWithTally();
+
+    /// <summary>Empieza de cero la meta, el top y los canjes (p. ej. al empezar otro directo). Afecta a OBS.</summary>
+    [RelayCommand]
+    private async Task ResetSessionAsync()
+    {
+        if (!await Shell.Dialogs.ConfirmAsync(
+                "Reiniciar el panel de Twitch",
+                "Se ponen a cero los bits de la meta, el top y los últimos canjes. Los diseños no cambian."))
+        {
+            return;
+        }
+
+        Shell.Prefs.TwitchTally = TwitchTally.Empty;
+        Shell.Prefs.Save();
+        Shell.Overlays.RefreshTwitchTally(TwitchTally.Empty);
+        SyncWithTally();
+    }
+
+    [RelayCommand]
+    private void ApplyPreset(string? preset) => Batch(() =>
+    {
+        switch (preset)
+        {
+            case "completo":
+                Layout.Load(TwitchBoardDesign.LayoutColumn); ShowGoal = true; ShowTop = true; ShowRedeems = true;
+                TopCount = 3; RedeemCount = 3; BarThickness = 10; BarShine = true;
+                break;
+            case "meta":
+                Layout.Load(TwitchBoardDesign.LayoutColumn); ShowGoal = true; ShowTop = false; ShowRedeems = false;
+                BarThickness = 14; BarShine = true; TierColors = true;
+                break;
+            case "barra":
+                Layout.Load(TwitchBoardDesign.LayoutRow); ShowGoal = true; ShowTop = true; ShowRedeems = true;
+                TopCount = 1; RedeemCount = 1; BarThickness = 8;
+                break;
+            case "ranking":
+                Layout.Load(TwitchBoardDesign.LayoutColumn); ShowGoal = false; ShowTop = true; ShowRedeems = false;
+                TopCount = 5;
+                break;
+        }
+    });
+}

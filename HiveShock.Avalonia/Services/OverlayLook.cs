@@ -69,6 +69,10 @@ public static class OverlayLook
     public static double BackgroundOpacity(UiPreferences prefs) =>
         Math.Clamp(prefs.OverlayBackgroundOpacity <= 0 ? 0.94 : prefs.OverlayBackgroundOpacity, 0.15, 1.0);
 
+    /// <summary>Opacidad del fondo de un overlay: la suya propia (si la tiene) o la general.</summary>
+    public static double BackgroundOpacity(UiPreferences prefs, double own) =>
+        OverlayOpacity.Background(own, BackgroundOpacity(prefs));
+
     public static bool AlignCenter(UiPreferences prefs) =>
         !string.Equals(prefs.OverlayAlign, "left", StringComparison.OrdinalIgnoreCase);
 

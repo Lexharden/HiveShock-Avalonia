@@ -25,6 +25,8 @@ public sealed partial class StudioViewModel
     [ObservableProperty] private string _giftsUrl = "";
     [ObservableProperty] private string _goalsUrl = "";
     [ObservableProperty] private string _alertsUrl = "";
+    [ObservableProperty] private string _twitchAlertsUrl = "";
+    [ObservableProperty] private string _twitchBoardUrl = "";
 
     partial void OnWebOverlayEnabledChanged(bool value) => ApplyWeb();
 
@@ -78,6 +80,8 @@ public sealed partial class StudioViewModel
         GiftsUrl = web.IsRunning ? web.UrlFor("regalos", host) : "";
         GoalsUrl = web.IsRunning ? web.UrlFor("metas", host) : "";
         AlertsUrl = web.IsRunning ? web.UrlFor("alertas", host) : "";
+        TwitchAlertsUrl = web.IsRunning ? web.UrlFor("twitch", host) : "";
+        TwitchBoardUrl = web.IsRunning ? web.UrlFor("twitch-panel", host) : "";
     }
 
     private static string? LanAddress()

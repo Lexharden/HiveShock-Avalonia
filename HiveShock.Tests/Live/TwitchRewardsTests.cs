@@ -216,7 +216,7 @@ public sealed class TwitchRewardsTests : IDisposable
         {
             using var doc = Notification(messageId, "canje-1");
             TwitchEventSubClient.HandleNotification(
-                doc.RootElement, (_, _) => { }, _ => { }, (_, _) => { }, id => seen.Add(id), (v, r) => got.Add((v, r)));
+                doc.RootElement, (_, _) => { }, _ => { }, (_, _, _) => { }, id => seen.Add(id), (v, r) => got.Add((v, r)));
         }
 
         var (viewer, redemption) = Assert.Single(got);
@@ -229,7 +229,7 @@ public sealed class TwitchRewardsTests : IDisposable
     public void Redemption_notification_without_handler_is_ignored()
     {
         using var doc = Notification("m-3", "canje-2");
-        TwitchEventSubClient.HandleNotification(doc.RootElement, (_, _) => { }, _ => { }, (_, _) => { });
+        TwitchEventSubClient.HandleNotification(doc.RootElement, (_, _) => { }, _ => { }, (_, _, _) => { });
     }
 
     [Fact]

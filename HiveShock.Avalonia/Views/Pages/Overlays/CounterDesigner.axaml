@@ -3,6 +3,7 @@
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
              xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             xmlns:ovp="using:HiveShock.Avalonia.Views.Pages.Overlays"
              x:Class="HiveShock.Avalonia.Views.Pages.Overlays.CounterDesigner"
              x:DataType="vm:StudioViewModel">
     <Grid>
@@ -103,6 +104,8 @@
                             </StackPanel>
                             <NumericUpDown Grid.Column="1" Minimum="0" Maximum="100000" Increment="1" FormatString="0" Value="{Binding WarnAt}" />
                         </Grid>
+
+                        <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
                         <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
                         <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />

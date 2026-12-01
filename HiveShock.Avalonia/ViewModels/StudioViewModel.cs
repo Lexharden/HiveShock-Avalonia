@@ -37,13 +37,19 @@ public sealed partial class StudioViewModel : ViewModelBase
         RefreshCapabilities();
         LoadDeathPrefs();
         LoadWebPrefs();
+        BoardTransparency.Changed += PersistBoard;
         LoadGiftBoardPrefs();
         CounterDesigner = new CounterDesignerViewModel(shell);
         GoalDesigner = new GoalDesignerViewModel(shell);
         AlertDesigner = new AlertDesignerViewModel(shell);
+        TwitchAlertDesigner = new TwitchAlertDesignerViewModel(shell);
+        TwitchBoardDesigner = new TwitchBoardDesignerViewModel(shell);
         CounterDesigner.Load();
         GoalDesigner.Load();
         AlertDesigner.Load();
+        TwitchAlertDesigner.Load();
+        TwitchBoardDesigner.Load();
+        _shell.Overlays.TwitchTallyChanged += TwitchBoardDesigner.SyncWithTally;
         _shell.Overlays.GiftsChanged += () =>
         {
             RefreshBoardPreview();

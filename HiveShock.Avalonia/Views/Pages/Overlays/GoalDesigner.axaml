@@ -3,6 +3,7 @@
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
              xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             xmlns:ovp="using:HiveShock.Avalonia.Views.Pages.Overlays"
              x:Class="HiveShock.Avalonia.Views.Pages.Overlays.GoalDesigner"
              x:DataType="vm:StudioViewModel">
     <Grid>
@@ -128,6 +129,8 @@
                         <ctl:ChoiceChips ItemsSource="{Binding Celebrate.Options}" Margin="0,0,0,4" />
                         <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
                                    Text="Si la meta está en otra página, el panel salta a ella para celebrarla." />
+
+                        <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
                         <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
                         <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />

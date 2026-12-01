@@ -68,6 +68,12 @@ public sealed record GiftBoardSettings
     /// <summary>Color de acento del panel (#RRGGBB). Vacío = el acento del tema.</summary>
     public string AccentColor { get; init; } = "";
 
+    /// <summary>Opacidad de todo el panel (0.1–1).</summary>
+    public double Opacity { get; init; } = 1;
+
+    /// <summary>Opacidad propia del fondo de las tarjetas (0 = la general).</summary>
+    public double BackgroundOpacity { get; init; }
+
     public static GiftBoardSettings Default { get; } = new();
 
     public int PageSize => Columns * Rows;
@@ -89,6 +95,8 @@ public sealed record GiftBoardSettings
         TransitionMs = TransitionMs <= 0 ? 600 : Math.Clamp(TransitionMs, 150, 2000),
         HitEffect = Pick(HitEffect, GiftBoard.HitPulse, GiftBoard.HitGlow, GiftBoard.HitShake, GiftBoard.HitNone),
         AccentColor = IsHexColor(AccentColor) ? AccentColor.Trim().ToUpperInvariant() : "",
+        Opacity = DesignRules.Opacity(Opacity),
+        BackgroundOpacity = DesignRules.BackgroundOpacity(BackgroundOpacity),
     };
 
     private static string Pick(string? value, string fallback, params string[] others)

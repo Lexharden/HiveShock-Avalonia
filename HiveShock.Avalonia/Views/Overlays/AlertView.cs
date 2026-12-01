@@ -101,6 +101,7 @@ public sealed class AlertView : Grid
             var accent = OverlayLook.Parse(d.AccentColor, ThemeManager.OverlayAccent(ThemeManager.Current));
             var big = d.IsBig(request.Kind, request.Diamonds, request.Count);
             var token = _life.Token;
+            _stage.Opacity = d.Opacity;
 
             var card = Build(request, d, look.Look, accent, big, u, token);
             card.VerticalAlignment = d.Position switch
@@ -149,7 +150,7 @@ public sealed class AlertView : Grid
         _showing = false;
     }
 
-    private static Animation Entrance(string enter, double u)
+    internal static Animation Entrance(string enter, double u)
     {
         var from = new KeyFrame { Cue = new Cue(0), Setters = { new Setter(OpacityProperty, 0d) } };
         var to = new KeyFrame { Cue = new Cue(1), Setters = { new Setter(OpacityProperty, 1d) } };
@@ -265,7 +266,7 @@ public sealed class AlertView : Grid
 
         layout.Children.Add(text);
 
-        var opacity = OverlayLook.BackgroundOpacity(look);
+        var opacity = d.ResolveBackground(OverlayLook.BackgroundOpacity(look));
         return new Border
         {
             Child = layout,
@@ -274,7 +275,7 @@ public sealed class AlertView : Grid
                 : card ? new Thickness(30 * u, 18 * u)
                 : new Thickness(16 * u, 14 * u, 28 * u, 14 * u),
             CornerRadius = new CornerRadius(minimal ? 999 : 18 * u),
-            Background = OverlayKit.CardBrush(OverlayLook.Card(look), Math.Max(opacity, 0.85)),
+            Background = OverlayKit.CardBrush(OverlayLook.Card(look), opacity),
             BorderBrush = new SolidColorBrush(accent),
             BorderThickness = new Thickness(big ? 3 : 2),
             BoxShadow = new BoxShadows(
@@ -324,7 +325,7 @@ public sealed class AlertView : Grid
         return pic;
     }
 
-    private static Animation WithInfinite(Animation animation)
+    internal static Animation WithInfinite(Animation animation)
     {
         animation.IterationCount = IterationCount.Infinite;
         return animation;
