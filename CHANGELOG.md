@@ -4,6 +4,8 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-01
+
 ### Overlays de Twitch con tus efectos
 * **Las alertas de Twitch dicen qué efecto lanzan** según tus reglas de Twitch: «SuperFan envió 1,200 bits · ⚡ Lluvia de enemigos». Los bits usan el tramo más alto que alcanzan y los canjes, la regla de su recompensa. El texto se puede cambiar ({effect}) o apagar.
 * **Panel de Twitch con «Bits y efectos»:** una tabla con lo que hace cada tramo de bits («500+ → Soltar un zombi») y cada recompensa de puntos. Sale arriba del panel, se actualiza sola al guardar las reglas o cambiar de juego, y **se ilumina la fila** que alguien acaba de activar. Se puede elegir el título, las filas y si van bits, recompensas o ambos. En la URL, `?bloques=efectos`.
