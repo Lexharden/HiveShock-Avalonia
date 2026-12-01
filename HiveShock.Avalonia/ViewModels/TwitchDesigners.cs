@@ -216,11 +216,38 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
             .AddColor("Oro", "#EBA00A")
             .AddColor("Rojo", "#FF5A4F")
             .AddColor("Blanco", "#F7F7F7"));
+        MenuTransition = Watch(new ChoiceGroup(GiftBoard.TransitionFade)
+            .Add("Desvanecer", GiftBoard.TransitionFade)
+            .Add("Deslizar", GiftBoard.TransitionSlide)
+            .Add("Zoom", GiftBoard.TransitionZoom)
+            .Add("Girar", GiftBoard.TransitionFlip)
+            .Add("Sin efecto", GiftBoard.TransitionNone));
+        MenuTransition.Changed += () => OnPropertyChanged(nameof(MenuHasTransition));
+        TitleColor = Watch(TextColors());
+        TextColor = Watch(TextColors());
+        NumberColor = Watch(TextColors());
     }
+
+    /// <summary>Colores de texto: «General» (el de Overlays → General) y unos cuantos fijos.</summary>
+    private static ChoiceGroup TextColors() => new ChoiceGroup("")
+        .AddColor("General", "", "#8A93A3")
+        .AddColor("Blanco", "#FFFFFF")
+        .AddColor("Hueso", "#E6E1D6")
+        .AddColor("Oro", "#FFD23F")
+        .AddColor("Twitch", TwitchAlertDesign.TwitchPurple)
+        .AddColor("Cian", "#25D9F5")
+        .AddColor("Negro", "#111111");
 
     public ChoiceGroup Layout { get; }
     public ChoiceGroup Celebrate { get; }
     public ChoiceGroup Accent { get; }
+    public ChoiceGroup MenuTransition { get; }
+    public ChoiceGroup TitleColor { get; }
+    public ChoiceGroup TextColor { get; }
+    public ChoiceGroup NumberColor { get; }
+
+    /// <summary>Colores de la paleta de texto (para el selector «Otro»).</summary>
+    public string TextColorsKnown => "#FFFFFF,#E6E1D6,#FFD23F," + TwitchAlertDesign.TwitchPurple + ",#25D9F5,#111111";
 
     [ObservableProperty] private bool _showGoal = true;
     [ObservableProperty] private string _goalTitle = TwitchBoardDesign.DefaultGoalTitle;
@@ -241,6 +268,21 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
     [ObservableProperty] private double _menuCount = 6;
     [ObservableProperty] private bool _menuBits = true;
     [ObservableProperty] private bool _menuRewards = true;
+    [ObservableProperty] private bool _menuRotate = true;
+    [ObservableProperty] private double _menuRotateSeconds = 6;
+    [ObservableProperty] private double _menuTransitionMs = 600;
+    [ObservableProperty] private bool _menuShowProgress = true;
+    [ObservableProperty] private bool _menuJumpToHit = true;
+    [ObservableProperty] private bool _customFonts;
+    [ObservableProperty] private double _titleSize = 16;
+    [ObservableProperty] private double _textSize = 14;
+    [ObservableProperty] private double _numberSize = 30;
+    [ObservableProperty] private double _blockWidth = 240;
+    [ObservableProperty] private double _gap = 14;
+    [ObservableProperty] private double _cornerRadius = 14;
+
+    /// <summary>La transición tiene duración (no es «Sin efecto»).</summary>
+    public bool MenuHasTransition => MenuTransition.Value != GiftBoard.TransitionNone;
     [ObservableProperty] private string _menuSummary = "";
     [ObservableProperty] private TwitchBoardPreview? _preview;
     [ObservableProperty] private string _summary = "";
@@ -264,6 +306,18 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
     partial void OnMenuCountChanged(double value) => Persist();
     partial void OnMenuBitsChanged(bool value) => Persist();
     partial void OnMenuRewardsChanged(bool value) => Persist();
+    partial void OnMenuRotateChanged(bool value) => Persist();
+    partial void OnMenuRotateSecondsChanged(double value) => Persist();
+    partial void OnMenuTransitionMsChanged(double value) => Persist();
+    partial void OnMenuShowProgressChanged(bool value) => Persist();
+    partial void OnMenuJumpToHitChanged(bool value) => Persist();
+    partial void OnCustomFontsChanged(bool value) => Persist();
+    partial void OnTitleSizeChanged(double value) => Persist();
+    partial void OnTextSizeChanged(double value) => Persist();
+    partial void OnNumberSizeChanged(double value) => Persist();
+    partial void OnBlockWidthChanged(double value) => Persist();
+    partial void OnGapChanged(double value) => Persist();
+    partial void OnCornerRadiusChanged(double value) => Persist();
 
     private TwitchBoardDesign Current() => new TwitchBoardDesign
     {
@@ -287,6 +341,21 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         MenuCount = (int)Math.Round(MenuCount),
         MenuBits = MenuBits,
         MenuRewards = MenuRewards,
+        MenuRotate = MenuRotate,
+        MenuRotateSeconds = MenuRotateSeconds,
+        MenuTransition = MenuTransition.Value,
+        MenuTransitionMs = (int)Math.Round(MenuTransitionMs),
+        MenuShowProgress = MenuShowProgress,
+        MenuJumpToHit = MenuJumpToHit,
+        TitleSize = CustomFonts ? TitleSize : 0,
+        TextSize = CustomFonts ? TextSize : 0,
+        NumberSize = CustomFonts ? NumberSize : 0,
+        TitleColor = TitleColor.Value,
+        TextColor = TextColor.Value,
+        NumberColor = NumberColor.Value,
+        BlockWidth = BlockWidth,
+        Gap = Gap,
+        CornerRadius = CornerRadius,
         Celebrate = Celebrate.Value,
         AccentColor = Accent.Value,
         Opacity = Transparency.OpacityValue,
@@ -323,6 +392,23 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         MenuCount = d.MenuCount;
         MenuBits = d.MenuBits;
         MenuRewards = d.MenuRewards;
+        MenuRotate = d.MenuRotate;
+        MenuRotateSeconds = d.MenuRotateSeconds;
+        MenuTransition.Load(d.MenuTransition);
+        MenuTransitionMs = d.MenuTransitionMs;
+        MenuShowProgress = d.MenuShowProgress;
+        MenuJumpToHit = d.MenuJumpToHit;
+        // Sin letra propia, los deslizadores parten de la general para que el cambio se note poco a poco.
+        CustomFonts = d.TitleSize > 0 || d.TextSize > 0 || d.NumberSize > 0;
+        TitleSize = d.ResolveTitleSize(OverlayLook.TitleSize(Shell.Prefs));
+        TextSize = d.ResolveTextSize(OverlayLook.GiftNameSize(Shell.Prefs));
+        NumberSize = d.ResolveNumberSize(OverlayLook.NumberSize(Shell.Prefs));
+        TitleColor.Load(d.TitleColor);
+        TextColor.Load(d.TextColor);
+        NumberColor.Load(d.NumberColor);
+        BlockWidth = d.BlockWidth;
+        Gap = d.Gap;
+        CornerRadius = d.CornerRadius;
         LoadTransparency(d.Opacity, d.BackgroundOpacity);
         Loading = false;
         RefreshPreview();

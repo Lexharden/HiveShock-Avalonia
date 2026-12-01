@@ -254,8 +254,26 @@ public sealed record TwitchBoardDesign
 
     public string MenuTitle { get; init; } = DefaultMenuTitle;
 
-    /// <summary>Filas de la tabla (1–12).</summary>
+    /// <summary>Filas de la tabla a la vista a la vez (1–12). Si hay más y se rota, se van turnando.</summary>
     public int MenuCount { get; init; } = 6;
+
+    /// <summary>Si hay más filas que <see cref="MenuCount"/>, se turnan por páginas (como el panel de regalos).</summary>
+    public bool MenuRotate { get; init; } = true;
+
+    /// <summary>Segundos que se queda cada página de la tabla (2–60).</summary>
+    public double MenuRotateSeconds { get; init; } = 6;
+
+    /// <summary>Transición al cambiar de página: <c>fade</c>, <c>slide</c>, <c>zoom</c>, <c>flip</c> o <c>none</c>.</summary>
+    public string MenuTransition { get; init; } = GiftBoard.TransitionFade;
+
+    /// <summary>Duración de la transición en milisegundos (150–2000).</summary>
+    public int MenuTransitionMs { get; init; } = 600;
+
+    /// <summary>Barra fina bajo la tabla que se llena hasta el siguiente cambio.</summary>
+    public bool MenuShowProgress { get; init; } = true;
+
+    /// <summary>Si la fila que activa alguien no está a la vista, se salta a su página.</summary>
+    public bool MenuJumpToHit { get; init; } = true;
 
     /// <summary>Incluir los tramos de bits.</summary>
     public bool MenuBits { get; init; } = true;
@@ -265,6 +283,33 @@ public sealed record TwitchBoardDesign
 
     /// <summary>Al completar la meta: <c>confetti</c>, <c>glow</c> o <c>none</c>.</summary>
     public string Celebrate { get; init; } = GoalDesign.CelebrateConfetti;
+
+    /// <summary>Letra de los títulos de bloque (10–36). 0 = la general de los overlays.</summary>
+    public double TitleSize { get; init; }
+
+    /// <summary>Letra de las filas: top, canjes y tabla de efectos (10–32). 0 = la general.</summary>
+    public double TextSize { get; init; }
+
+    /// <summary>Letra del número de la meta (14–80). 0 = automática (según el número general).</summary>
+    public double NumberSize { get; init; }
+
+    /// <summary>Color de los títulos (#RRGGBB). Vacío = el general.</summary>
+    public string TitleColor { get; init; } = "";
+
+    /// <summary>Color de los nombres y los efectos. Vacío = el general.</summary>
+    public string TextColor { get; init; } = "";
+
+    /// <summary>Color del número de la meta. Vacío = el general.</summary>
+    public string NumberColor { get; init; } = "";
+
+    /// <summary>Ancho mínimo de cada bloque (160–600).</summary>
+    public double BlockWidth { get; init; } = 240;
+
+    /// <summary>Separación entre bloques (0–40).</summary>
+    public double Gap { get; init; } = 14;
+
+    /// <summary>Redondeo de los bloques (0–40).</summary>
+    public double CornerRadius { get; init; } = 14;
 
     /// <summary>Acento. Vacío = morado de Twitch.</summary>
     public string AccentColor { get; init; } = "";
@@ -287,12 +332,40 @@ public sealed record TwitchBoardDesign
         RedeemCount = Math.Clamp(RedeemCount, 1, 10),
         MenuTitle = DesignRules.Text(MenuTitle, DefaultMenuTitle, 40),
         MenuCount = Math.Clamp(MenuCount, 1, 12),
+        MenuRotateSeconds = DesignRules.Clamp(MenuRotateSeconds, 2, 60, 6),
+        MenuTransition = DesignRules.Transition(MenuTransition),
+        MenuTransitionMs = MenuTransitionMs <= 0 ? 600 : Math.Clamp(MenuTransitionMs, 150, 2000),
+        TitleSize = Size(TitleSize, 10, 36),
+        TextSize = Size(TextSize, 10, 32),
+        NumberSize = Size(NumberSize, 14, 80),
+        TitleColor = DesignRules.Color(TitleColor),
+        TextColor = DesignRules.Color(TextColor),
+        NumberColor = DesignRules.Color(NumberColor),
+        BlockWidth = DesignRules.Clamp(BlockWidth, 160, 600, 240),
+        Gap = DesignRules.Clamp(Gap, 0, 40, 14, allowZero: true),
+        CornerRadius = DesignRules.Clamp(CornerRadius, 0, 40, 14, allowZero: true),
         BarThickness = DesignRules.Clamp(BarThickness, 3, 24, 10),
         Celebrate = DesignRules.Pick(Celebrate, GoalDesign.CelebrateConfetti, GoalDesign.CelebrateGlow, GoalDesign.CelebrateNone),
         AccentColor = DesignRules.Color(AccentColor),
         Opacity = DesignRules.Opacity(Opacity),
         BackgroundOpacity = DesignRules.BackgroundOpacity(BackgroundOpacity),
     };
+
+    /// <summary>0 (usar el general) o el tamaño dentro de su rango.</summary>
+    private static double Size(double value, double min, double max) =>
+        double.IsNaN(value) || double.IsInfinity(value) || value <= 0 ? 0 : Math.Clamp(value, min, max);
+
+    /// <summary>Letra de los títulos: la propia o la general.</summary>
+    public double ResolveTitleSize(double general) => TitleSize > 0 ? TitleSize : general;
+
+    /// <summary>Letra de las filas: la propia o la general.</summary>
+    public double ResolveTextSize(double general) => TextSize > 0 ? TextSize : general;
+
+    /// <summary>Letra del número de la meta: la propia o el 42 % del número general.</summary>
+    public double ResolveNumberSize(double generalNumber) => NumberSize > 0 ? NumberSize : Math.Round(generalNumber * 0.42, 1);
+
+    /// <summary>¿La tabla de efectos se turna? Solo si está activado y hay más filas que huecos.</summary>
+    public bool MenuRotates(int rows) => MenuRotate && rows > MenuCount;
 
     /// <summary>Acento efectivo: el elegido o el morado de Twitch.</summary>
     public string Accent => AccentColor.Length > 0 ? AccentColor : TwitchAlertDesign.TwitchPurple;
@@ -370,11 +443,32 @@ public static class TwitchEffectMenu
         return items;
     }
 
-    /// <summary>Las filas que enseña el panel según su diseño.</summary>
+    /// <summary>Las filas que entran en la tabla según su diseño (tramos de bits y/o recompensas), todas las páginas.</summary>
+    public static IReadOnlyList<TwitchMenuItem> Filtered(IReadOnlyList<TwitchMenuItem> items, TwitchBoardDesign design) =>
+        items.Where(i => i.Kind == TwitchOverlayKinds.Bits ? design.MenuBits : design.MenuRewards).ToList();
+
+    /// <summary>Las filas a la vista: la primera página (o solo las que caben, sin rotación).</summary>
     public static IReadOnlyList<TwitchMenuItem> Visible(IReadOnlyList<TwitchMenuItem> items, TwitchBoardDesign design) =>
-        items.Where(i => i.Kind == TwitchOverlayKinds.Bits ? design.MenuBits : design.MenuRewards)
-            .Take(design.MenuCount)
-            .ToList();
+        Page(Filtered(items, design), design, 0);
+
+    /// <summary>Páginas de la tabla: 1 si no se rota o todo cabe.</summary>
+    public static int PageCount(int rows, TwitchBoardDesign design) =>
+        design.MenuRotates(rows) ? (rows + design.MenuCount - 1) / design.MenuCount : 1;
+
+    /// <summary>Las filas de una página (de las ya filtradas); el índice da la vuelta.</summary>
+    public static IReadOnlyList<TwitchMenuItem> Page(IReadOnlyList<TwitchMenuItem> filtered, TwitchBoardDesign design, int page)
+    {
+        var pages = PageCount(filtered.Count, design);
+        var p = ((page % pages) + pages) % pages;
+        return filtered.Skip(p * design.MenuCount).Take(design.MenuCount).ToList();
+    }
+
+    /// <summary>La página donde está una fila (de las ya filtradas), o -1.</summary>
+    public static int PageOf(IReadOnlyList<TwitchMenuItem> filtered, TwitchBoardDesign design, TwitchMenuItem item)
+    {
+        var i = filtered.ToList().IndexOf(item);
+        return i < 0 ? -1 : design.MenuRotates(filtered.Count) ? i / design.MenuCount : 0;
+    }
 
     /// <summary>La fila que activa un evento: el tramo de bits más alto alcanzado o la recompensa con ese nombre.</summary>
     public static TwitchMenuItem? Match(IReadOnlyList<TwitchMenuItem> items, string kind, int amount, string? title)

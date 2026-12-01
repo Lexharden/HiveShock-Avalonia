@@ -279,7 +279,7 @@
                                 </Grid>
                                 <Border Classes="callout">
                                     <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
-                                               Text="Los bits y canjes se guardan: cerrar HiveShock no pierde la meta. Extras: ?bloques=meta,top,canjes (los que quieras), ?meta=2000, ?disposicion=fila|columna, ?opacidad=0.8, ?fondo=0." />
+                                               Text="Los bits y canjes se guardan: cerrar HiveShock no pierde la meta. Extras: ?bloques=efectos,meta,top,canjes (los que quieras), ?meta=2000, ?disposicion=fila|columna, ?filas=4 y ?rotar=5 (tabla de efectos; 0 = sin rotar), ?transicion=fade|slide|zoom|flip|none, ?opacidad=0.8, ?fondo=0." />
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -332,14 +332,40 @@
                                         <TextBlock Classes="fieldLabel" Text="Título" />
                                         <TextBox Text="{Binding MenuTitle}" PlaceholderText="Bits y efectos" />
                                     </StackPanel>
-                                    <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Filas" />
+                                    <CheckBox Content="Tramos de bits" IsChecked="{Binding MenuBits}" Margin="0,0,0,4" />
+                                    <CheckBox Content="Recompensas de puntos del canal" IsChecked="{Binding MenuRewards}" Margin="0,0,0,6" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10" Text="{Binding MenuSummary}" />
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Filas a la vista" />
                                         <Slider Grid.Column="1" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MenuCount}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MenuCount, StringFormat={}{0:0}}" />
                                     </Grid>
-                                    <CheckBox Content="Tramos de bits" IsChecked="{Binding MenuBits}" Margin="0,0,0,4" />
-                                    <CheckBox Content="Recompensas de puntos del canal" IsChecked="{Binding MenuRewards}" Margin="0,0,0,6" />
-                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12" Text="{Binding MenuSummary}" />
+                                    <DockPanel Margin="0,0,0,8">
+                                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding MenuRotate}" OnContent="" OffContent="" MinWidth="0" />
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="Turnar las filas que no caben" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                       Text="Como el panel de regalos: si hay más tramos o recompensas que filas, se cambian por páginas. Desactivado: solo se ven las primeras." />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <StackPanel IsVisible="{Binding MenuRotate}">
+                                        <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Cada" />
+                                        <Slider Grid.Column="1" Minimum="2" Maximum="60" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding MenuRotateSeconds}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MenuRotateSeconds, StringFormat={}{0:0.#} s}" />
+                                        </Grid>
+                                        <TextBlock Classes="fieldLabel" Text="Transición" />
+                                        <ctl:ChoiceChips ItemsSource="{Binding MenuTransition.Options}" Margin="0,0,0,10" />
+                                        <StackPanel IsVisible="{Binding MenuHasTransition}">
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Duración" />
+                                        <Slider Grid.Column="1" Minimum="150" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True" Value="{Binding MenuTransitionMs}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MenuTransitionMs, StringFormat={}{0:0} ms}" />
+                                    </Grid>
+                                        </StackPanel>
+                                        <CheckBox Content="Barra de progreso hasta el siguiente cambio" IsChecked="{Binding MenuShowProgress}" Margin="0,0,0,6" />
+                                        <CheckBox Content="Si alguien activa una fila que no está a la vista, mostrarla al momento" IsChecked="{Binding MenuJumpToHit}" Margin="0,0,0,12" />
+                                    </StackPanel>
                                 </StackPanel>
 
                                 <TextBlock Classes="overline" Text="TOP DE BITS" Margin="0,6,0,10" />
@@ -370,6 +396,66 @@
                                     </Grid>
                                     <CheckBox Content="Enseñar el coste en puntos" IsChecked="{Binding ShowCost}" Margin="0,0,0,12" />
                                 </StackPanel>
+
+                                <TextBlock Classes="overline" Text="LETRA Y COLORES" Margin="0,6,0,10" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding CustomFonts}" OnContent="" OffContent="" MinWidth="0" />
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="Tamaños de letra propios" FontWeight="SemiBold" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                   Text="Desactivado: usa los tamaños generales de los overlays." />
+                                    </StackPanel>
+                                </DockPanel>
+                                <StackPanel IsVisible="{Binding CustomFonts}">
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Títulos" />
+                                        <Slider Grid.Column="1" Minimum="10" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TitleSize}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding TitleSize, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Filas" />
+                                        <Slider Grid.Column="1" Minimum="10" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TextSize}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding TextSize, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Número meta" />
+                                        <Slider Grid.Column="1" Minimum="14" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding NumberSize}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding NumberSize, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                </StackPanel>
+                                <TextBlock Classes="fieldLabel" Text="Color de los títulos" />
+                                <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,10">
+                                    <ctl:ChoiceSwatches ItemsSource="{Binding TitleColor.Options}" />
+                                    <ctl:ColorPickerButton Group="{Binding TitleColor}" />
+                                </WrapPanel>
+                                <TextBlock Classes="fieldLabel" Text="Color de nombres y efectos" />
+                                <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,10">
+                                    <ctl:ChoiceSwatches ItemsSource="{Binding TextColor.Options}" />
+                                    <ctl:ColorPickerButton Group="{Binding TextColor}" />
+                                </WrapPanel>
+                                <TextBlock Classes="fieldLabel" Text="Color del número de la meta" />
+                                <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
+                                    <ctl:ChoiceSwatches ItemsSource="{Binding NumberColor.Options}" />
+                                    <ctl:ColorPickerButton Group="{Binding NumberColor}" />
+                                </WrapPanel>
+
+                                <TextBlock Classes="overline" Text="BLOQUES" Margin="0,6,0,10" />
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Ancho" />
+                                        <Slider Grid.Column="1" Minimum="160" Maximum="600" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding BlockWidth}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding BlockWidth, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Separación" />
+                                        <Slider Grid.Column="1" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Gap}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Gap, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,12">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Esquinas" />
+                                        <Slider Grid.Column="1" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding CornerRadius}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding CornerRadius, StringFormat={}{0:0}}" />
+                                    </Grid>
+
 
                                 <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 

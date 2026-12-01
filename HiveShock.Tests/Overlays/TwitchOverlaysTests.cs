@@ -393,6 +393,56 @@ public sealed class TwitchEffectMenuTests
     }
 
     [Fact]
+    public void Rows_that_do_not_fit_rotate_in_pages()
+    {
+        var d = new TwitchBoardDesign { MenuCount = 3 }.Normalized();
+        var all = TwitchEffectMenu.Filtered(Menu, d);
+
+        Assert.Equal(2, TwitchEffectMenu.PageCount(all.Count, d));
+        Assert.Equal([100, 500, 1000], TwitchEffectMenu.Page(all, d, 0).Select(i => i.Amount));
+        Assert.Equal(["Hidratarse"], TwitchEffectMenu.Page(all, d, 1).Select(i => i.Title));
+        Assert.Equal(TwitchEffectMenu.Page(all, d, 0), TwitchEffectMenu.Page(all, d, 2));
+        Assert.Equal(1, TwitchEffectMenu.PageOf(all, d, Menu[3]));
+    }
+
+    [Fact]
+    public void Without_rotation_only_the_first_rows_are_shown()
+    {
+        var d = new TwitchBoardDesign { MenuCount = 3, MenuRotate = false }.Normalized();
+        var all = TwitchEffectMenu.Filtered(Menu, d);
+
+        Assert.Equal(1, TwitchEffectMenu.PageCount(all.Count, d));
+        Assert.Equal(TwitchEffectMenu.Page(all, d, 0), TwitchEffectMenu.Page(all, d, 1));
+        Assert.Equal(3, TwitchEffectMenu.Visible(Menu, d).Count);
+    }
+
+    [Fact]
+    public void Board_sizes_and_timings_stay_in_range()
+    {
+        var d = new TwitchBoardDesign
+        {
+            MenuRotateSeconds = 0.5, MenuTransition = "spin", MenuTransitionMs = 99999,
+            TitleSize = 3, TextSize = 0, NumberSize = 500, TitleColor = "rojo", TextColor = "#ff00aa",
+            BlockWidth = 10, Gap = -4, CornerRadius = 0,
+        }.Normalized();
+
+        Assert.Equal(2, d.MenuRotateSeconds);
+        Assert.Equal(GiftBoard.TransitionFade, d.MenuTransition);
+        Assert.Equal(2000, d.MenuTransitionMs);
+        Assert.Equal(10, d.TitleSize);
+        Assert.Equal(0, d.TextSize);
+        Assert.Equal(80, d.NumberSize);
+        Assert.Equal("", d.TitleColor);
+        Assert.Equal("#FF00AA", d.TextColor);
+        Assert.Equal(160, d.BlockWidth);
+        Assert.Equal(14, d.Gap);
+        Assert.Equal(0, d.CornerRadius);
+        Assert.Equal(14, d.ResolveTextSize(14));
+        Assert.Equal(80, d.ResolveNumberSize(72));
+        Assert.Equal(30.2, new TwitchBoardDesign().ResolveNumberSize(72));
+    }
+
+    [Fact]
     public void The_board_shows_only_the_chosen_kinds_and_rows()
     {
         var onlyBits = TwitchEffectMenu.Visible(Menu, new TwitchBoardDesign { MenuRewards = false, MenuCount = 2 }.Normalized());
