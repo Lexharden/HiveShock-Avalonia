@@ -4,6 +4,8 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-01
+
 ### El juego en otro equipo
 * **Inicio → Conexión con el juego:** elige a qué equipo se mandan los efectos. Por defecto es este PC (127.0.0.1); si el juego está en otro, escribe su IP (o el nombre del equipo) y pulsa **Guardar**.
 * **Probar conexión** mira si el juego responde en esa IP y en su puerto, sin mandar ningún efecto, y explica qué falta si no llega (juego cerrado, firewall…). **Este equipo** vuelve a 127.0.0.1.
