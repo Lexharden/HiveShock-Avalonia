@@ -262,7 +262,8 @@ public sealed class OverlayOpacityTests
 public sealed class TwitchOverlayRouterTests : IDisposable
 {
     private const string GiftsJson = """
-        { "gifts": [], "twitch": { "bits": [ { "min": 1000, "effect": "impulse" } ] } }
+        { "gifts": [], "twitch": { "bits": [ { "min": 1000, "effect": "impulse" } ],
+          "rewards": [ { "rewardId": "rw9", "title": "Soltar zombi", "effect": "impulse" } ] } }
         """;
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "hiveshock-twov-" + Guid.NewGuid().ToString("N"));
@@ -341,5 +342,120 @@ public sealed class TwitchOverlayRouterTests : IDisposable
         _router.HandleTwitchRedemption(Tw("3", "malo"), new TwitchRedemption("r2", "rw1", "Premio", 100, ""), _cts.Token);
 
         Assert.Empty(_events);
+    }
+
+    [Fact]
+    public void The_alert_says_which_effect_the_cheer_launches()
+    {
+        _router.HandleCheer(Tw("4", "caro"), 1500, _cts.Token);
+        _router.HandleCheer(Tw("5", "dani"), 10, _cts.Token);
+
+        Assert.Equal(2, _events.Count);
+        Assert.False(string.IsNullOrWhiteSpace(_events[0].Effect));
+        Assert.Equal("", _events[1].Effect);
+    }
+
+    [Fact]
+    public void The_alert_says_which_effect_the_redemption_launches()
+    {
+        _router.HandleTwitchRedemption(Tw("6", "eva"), new TwitchRedemption("r3", "rw9", "Soltar zombi", 800, ""), _cts.Token);
+        _router.HandleTwitchRedemption(Tw("7", "fer"), new TwitchRedemption("r4", "otra", "Hidratarse", 100, ""), _cts.Token);
+
+        Assert.Equal(2, _events.Count);
+        Assert.False(string.IsNullOrWhiteSpace(_events[0].Effect));
+        Assert.Equal("", _events[1].Effect);
+    }
+}
+
+public sealed class TwitchEffectMenuTests
+{
+    private static readonly IReadOnlyList<TwitchMenuItem> Menu =
+    [
+        new(TwitchOverlayKinds.Bits, 100, "", "Curar"),
+        new(TwitchOverlayKinds.Bits, 500, "", "Zombi"),
+        new(TwitchOverlayKinds.Bits, 1000, "", "Lluvia"),
+        new(TwitchOverlayKinds.Redeem, 0, "Hidratarse", "Curar"),
+    ];
+
+    [Theory]
+    [InlineData(50, null)]
+    [InlineData(100, 100)]
+    [InlineData(999, 500)]
+    [InlineData(25000, 1000)]
+    public void Bits_light_up_the_highest_bracket_reached(int bits, int? expected) =>
+        Assert.Equal(expected, TwitchEffectMenu.Match(Menu, TwitchOverlayKinds.Bits, bits, null)?.Amount);
+
+    [Fact]
+    public void Redemptions_match_their_reward_by_name_ignoring_case()
+    {
+        Assert.Equal("Curar", TwitchEffectMenu.Match(Menu, TwitchOverlayKinds.Redeem, 300, " hidratarse ")?.Effect);
+        Assert.Null(TwitchEffectMenu.Match(Menu, TwitchOverlayKinds.Redeem, 300, "Otra"));
+    }
+
+    [Fact]
+    public void The_board_shows_only_the_chosen_kinds_and_rows()
+    {
+        var onlyBits = TwitchEffectMenu.Visible(Menu, new TwitchBoardDesign { MenuRewards = false, MenuCount = 2 }.Normalized());
+        Assert.Equal([100, 500], onlyBits.Select(i => i.Amount));
+
+        var onlyRewards = TwitchEffectMenu.Visible(Menu, new TwitchBoardDesign { MenuBits = false }.Normalized());
+        Assert.Equal("Hidratarse", Assert.Single(onlyRewards).Title);
+    }
+
+    [Fact]
+    public void The_effect_line_uses_the_text_and_hides_when_off_or_empty()
+    {
+        var d = new TwitchAlertDesign { EffectText = "lanza {effect}" }.Normalized();
+        Assert.Equal("lanza Curar", d.EffectLine("Curar"));
+        Assert.Equal("", d.EffectLine(""));
+        Assert.Equal("", (d with { ShowEffect = false }).EffectLine("Curar"));
+        Assert.Equal("Curar", new TwitchAlertDesign { EffectText = "  " }.Normalized().EffectLine("Curar"));
+    }
+}
+
+public sealed class OverlayDesignPackageTests
+{
+    [Fact]
+    public void A_package_round_trips_through_its_file()
+    {
+        var package = new OverlayDesignPackage
+        {
+            Look = new OverlayLookSettings { Scale = 2, BackgroundColor = "#112233", CounterTitle = "Caídas" },
+            Alerts = new AlertDesign { Style = AlertDesign.StyleCard, BigDiamonds = 500 },
+            TwitchBoard = new TwitchBoardDesign { GoalTarget = 4200, MenuTitle = "Qué hace", ShowTop = false },
+        };
+
+        Assert.True(OverlayDesignPackage.TryParse(package.ToJson(), out var back, out var error), error);
+        Assert.Equal(2, back.Look.Scale);
+        Assert.Equal("#112233", back.Look.BackgroundColor);
+        Assert.Equal("Caídas", back.Look.ResolveCounterTitle(lives: true));
+        Assert.Equal(AlertDesign.StyleCard, back.Alerts.Style);
+        Assert.Equal(4200, back.TwitchBoard.GoalTarget);
+        Assert.Equal("Qué hace", back.TwitchBoard.MenuTitle);
+        Assert.False(back.TwitchBoard.ShowTop);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("no es json")]
+    [InlineData("{ \"format\": \"otra-cosa\" }")]
+    [InlineData("{ \"format\": \"hiveshock-overlays\", \"version\": 99 }")]
+    public void Anything_else_is_rejected_with_a_reason(string json)
+    {
+        Assert.False(OverlayDesignPackage.TryParse(json, out _, out var error));
+        Assert.False(string.IsNullOrWhiteSpace(error));
+    }
+
+    [Fact]
+    public void Missing_or_broken_parts_fall_back_to_the_defaults()
+    {
+        const string json = """{ "format": "hiveshock-overlays", "look": { "scale": 99, "numberColor": "rojo" }, "counter": null }""";
+
+        Assert.True(OverlayDesignPackage.TryParse(json, out var p, out _));
+        Assert.Equal(3, p.Look.Scale);
+        Assert.Equal("", p.Look.NumberColor);
+        Assert.Equal(CounterDesign.Default.Normalized(), p.Counter);
+        Assert.Equal("Vidas", p.Look.ResolveCounterTitle(lives: true));
+        Assert.Equal("#F7F7F7", p.Look.ToData().NumberColor);
     }
 }

@@ -35,6 +35,12 @@ public sealed class BridgeKeepAliveService : Service
     private static LiveNotificationState _state = new(false, "Directo activo. Toca para volver.");
 
     private PowerManager.WakeLock? _wakeLock;
+
+    /// <summary>
+    /// Mantiene la wifi despierta con la pantalla apagada: sin ella, OBS en el PC pierde los overlays del teléfono
+    /// (el wake lock solo mantiene la CPU).
+    /// </summary>
+    private global::Android.Net.Wifi.WifiManager.WifiLock? _wifiLock;
     private Handler? _renewHandler;
     private Action? _renewAction;
 
@@ -154,6 +160,34 @@ public sealed class BridgeKeepAliveService : Service
         // Con timeout: si por lo que sea nunca llega OnDestroy, el sistema lo suelta solo.
         _wakeLock.Acquire((long)WakeLockTimeout.TotalMilliseconds);
         StartWakeLockRenewal();
+        AcquireWifiLock();
+    }
+
+    private void AcquireWifiLock()
+    {
+        try
+        {
+            if (_wifiLock is null)
+            {
+                var wifi = ApplicationContext?.GetSystemService(WifiService) as global::Android.Net.Wifi.WifiManager;
+#pragma warning disable CA1422 // FullHighPerf está obsoleto desde API 29, donde se usa FullLowLatency.
+                var mode = OperatingSystem.IsAndroidVersionAtLeast(29)
+                    ? global::Android.Net.WifiMode.FullLowLatency
+                    : global::Android.Net.WifiMode.FullHighPerf;
+#pragma warning restore CA1422
+                _wifiLock = wifi?.CreateWifiLock(mode, "HiveShock:Overlays");
+                _wifiLock?.SetReferenceCounted(false);
+            }
+
+            if (_wifiLock is { IsHeld: false })
+            {
+                _wifiLock.Acquire();
+            }
+        }
+        catch (Exception ex)
+        {
+            BridgeLog.Warn($"Wifi en segundo plano: {ex.Message}");
+        }
     }
 
     /// <summary>Vuelve a pedir el wake lock antes de que caduque, mientras el servicio siga vivo.</summary>
@@ -190,6 +224,12 @@ public sealed class BridgeKeepAliveService : Service
         }
 
         _wakeLock = null;
+        if (_wifiLock is { IsHeld: true })
+        {
+            _wifiLock.Release();
+        }
+
+        _wifiLock = null;
     }
 
     private static void EnsureChannel(Context context)

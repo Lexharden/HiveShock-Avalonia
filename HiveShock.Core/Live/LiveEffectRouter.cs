@@ -294,12 +294,14 @@ public sealed class LiveEffectRouter : IDisposable
 
         var viewer = viewerId.IsIdentified || viewerId.Name.Length > 0 ? Viewer(viewerId.Label) : "Anónimo";
 
-        // La alerta y el panel de bits salen siempre, tenga o no efecto en este juego (como los seguidores).
-        _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Bits, viewer, bits, null, message);
-
         var match = _gifts.Snapshot.TwitchBits
             .Where(b => bits >= b.Min && !string.IsNullOrWhiteSpace(b.Effect))
             .MaxBy(b => b.Min);
+
+        // La alerta y el panel de bits salen siempre, tenga o no efecto en este juego (como los seguidores); si lo
+        // tiene, la alerta dice cuál.
+        _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Bits, viewer, bits, null, message,
+            HiveShock.Overlays.TwitchEffectMenu.Label(match?.EffectivePlan, _effects));
         if (match == null)
         {
             return;
@@ -347,10 +349,11 @@ public sealed class LiveEffectRouter : IDisposable
             return;
         }
 
-        // Alerta y panel de canjes: cualquier recompensa, también las que no tienen efecto en HiveShock.
-        _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Redeem, user, redemption.Cost, title, redemption.UserInput);
-
         var rule = _gifts.Snapshot.MatchReward(redemption.RewardId, redemption.RewardTitle);
+
+        // Alerta y panel de canjes: cualquier recompensa, también las que no tienen efecto en HiveShock.
+        _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Redeem, user, redemption.Cost, title, redemption.UserInput,
+            HiveShock.Overlays.TwitchEffectMenu.Label(rule?.EffectivePlan, _effects));
         if (rule == null || rule.EffectivePlan.IsEmpty)
         {
             // Una recompensa sin efecto en HiveShock (p. ej. «Hidratarse») es normal: se anota una vez por recompensa.

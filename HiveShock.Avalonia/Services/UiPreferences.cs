@@ -122,6 +122,61 @@ public sealed class UiPreferences
     public HiveShock.Overlays.TwitchTally ResolveTwitchTally() =>
         (TwitchTally ?? HiveShock.Overlays.TwitchTally.Empty).Normalized();
 
+    /// <summary>Todos los diseños de los overlays en el formato que se comparte con la app móvil.</summary>
+    public HiveShock.Overlays.OverlayDesignPackage ToOverlayPackage() => new HiveShock.Overlays.OverlayDesignPackage
+    {
+        Look = new HiveShock.Overlays.OverlayLookSettings
+        {
+            Scale = ResolveOverlayScale(),
+            ShowBackground = OverlayShowBackground,
+            BackgroundOpacity = OverlayBackgroundOpacity,
+            NumberSize = OverlayNumberSize,
+            TitleSize = OverlayTitleSize,
+            GiftNameSize = OverlayGiftNameSize,
+            NumberColor = OverlayNumberColor ?? "",
+            TitleColor = OverlayTitleColor ?? "",
+            GiftColor = OverlayGiftColor ?? "",
+            BackgroundColor = OverlayBackgroundColor ?? "",
+            Align = OverlayAlign ?? "center",
+            CounterTitle = OverlayTitle?.Trim().ToLowerInvariant() is "muertes" or "vidas" ? "" : OverlayTitle ?? "",
+            GiftsTitle = GiftsOverlayTitle ?? "Regalos",
+            ShowGiftsTitle = ShowGiftsOverlayTitle,
+        },
+        GiftBoard = ResolveGiftBoard(),
+        Counter = ResolveCounterDesign(),
+        Goals = ResolveGoalDesign(),
+        Alerts = ResolveAlertDesign(),
+        TwitchAlerts = ResolveTwitchAlertDesign(),
+        TwitchBoard = ResolveTwitchBoardDesign(),
+    }.Normalized();
+
+    /// <summary>Aplica un archivo de diseños (exportado aquí o en el móvil). No guarda: lo hace quien llama.</summary>
+    public void ApplyOverlayPackage(HiveShock.Overlays.OverlayDesignPackage package)
+    {
+        var p = package.Normalized();
+        var look = p.Look;
+        OverlayScale = look.Scale;
+        OverlayShowBackground = look.ShowBackground;
+        OverlayBackgroundOpacity = look.BackgroundOpacity;
+        OverlayNumberSize = look.NumberSize;
+        OverlayTitleSize = look.TitleSize;
+        OverlayGiftNameSize = look.GiftNameSize;
+        OverlayNumberColor = look.NumberColor;
+        OverlayTitleColor = look.TitleColor;
+        OverlayGiftColor = look.GiftColor;
+        OverlayBackgroundColor = look.BackgroundColor;
+        OverlayAlign = look.Align;
+        OverlayTitle = look.CounterTitle;
+        GiftsOverlayTitle = look.GiftsTitle;
+        ShowGiftsOverlayTitle = look.ShowGiftsTitle;
+        GiftBoard = p.GiftBoard;
+        CounterDesign = p.Counter;
+        GoalDesign = p.Goals;
+        AlertDesign = p.Alerts;
+        TwitchAlertDesign = p.TwitchAlerts;
+        TwitchBoardDesign = p.TwitchBoard;
+    }
+
     /// <summary>Ventanas nativas de los overlays de Twitch.</summary>
     public bool TwitchAlertOverlayEnabled { get; set; }
     public double TwitchAlertOverlayLeft { get; set; } = double.NaN;

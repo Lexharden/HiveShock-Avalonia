@@ -53,6 +53,9 @@ public interface IMobileHost
     void UpdateLiveNotification(LiveNotificationState state)
     {
     }
+
+    /// <summary>IPv4 del teléfono en la wifi (para que OBS en un PC llegue a los overlays). Null si no se sabe.</summary>
+    string? LocalNetworkAddress() => null;
 }
 
 /// <summary>Punto de acceso a la <see cref="IMobileHost"/> registrada. El proyecto de arranque la asigna antes de crear la UI.</summary>
@@ -121,6 +124,32 @@ public static class MobileHost
     public static void RequestBatteryExemption() => Safe(() => Current.RequestBatteryExemption());
 
     public static void UpdateLiveNotification(LiveNotificationState state) => Safe(() => Current.UpdateLiveNotification(state));
+
+    /// <summary>IPv4 del teléfono en la red local: la de la plataforma y, si no la da, la de las interfaces de red.</summary>
+    public static string? LocalNetworkAddress() =>
+        Safe(() => Current.LocalNetworkAddress(), null) ?? Safe(InterfaceAddress, null);
+
+    private static string? InterfaceAddress()
+    {
+        var candidates = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up &&
+                        n.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
+            .SelectMany(n => n.GetIPProperties().UnicastAddresses.Select(a => (n.Name, a.Address)))
+            .Where(x => x.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
+                        !System.Net.IPAddress.IsLoopback(x.Address))
+            .ToList();
+
+        // La wifi (wlan*) antes que los datos móviles (rmnet*), que no sirven para la red de casa.
+        return (candidates.FirstOrDefault(x => x.Name.StartsWith("wlan", StringComparison.OrdinalIgnoreCase)) is { Address: { } wifi }
+                ? wifi
+                : candidates.FirstOrDefault(x => IsPrivate(x.Address)).Address)?.ToString();
+    }
+
+    private static bool IsPrivate(System.Net.IPAddress address)
+    {
+        var b = address.GetAddressBytes();
+        return b[0] == 10 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168);
+    }
 
     private static void Safe(Action action) => Safe<object?>(() =>
     {

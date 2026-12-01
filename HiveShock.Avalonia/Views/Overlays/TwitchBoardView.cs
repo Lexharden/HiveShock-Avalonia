@@ -40,6 +40,9 @@ public sealed class TwitchBoardView : Grid
     private HashSet<string>? _seenTop;
     private HashSet<string>? _seenRedeems;
 
+    /// <summary>Filas de la tabla de efectos que se pintaron, para iluminar la que alguien active.</summary>
+    private readonly List<(TwitchMenuItem Item, Border Row)> _menuRows = [];
+
     public TwitchBoardView()
     {
         _box.Child = _blocks;
@@ -130,6 +133,14 @@ public sealed class TwitchBoardView : Grid
         if (d.ShowRedeems)
         {
             _blocks.Children.Add(RedeemBlock(d, tally, look, accent, opacity, u, token));
+        }
+
+        _menuRows.Clear();
+        var menu = TwitchEffectMenu.Visible(st.Menu ?? [], d);
+        if (d.ShowMenu && menu.Count > 0)
+        {
+            // Lo primero del panel: qué hace cada cosa.
+            _blocks.Children.Insert(0, MenuBlock(d, menu, look, accent, opacity, u));
         }
 
         if (_blocks.Children.Count == 0)
@@ -303,6 +314,105 @@ public sealed class TwitchBoardView : Grid
         var block = Block(look, opacity, u);
         block.Child = body;
         return block;
+    }
+
+    /// <summary>Tabla de efectos: «500+ → Curar», «Hidratarse → Impulso».</summary>
+    private Border MenuBlock(
+        TwitchBoardDesign d, IReadOnlyList<TwitchMenuItem> items, UiPreferences look, Color accent, double opacity, double u)
+    {
+        var body = new StackPanel { Spacing = 8 * u };
+        body.Children.Add(Title(d.MenuTitle, OverlayKit.Bolt, null, accent, look, u));
+        var list = new StackPanel { Spacing = 2 * u };
+        var size = OverlayLook.GiftNameSize(look) * u;
+        foreach (var item in items)
+        {
+            var bits = item.Kind == TwitchOverlayKinds.Bits;
+            var tone = bits ? Color.Parse(BitsTier.For(item.Amount).Color) : accent;
+            var key = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 * u, VerticalAlignment = VerticalAlignment.Center };
+            key.Children.Add(bits
+                ? OverlayKit.GemIcon(size * 1.05, tone)
+                : new global::Avalonia.Controls.Shapes.Path
+                {
+                    Data = OverlayKit.Points, Fill = new SolidColorBrush(tone), Stretch = Stretch.Uniform, Width = size, Height = size,
+                    VerticalAlignment = VerticalAlignment.Center,
+                });
+            key.Children.Add(new TextBlock
+            {
+                Text = bits ? item.Amount.ToString("N0", Numbers) + "+" : item.Title,
+                FontSize = size,
+                FontWeight = FontWeight.Black,
+                Foreground = new SolidColorBrush(bits ? tone : OverlayLook.GiftText(look)),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = 170 * u,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"), ColumnSpacing = 8 * u };
+            key.MinWidth = bits ? 74 * u : 0;
+            line.Children.Add(key);
+            var arrow = new TextBlock
+            {
+                Text = "→",
+                FontSize = size,
+                Foreground = new SolidColorBrush(OverlayLook.Title(look), 0.7),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            Grid.SetColumn(arrow, 1);
+            line.Children.Add(arrow);
+            var effect = new TextBlock
+            {
+                Text = item.Effect,
+                FontSize = size,
+                FontWeight = FontWeight.Bold,
+                Foreground = new SolidColorBrush(OverlayLook.GiftText(look)),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = 280 * u,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            Grid.SetColumn(effect, 2);
+            line.Children.Add(effect);
+            var row = new Border
+            {
+                Child = line,
+                Padding = new Thickness(6 * u, 4 * u),
+                Margin = new Thickness(-6 * u, 0),
+                CornerRadius = new CornerRadius(10 * u),
+                BorderThickness = new Thickness(2 * u),
+                BorderBrush = Brushes.Transparent,
+                Background = Brushes.Transparent,
+                RenderTransformOrigin = RelativePoint.Center,
+                RenderTransform = OverlayKit.AnimatableTransform(),
+                Tag = tone,
+            };
+            _menuRows.Add((item, row));
+            list.Children.Add(row);
+        }
+
+        body.Children.Add(list);
+        var block = Block(look, opacity, u);
+        block.Child = body;
+        return block;
+    }
+
+    /// <summary>Ilumina unos segundos la fila de la tabla que acaba de activar alguien.</summary>
+    public void Flash(TwitchMenuHit hit)
+    {
+        var match = TwitchEffectMenu.Match(_menuRows.Select(r => r.Item).ToList(), hit.Kind, hit.Amount, hit.Title);
+        if (match == null)
+        {
+            return;
+        }
+
+        var row = _menuRows.First(r => ReferenceEquals(r.Item, match)).Row;
+        var tone = row.Tag is Color c ? c : Color.Parse(TwitchAlertDesign.TwitchPurple);
+        row.Background = new SolidColorBrush(tone, 0.28);
+        row.BorderBrush = new SolidColorBrush(tone);
+        var token = _life.Token;
+        _ = OverlayKit.RunAsync(OverlayKit.Pop(1.05), row, token);
+        DispatcherTimer.RunOnce(() =>
+        {
+            row.Background = Brushes.Transparent;
+            row.BorderBrush = Brushes.Transparent;
+        }, TimeSpan.FromSeconds(3.5));
     }
 
     // ------------------------------------------------------------------ piezas

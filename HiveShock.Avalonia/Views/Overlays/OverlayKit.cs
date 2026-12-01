@@ -47,6 +47,9 @@ public static class OverlayKit
         "F0 M12,2 A10,10 0 1,1 11.99,2 Z M12,5.5 A6.5,6.5 0 1,0 12.01,5.5 Z " +
         "M12,8.2 L13.1,10.9 L15.8,12 L13.1,13.1 L12,15.8 L10.9,13.1 L8.2,12 L10.9,10.9 Z");
 
+    /// <summary>Rayo: lo que lanza en el juego un evento (tabla y píldora de efectos de Twitch).</summary>
+    public static readonly Geometry Bolt = Geometry.Parse("M13.5,2 L4.5,13.5 L11,13.5 L10,22 L19.5,10 L13,10 Z");
+
     public static readonly Geometry Trophy = Geometry.Parse(
         "F0 M7,3 L17,3 L17,5 L21,5 L21,8 C21,10.5 19.2,12.4 16.6,12.9 C15.9,14.6 14.4,15.8 13,16.1 L13,19 L17,19 L17,21 " +
         "L7,21 L7,19 L11,19 L11,16.1 C9.6,15.8 8.1,14.6 7.4,12.9 C4.8,12.4 3,10.5 3,8 L3,5 L7,5 Z M5,7 L5,8 C5,9.3 5.8,10.4 7,10.8 " +

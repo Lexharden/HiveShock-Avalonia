@@ -462,6 +462,7 @@ public sealed partial class MainViewModel
         Prefs.CounterValue = Runtime.DeathCounter.Value;
         Prefs.Save();
         CounterValue = Runtime.DeathCounter.Value;
+        _overlays?.RefreshCounter();
     }
 
     [RelayCommand]

@@ -96,6 +96,13 @@ public sealed partial class BridgeRuntime
         return catalog;
     }
 
+    /// <summary>Se releyeron las reglas del perfil (guardar regalos, eventos o Twitch). Puede llegar desde cualquier hilo.</summary>
+    public event EventHandler? RulesChanged;
+
+    /// <summary>Tabla de efectos de Twitch del perfil activo: qué hace cada tramo de bits y cada recompensa.</summary>
+    public IReadOnlyList<HiveShock.Overlays.TwitchMenuItem> TwitchMenu() =>
+        HiveShock.Overlays.TwitchEffectMenu.Build(_gifts.Snapshot, _effects);
+
     public void ReloadGifts()
     {
         _gifts.Reload(GiftsPath);
@@ -106,6 +113,7 @@ public sealed partial class BridgeRuntime
         }
 
         Goals.ApplyDefinitions(_gifts.Snapshot.Goals);
+        RulesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

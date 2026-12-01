@@ -234,6 +234,13 @@
   .alert.a-minimal .msg { display: none; }
   .alert .n.cost { display: inline-flex; align-items: center; gap: calc(5px * var(--scale)); }
   .alert .n.cost .ico { width: .9em; height: .9em; filter: none; }
+  .alert .fx { display: inline-flex; align-items: center; gap: calc(6px * var(--scale)); margin-top: calc(6px * var(--scale));
+    padding: calc(3px * var(--scale)) calc(12px * var(--scale)) calc(3px * var(--scale)) calc(8px * var(--scale)); border-radius: 999px;
+    background: var(--hl-accent, var(--accent)); color: #fff; font-size: calc(17px * var(--scale)); font-weight: 800;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .35); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); max-width: calc(560px * var(--scale));
+    animation: cPop .5s cubic-bezier(.2, 1.4, .4, 1) .35s both; }
+  .alert .fx .ico { width: 1em; height: 1em; filter: none; }
+  .alert.a-minimal .fx { margin-top: 0; margin-left: calc(8px * var(--scale)); }
 
   /* ---- Panel de Twitch ---- */
   .tw { --hl-accent: #9146FF; --bar: 10px; display: inline-flex; flex-direction: column; gap: calc(14px * var(--scale));
@@ -272,6 +279,17 @@
     background: rgba(0, 0, 0, .32); border-radius: 999px; padding: 1px 9px 1px 6px; flex: none; }
   .tw .it .v .ico { width: 1em; height: 1em; filter: none; }
   .tw .it.new { animation: slideIn .6s cubic-bezier(.2, 1.1, .35, 1) both; }
+  .tw .fxl .it { padding: calc(4px * var(--scale)) calc(6px * var(--scale)); margin: 0 calc(-6px * var(--scale)); border-radius: calc(10px * var(--scale));
+    transition: background .3s, box-shadow .3s; }
+  .tw .fxl .it .k { display: inline-flex; align-items: center; gap: 4px; flex: none; min-width: calc(74px * var(--scale));
+    color: var(--tier, var(--hl-accent)); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .tw .fxl .it .k .ico { width: 1.05em; height: 1.05em; }
+  .tw .fxl .it .k.rw { min-width: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gift); }
+  .tw .fxl .it .arr { color: var(--title); opacity: .7; flex: none; }
+  .tw .fxl .it .e { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gift); }
+  .tw .fxl .it .k.rw .ico { color: var(--hl-accent); }
+  .tw .fxl .it.hit { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--tier, var(--hl-accent)); animation: fxHit .6s ease-in-out 3; }
+  @keyframes fxHit { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.035); } }
   .tw .none { color: var(--title); font-size: calc(var(--title-size) * .85); opacity: .8; }
   .tw .blk.celebrate { border-color: var(--hl-accent); box-shadow: 0 0 0 2px var(--hl-accent), 0 0 calc(34px * var(--scale)) var(--accent-glow); }
   .tw .blk.celebrate .gnum { animation: cPop .5s cubic-bezier(.2, 1.4, .4, 1) 3; }
@@ -296,7 +314,7 @@
   var withKey = function (u) { return key ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(key) : u; };
   var root = document.getElementById('root');
   var state = { look: null, counter: null, gifts: null, goals: null, board: null, counterDesign: null, goalDesign: null, alertDesign: null,
-    twitchAlertDesign: null, twitchBoardDesign: null, twitchTally: null };
+    twitchAlertDesign: null, twitchBoardDesign: null, twitchTally: null, twitchMenu: null };
 
   function rgba(hex, op) {
     var m = /^#([0-9a-f]{6})$/i.exec((hex || '').trim());
@@ -351,6 +369,7 @@
     skull: '<path fill-rule="evenodd" d="M12,2 C6.5,2 3,5.8 3,10.5 C3,13.4 4.4,15.6 6.5,16.8 L6.5,20 C6.5,21.1 7.4,22 8.5,22 L15.5,22 C16.6,22 17.5,21.1 17.5,20 L17.5,16.8 C19.6,15.6 21,13.4 21,10.5 C21,5.8 17.5,2 12,2 Z M8.5,9 C9.9,9 11,10.1 11,11.5 C11,12.9 9.9,14 8.5,14 C7.1,14 6,12.9 6,11.5 C6,10.1 7.1,9 8.5,9 Z M15.5,9 C16.9,9 18,10.1 18,11.5 C18,12.9 16.9,14 15.5,14 C14.1,14 13,12.9 13,11.5 C13,10.1 14.1,9 15.5,9 Z"/>',
     star: '<path d="M12,2 L14.9,8.6 L22,9.3 L16.6,14 L18.2,21 L12,17.3 L5.8,21 L7.4,14 L2,9.3 L9.1,8.6 Z"/>',
     gift: '<path d="M3,10 L21,10 L21,13 L3,13 Z M4.5,13 L19.5,13 L19.5,21 L4.5,21 Z M11,10 L13,10 L13,21 L11,21 Z M12,10 C10,7 6,5.5 6,8 C6,9.5 9,10 12,10 C15,10 18,9.5 18,8 C18,5.5 14,7 12,10 Z"/>',
+    bolt: '<path d="M13.5,2 L4.5,13.5 L11,13.5 L10,22 L19.5,10 L13,10 Z"/>',
     gem: '<path d="M12,2 L20.5,8.5 L12,22 L3.5,8.5 Z"/><path fill="rgba(255,255,255,.42)" d="M12,2 L12,9 L3.5,8.5 Z M12,9 L12,22 L3.5,8.5 Z"/><path fill="rgba(0,0,0,.18)" d="M12,9 L20.5,8.5 L12,22 Z"/>',
     points: '<path fill-rule="evenodd" d="M12,2 A10,10 0 1,1 11.99,2 Z M12,5.5 A6.5,6.5 0 1,0 12.01,5.5 Z"/><path d="M12,8.2 L13.1,10.9 L15.8,12 L13.1,13.1 L12,15.8 L10.9,13.1 L8.2,12 L10.9,10.9 Z"/>',
     trophy: '<path d="M7,3 L17,3 L17,5 L21,5 L21,8 C21,10.5 19.2,12.4 16.6,12.9 C15.9,14.6 14.4,15.8 13,16.1 L13,19 L17,19 L17,21 L7,21 L7,19 L11,19 L11,16.1 C9.6,15.8 8.1,14.6 7.4,12.9 C4.8,12.4 3,10.5 3,8 L3,5 L7,5 Z M5,7 L5,8 C5,9.3 5.8,10.4 7,10.8 L7,7 Z M17,7 L17,10.8 C18.2,10.4 19,9.3 19,8 L19,7 Z"/>'
@@ -640,8 +659,9 @@
     function design() {
       var d = Object.assign({ position: 'top', style: 'banner', enter: 'pop', durationSeconds: 6, iconSize: 84, showBits: true,
         showRedemptions: true, minBits: 0, bigBits: 1000, minCost: 0, bitsText: 'envió {bits} bits', redeemText: 'canjeó {reward}',
-        showMessage: true, showCost: true, tierColors: true, bitsColor: '', redeemColor: '', sound: false, volume: 0.5 },
-        state.twitchAlertDesign || {});
+        showMessage: true, showCost: true, tierColors: true, bitsColor: '', redeemColor: '', sound: false, volume: 0.5,
+        showEffect: true, effectText: '{effect}' }, state.twitchAlertDesign || {});
+      if (q.get('efecto') === '0') d.showEffect = false;
       var s = num('duracion', 2, 30); if (s !== null) d.durationSeconds = s;
       if (q.get('sonido') === '1') d.sound = true;
       if (q.get('sonido') === '0') d.sound = false;
@@ -696,6 +716,13 @@
         what.appendChild(pill);
       }
       txt.appendChild(what);
+      // Lo que lanza en el juego según las reglas de Twitch («Curar»).
+      if (d.showEffect && a.effect) {
+        var fx = el('div', 'fx');
+        fx.appendChild(icon('bolt'));
+        fx.appendChild(document.createTextNode((d.effectText || '{effect}').replace(/\{effect\}/gi, a.effect)));
+        txt.appendChild(fx);
+      }
       var msg = a.kind === 'bits' ? clean(a.message) : String(a.message || '').trim();
       if (d.showMessage && msg) txt.appendChild(el('div', 'msg', '“' + msg + '”'));
       box.appendChild(txt);
@@ -720,11 +747,12 @@
 
   // ---- Panel de Twitch: meta de bits, top y últimos canjes ----
   var twitchPanel = (function () {
-    var lastTotal = null, seenTop = null, seenRedeems = null;
+    var lastTotal = null, seenTop = null, seenRedeems = null, menuRows = [];
     function design() {
       var d = Object.assign({ layout: 'column', showGoal: true, goalTitle: 'Meta de bits', goalTarget: 1000, goalOverflow: true,
         showTop: true, topTitle: 'Top bits', topCount: 3, showRedeems: true, redeemTitle: 'Últimos canjes', redeemCount: 3,
-        showCost: true, barThickness: 10, barShine: true, tierColors: false, celebrate: 'confetti', accentColor: '' },
+        showCost: true, barThickness: 10, barShine: true, tierColors: false, celebrate: 'confetti', accentColor: '',
+        showMenu: true, menuTitle: 'Bits y efectos', menuCount: 6, menuBits: true, menuRewards: true },
         state.twitchBoardDesign || {});
       var m = num('meta', 1, 10000000); if (m !== null) d.goalTarget = Math.round(m);
       if (q.get('disposicion') === 'fila') d.layout = 'row';
@@ -732,6 +760,7 @@
       if (q.get('bloques')) {
         var b = q.get('bloques').split(',');
         d.showGoal = b.indexOf('meta') >= 0; d.showTop = b.indexOf('top') >= 0; d.showRedeems = b.indexOf('canjes') >= 0;
+        d.showMenu = b.indexOf('efectos') >= 0;
       }
       return d;
     }
@@ -822,6 +851,34 @@
         rb.appendChild(rl);
         box.appendChild(rb);
       }
+      menuRows = [];
+      var menu = (state.twitchMenu && state.twitchMenu.items) || [];
+      if (d.showMenu && menu.length) {
+        var mb = el('div', 'blk');
+        mb.appendChild(title(d.menuTitle, 'bolt'));
+        var ml = el('div', 'list fxl');
+        menu.filter(function (m) { return m.kind === 'bits' ? d.menuBits : d.menuRewards; }).slice(0, d.menuCount).forEach(function (m) {
+          var it = el('div', 'it');
+          var k = el('span', 'k' + (m.kind === 'redeem' ? ' rw' : ''));
+          if (m.kind === 'bits') {
+            k.style.setProperty('--tier', tierColor(m.amount));
+            k.appendChild(icon('gem'));
+            k.appendChild(document.createTextNode(fmt(m.amount) + '+'));
+          } else {
+            k.appendChild(icon('points'));
+            k.appendChild(document.createTextNode(m.title));
+          }
+          if (m.kind === 'bits') it.style.setProperty('--tier', tierColor(m.amount));
+          it.appendChild(k);
+          it.appendChild(el('span', 'arr', '→'));
+          it.appendChild(el('span', 'e', m.effect));
+          menuRows.push({ item: m, node: it });
+          ml.appendChild(it);
+        });
+        mb.appendChild(ml);
+        // Lo primero del panel: qué hace cada cosa.
+        box.insertBefore(mb, box.firstChild);
+      }
       if (!box.childNodes.length) box.appendChild(el('div', 'none', 'Activa algún bloque del panel de Twitch.'));
       root.appendChild(box);
       // Sin datos aún (al abrir llega antes el diseño que los bits) no se compara: recargar la fuente no celebra.
@@ -833,7 +890,23 @@
       }
       lastTotal = total;
     }
-    return { render: render };
+    // Ilumina la fila de la tabla que acaba de activar alguien (el tramo de bits más alto alcanzado o la recompensa).
+    function flash(a) {
+      var best = null;
+      menuRows.forEach(function (r) {
+        var m = r.item;
+        if (a.kind === 'bits' && m.kind === 'bits' && a.amount >= m.amount && (!best || m.amount > best.item.amount)) best = r;
+        if (a.kind === 'redeem' && m.kind === 'redeem' && !best &&
+          String(m.title).toLowerCase() === String(a.title || '').trim().toLowerCase()) best = r;
+      });
+      if (!best) return;
+      var node = best.node;
+      node.classList.remove('hit');
+      void node.offsetWidth;
+      node.classList.add('hit');
+      setTimeout(function () { node.classList.remove('hit'); }, 3500);
+    }
+    return { render: render, flash: flash };
   })();
 
   // ---- Alertas ----
@@ -1142,7 +1215,8 @@
     on('hit', function (d) { if (kind === 'regalos') board.hit(d); });
     on('alert', function (d) { if (kind === 'alertas') alerts.push(d); });
     on('twitchAlertDesign', function (d) { state.twitchAlertDesign = d; });
-    on('twitchAlert', function (d) { if (kind === 'twitch') twitchAlerts.push(d); });
+    on('twitchAlert', function (d) { if (kind === 'twitch') twitchAlerts.push(d); else if (kind === 'twitch-panel') twitchPanel.flash(d); });
+    on('twitchMenu', mine('twitch-panel', 'twitchMenu'));
     on('twitchBoardDesign', mine('twitch-panel', 'twitchBoardDesign'));
     on('twitchTally', mine('twitch-panel', 'twitchTally'));
   }

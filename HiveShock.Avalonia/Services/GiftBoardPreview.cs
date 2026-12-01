@@ -49,11 +49,23 @@ public sealed record AlertRequest(string Kind, string User, string Title, int Co
 public sealed record TwitchAlertLook(TwitchAlertDesign Design, UiPreferences Look, double Scale, int Version);
 
 /// <summary>Una alerta de Twitch (bits o canje). El Guid la distingue aunque se repita.</summary>
-public sealed record TwitchAlertRequest(string Kind, string User, int Amount, string Title, string Message, Guid Nonce)
+public sealed record TwitchAlertRequest(string Kind, string User, int Amount, string Title, string Message, string Effect, Guid Nonce)
 {
-    public static TwitchAlertRequest Create(string kind, string user, int amount, string? title = null, string? message = null) =>
-        new(kind, user, Math.Max(0, amount), title ?? "", message ?? "", Guid.NewGuid());
+    /// <param name="effect">Lo que lanza en el juego según las reglas de Twitch; vacío si nada.</param>
+    public static TwitchAlertRequest Create(
+        string kind, string user, int amount, string? title = null, string? message = null, string? effect = null) =>
+        new(kind, user, Math.Max(0, amount), title ?? "", message ?? "", effect?.Trim() ?? "", Guid.NewGuid());
 }
 
 /// <summary>Lo que pinta el panel de Twitch: bits, top y canjes, con su diseño.</summary>
-public sealed record TwitchBoardPreview(TwitchTally Tally, TwitchBoardDesign Design, UiPreferences Look, double Scale, int Version);
+/// <param name="Menu">Tabla de efectos (qué hace cada tramo de bits y cada recompensa).</param>
+public sealed record TwitchBoardPreview(
+    TwitchTally Tally,
+    TwitchBoardDesign Design,
+    UiPreferences Look,
+    double Scale,
+    int Version,
+    IReadOnlyList<TwitchMenuItem>? Menu = null);
+
+/// <summary>Iluminar la fila de la tabla de efectos que acaba de activar alguien.</summary>
+public sealed record TwitchMenuHit(string Kind, int Amount, string Title, Guid Nonce);

@@ -1,0 +1,183 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ov="using:HiveShock.Mobile.ViewModels.Overlays"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.OverlayDesignerPage"
+             x:DataType="ov:OverlayDesignerViewModel"
+             Header="{Binding Title}">
+    <ScrollViewer>
+        <StackPanel Margin="16,12,16,32">
+            <TextBlock Classes="caption" Text="{Binding Description}" TextWrapping="Wrap" Margin="4,0,4,12" />
+
+            <!-- Dirección y pruebas -->
+            <Border Classes="card" IsVisible="{Binding HasUrl}">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding CopyUrlCommand}" VerticalAlignment="Center">
+                            <ctl:Icon Data="{StaticResource Icon.Copy}" Size="18" />
+                        </Button>
+                        <SelectableTextBlock Text="{Binding Url}" FontFamily="monospace" FontSize="12" TextWrapping="Wrap"
+                                             VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                               Text="Cada cambio se ve al momento en las fuentes de OBS abiertas y se guarda solo." />
+                </StackPanel>
+            </Border>
+
+            <StackPanel IsVisible="{Binding HasActions}" Margin="0,0,0,12">
+                <TextBlock Classes="overline" Text="PROBAR EN OBS" />
+                <ItemsControl ItemsSource="{Binding Actions}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ov:DesignAction">
+                            <Button Margin="0,0,8,8" Command="{Binding Command}">
+                                <StackPanel Classes="btn">
+                                    <ctl:Icon Data="{StaticResource Icon.Play}" />
+                                    <TextBlock Text="{Binding Label}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Diseños de partida -->
+            <StackPanel IsVisible="{Binding HasPresets}" Margin="0,0,0,12">
+                <TextBlock Classes="overline" Text="DISEÑOS RÁPIDOS" />
+                <ItemsControl ItemsSource="{Binding Presets}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ov:DesignPreset">
+                            <Button Margin="0,0,8,8" Content="{Binding Label}"
+                                    Command="{Binding $parent[ContentPage].((ov:OverlayDesignerViewModel)DataContext).ApplyPresetCommand}"
+                                    CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Secciones de ajustes -->
+            <ItemsControl ItemsSource="{Binding Sections}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="ov:DesignSection">
+                        <StackPanel>
+                            <TextBlock Classes="overline" Text="{Binding Title}" />
+                            <Border Classes="card">
+                                <ItemsControl ItemsSource="{Binding Fields}">
+                                    <ItemsControl.DataTemplates>
+                                        <DataTemplate DataType="ov:ToggleField">
+                                            <DockPanel Margin="0,6" IsVisible="{Binding IsVisible}">
+                                                <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsOn}" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                    <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="ov:ChoiceField">
+                                            <StackPanel Margin="0,6" Spacing="6" IsVisible="{Binding IsVisible}">
+                                                <TextBlock Classes="label" Text="{Binding Label}" />
+                                                <ItemsControl ItemsSource="{Binding Options}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="ov:ChoiceItem">
+                                                            <RadioButton Classes="seg" Margin="0,0,8,8" Content="{Binding Label}"
+                                                                         GroupName="{Binding Group}" IsChecked="{Binding IsSelected}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="ov:NumberField">
+                                            <StackPanel Margin="0,6" IsVisible="{Binding IsVisible}">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Display}" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource GoldTextBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="label" Text="{Binding Label}" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                                <Slider Minimum="{Binding Min}" Maximum="{Binding Max}" TickFrequency="{Binding Step}"
+                                                        IsSnapToTickEnabled="True" Value="{Binding Value}" />
+                                                <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="ov:IntField">
+                                            <StackPanel Margin="0,6" Spacing="6" IsVisible="{Binding IsVisible}">
+                                                <TextBlock Classes="label" Text="{Binding Label}" />
+                                                <TextBox Text="{Binding Text}" TextInputOptions.ContentType="Digits" Width="160"
+                                                         HorizontalAlignment="Left" HorizontalContentAlignment="Center" />
+                                                <TextBlock Classes="caption danger" Text="Escribe un número válido." IsVisible="{Binding Invalid}" />
+                                                <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="ov:TextField">
+                                            <StackPanel Margin="0,6" Spacing="6" IsVisible="{Binding IsVisible}">
+                                                <TextBlock Classes="label" Text="{Binding Label}" />
+                                                <TextBox Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" MaxLength="{Binding MaxLength}" />
+                                                <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="ov:ColorField">
+                                            <StackPanel Margin="0,6" Spacing="8" IsVisible="{Binding IsVisible}">
+                                                <TextBlock Classes="label" Text="{Binding Label}" />
+                                                <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="10">
+                                                    <Border Width="36" Height="36" CornerRadius="18" Background="{Binding Preview}"
+                                                            BorderBrush="{DynamicResource StrongBorderBrush}" BorderThickness="1" />
+                                                    <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="{Binding DefaultText}"
+                                                             FontFamily="monospace" />
+                                                    <Button Grid.Column="2" Classes="ghost" Content="De serie" Command="{Binding ClearCommand}"
+                                                            IsVisible="{Binding HasColor}" />
+                                                </Grid>
+                                                <ItemsControl ItemsSource="{Binding Swatches}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="ov:ColorSwatch">
+                                                            <Button Width="34" Height="34" MinHeight="34" MinWidth="34" Padding="0" Margin="0,0,8,8"
+                                                                    CornerRadius="17" Background="{Binding Brush}"
+                                                                    BorderBrush="{DynamicResource StrongBorderBrush}" BorderThickness="1"
+                                                                    Command="{Binding $parent[ItemsControl].((ov:ColorField)DataContext).PickCommand}"
+                                                                    CommandParameter="{Binding}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Classes="caption danger" Text="Escribe un color como #EBA00A." IsVisible="{Binding Invalid}" />
+                                                <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.DataTemplates>
+                                </ItemsControl>
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Restablecer -->
+            <Button Classes="ghost" HorizontalAlignment="Center" Command="{Binding ResetCommand}" IsVisible="{Binding !ConfirmingReset}">
+                <StackPanel Classes="btn">
+                    <ctl:Icon Data="{StaticResource Icon.Undo}" />
+                    <TextBlock Text="Volver al diseño de serie" />
+                </StackPanel>
+            </Button>
+            <Border Classes="callout warn" IsVisible="{Binding ConfirmingReset}">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="body" TextWrapping="Wrap" Text="¿Dejar este overlay como venía de serie?" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Command="{Binding CancelResetCommand}" />
+                        <Button Grid.Column="1" Classes="danger" Content="Restablecer" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" Command="{Binding ResetCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

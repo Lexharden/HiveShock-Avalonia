@@ -357,13 +357,28 @@
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
                                                 </Grid>
-                                                <Button Classes="secondary" Margin="0,4,0,0" HorizontalAlignment="Left"
-                                                        Command="{Binding TestAlertCommand}">
-                                                    <StackPanel Classes="btnContent">
-                                                        <ctl:Icon Data="{StaticResource Icon.Send}" />
-                                                        <TextBlock Text="Probar alerta" />
-                                                    </StackPanel>
-                                                </Button>
+                                                <WrapPanel Margin="0,4,0,0">
+                                                    <Button Classes="secondary" Margin="0,0,8,0" Command="{Binding TestAlertCommand}">
+                                                        <StackPanel Classes="btnContent">
+                                                            <ctl:Icon Data="{StaticResource Icon.Send}" />
+                                                            <TextBlock Text="Probar alerta" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Classes="secondary" Margin="0,0,8,0" Command="{Binding ExportDesignsCommand}"
+                                                            ToolTip.Tip="Guarda el aspecto y el diseño de todos los overlays en un archivo (para la app Android u otro PC)">
+                                                        <StackPanel Classes="btnContent">
+                                                            <ctl:Icon Data="{StaticResource Icon.Upload}" />
+                                                            <TextBlock Text="Exportar diseños" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Classes="secondary" Command="{Binding ImportDesignsCommand}"
+                                                            ToolTip.Tip="Carga los diseños exportados desde la app Android u otro PC">
+                                                        <StackPanel Classes="btnContent">
+                                                            <ctl:Icon Data="{StaticResource Icon.Download}" />
+                                                            <TextBlock Text="Importar diseños" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </WrapPanel>
                                                 <Border Classes="callout" Margin="0,4,0,0">
                                                     <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
                                                                Text="Extras en la dirección de alertas: ?sonido=1 (aviso sonoro), ?duracion=8 (segundos), ?tipos=gift o ?tipos=follow. En cualquiera: ?escala=1.2, ?fondo=0 (sin tarjeta) y ?opacidad=0.8 (transparencia de todo el overlay)." />

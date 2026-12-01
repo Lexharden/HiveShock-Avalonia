@@ -176,6 +176,15 @@
                                     </Grid>
                                 </StackPanel>
 
+                                <TextBlock Classes="overline" Text="EFECTO EN EL JUEGO" Margin="0,6,0,10" />
+                                <CheckBox Content="Enseñar qué efecto lanza (según tus reglas de Twitch)" IsChecked="{Binding ShowEffect}" Margin="0,0,0,8" />
+                                <StackPanel Classes="field" IsVisible="{Binding ShowEffect}">
+                                    <TextBlock Classes="fieldLabel" Text="Texto ({effect} = el efecto)" />
+                                    <TextBox Text="{Binding EffectText}" PlaceholderText="{}{effect}" />
+                                </StackPanel>
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
+                                           Text="Los bits usan el tramo más alto que alcanzan; los canjes, la regla de su recompensa. Sin efecto no se enseña nada." />
+
                                 <TextBlock Classes="overline" Text="MENSAJE" Margin="0,6,0,10" />
                                 <CheckBox Content="Enseñar el mensaje del cheer o lo que escribió al canjear" IsChecked="{Binding ShowMessage}" Margin="0,0,0,4" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
@@ -308,6 +317,23 @@
                                     </Grid>
                                     <TextBlock Classes="fieldLabel" Text="Al completarla" />
                                     <ctl:ChoiceChips ItemsSource="{Binding Celebrate.Options}" Margin="0,0,0,12" />
+                                </StackPanel>
+
+                                <TextBlock Classes="overline" Text="BITS Y EFECTOS" Margin="0,6,0,10" />
+                                <CheckBox Content="Mostrar qué hace cada tramo de bits y cada recompensa" IsChecked="{Binding ShowMenu}" Margin="0,0,0,8" />
+                                <StackPanel IsVisible="{Binding ShowMenu}">
+                                    <StackPanel Classes="field">
+                                        <TextBlock Classes="fieldLabel" Text="Título" />
+                                        <TextBox Text="{Binding MenuTitle}" PlaceholderText="Bits y efectos" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Filas" />
+                                        <Slider Grid.Column="1" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MenuCount}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MenuCount, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                    <CheckBox Content="Tramos de bits" IsChecked="{Binding MenuBits}" Margin="0,0,0,4" />
+                                    <CheckBox Content="Recompensas de puntos del canal" IsChecked="{Binding MenuRewards}" Margin="0,0,0,6" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12" Text="{Binding MenuSummary}" />
                                 </StackPanel>
 
                                 <TextBlock Classes="overline" Text="TOP DE BITS" Margin="0,6,0,10" />

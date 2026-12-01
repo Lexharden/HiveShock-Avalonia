@@ -43,8 +43,12 @@ public sealed class OverlayTwitchEventArgs : EventArgs
     public string Title { get; }
     public string Message { get; }
 
-    public OverlayTwitchEventArgs(string kind, string user, int amount, string? title = null, string? message = null)
+    /// <summary>Lo que lanza en el juego según las reglas de Twitch («Curar»); vacío si no hace nada.</summary>
+    public string Effect { get; }
+
+    public OverlayTwitchEventArgs(string kind, string user, int amount, string? title = null, string? message = null, string? effect = null)
     {
+        Effect = effect?.Trim() ?? "";
         Kind = kind ?? "";
         User = user ?? "";
         Amount = Math.Max(0, amount);
@@ -70,6 +74,6 @@ public sealed class OverlayNotifier
         AlertRaised?.Invoke(this, new OverlayAlertEventArgs(kind, user, title, count, giftId));
 
     /// <summary>Bits o canje de puntos para los overlays de Twitch (alertas y panel).</summary>
-    public void Twitch(string kind, string user, int amount, string? title = null, string? message = null) =>
-        TwitchRaised?.Invoke(this, new OverlayTwitchEventArgs(kind, user, amount, title, message));
+    public void Twitch(string kind, string user, int amount, string? title = null, string? message = null, string? effect = null) =>
+        TwitchRaised?.Invoke(this, new OverlayTwitchEventArgs(kind, user, amount, title, message, effect));
 }

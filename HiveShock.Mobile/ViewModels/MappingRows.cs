@@ -17,6 +17,8 @@ public sealed partial class GiftMapRow : ObservableObject
         _each = model.Each;
         _also = string.Join(", ", model.Also);
         _diamonds = model.Diamonds;
+        _overlay = model.Overlay;
+        _overlayText = model.OverlayText ?? "";
     }
 
     public EditableGift Model { get; }
@@ -50,6 +52,12 @@ public sealed partial class GiftMapRow : ObservableObject
     [ObservableProperty] private bool _each;
     [ObservableProperty] private string _also = "";
     [ObservableProperty] private int? _diamonds;
+
+    /// <summary>Sale en el overlay «Panel de regalos».</summary>
+    [ObservableProperty] private bool _overlay;
+
+    /// <summary>Texto en el panel; vacío = el nombre del regalo.</summary>
+    [ObservableProperty] private string _overlayText = "";
 
     /// <summary>Texto del efecto para la lista (lo rellena el ViewModel, que conoce los efectos del juego).</summary>
     [ObservableProperty] private string _effectText = "";
@@ -147,6 +155,10 @@ public sealed partial class GiftMapRow : ObservableObject
         Model.Diamonds = value;
         OnPropertyChanged(nameof(Summary));
     }
+
+    partial void OnOverlayChanged(bool value) => Model.Overlay = value;
+
+    partial void OnOverlayTextChanged(string value) => Model.OverlayText = value?.Trim() ?? "";
 
     partial void OnAlsoChanged(string value) =>
         Model.Also = value

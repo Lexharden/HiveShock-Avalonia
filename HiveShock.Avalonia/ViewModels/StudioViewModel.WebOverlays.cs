@@ -188,6 +188,76 @@ public sealed partial class StudioViewModel
         WebOverlayStatus = "Dirección copiada. En OBS: Fuentes → + → Navegador → pega la dirección.";
     }
 
+    /// <summary>Guarda todos los diseños de los overlays en un archivo (para la app móvil u otro equipo).</summary>
+    [RelayCommand]
+    private async Task ExportDesignsAsync()
+    {
+        var path = await _shell.Dialogs.PickSaveJsonAsync("Exportar diseños de los overlays", "diseños" + HiveShock.Overlays.OverlayDesignPackage.FileExtension);
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        try
+        {
+            await File.WriteAllTextAsync(path, _shell.Prefs.ToOverlayPackage().ToJson());
+            WebOverlayStatus = $"Diseños exportados a {Path.GetFileName(path)}. En el móvil: Ajustes → Overlays → Importar.";
+        }
+        catch (Exception ex)
+        {
+            _shell.Dialogs.Error("No se pudo exportar", ex.Message);
+        }
+    }
+
+    /// <summary>Carga un archivo de diseños (de aquí o del móvil) y lo aplica a todos los overlays.</summary>
+    [RelayCommand]
+    private async Task ImportDesignsAsync()
+    {
+        var path = await _shell.Dialogs.PickOpenJsonAsync("Importar diseños de los overlays");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        string json;
+        try
+        {
+            json = await File.ReadAllTextAsync(path);
+        }
+        catch (Exception ex)
+        {
+            _shell.Dialogs.Error("No se pudo leer el archivo", ex.Message);
+            return;
+        }
+
+        if (!HiveShock.Overlays.OverlayDesignPackage.TryParse(json, out var package, out var error))
+        {
+            _shell.Dialogs.Warn("No se pudo importar", error);
+            return;
+        }
+
+        if (!await _shell.Dialogs.ConfirmAsync("Importar diseños",
+                "Se cambiarán el aspecto y el diseño de todos los overlays por los del archivo. ¿Seguir?"))
+        {
+            return;
+        }
+
+        _shell.Prefs.ApplyOverlayPackage(package);
+        _shell.Prefs.Save();
+        LoadDeathPrefs();
+        LoadGiftBoardPrefs();
+        CounterDesigner.Load();
+        GoalDesigner.Load();
+        AlertDesigner.Load();
+        TwitchAlertDesigner.Load();
+        TwitchBoardDesigner.Load();
+        _shell.Overlays.RefreshLook(_shell.Prefs, _shell.Runtime.DeathCounter, _shell.Gifts.Models);
+        _shell.Overlays.RefreshGiftBoard(_shell.Prefs, _shell.Gifts.Models);
+        _shell.Overlays.RefreshDesigns(_shell.Prefs);
+        RefreshOverlayPreviews();
+        WebOverlayStatus = "Diseños importados.";
+    }
+
     [RelayCommand]
     private void TestAlert()
     {

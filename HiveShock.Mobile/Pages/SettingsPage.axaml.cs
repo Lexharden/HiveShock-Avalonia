@@ -25,6 +25,14 @@ public partial class SettingsPage : ContentPage
         }
     }
 
+    private async void OnOpenOverlays(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm && Navigation != null)
+        {
+            await Navigation.PushAsync(new OverlaysPage { DataContext = vm.Overlays });
+        }
+    }
+
     private async void OnOpenLog(object? sender, RoutedEventArgs e)
     {
         if (Vm is { } vm && Navigation != null)
