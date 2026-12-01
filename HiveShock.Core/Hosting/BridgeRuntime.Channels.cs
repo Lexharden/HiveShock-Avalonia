@@ -28,6 +28,7 @@ public sealed partial class BridgeRuntime
         }
 
         Options.GameHost = value;
+        Options.GameHostPinned = !BridgeOptions.IsLocalHost(value);
         EnvFileWriter.Upsert(EnvFileWriter.EnsureEnvPath(), "GAME_HOST", value);
     }
 

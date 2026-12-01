@@ -139,7 +139,10 @@
                                     </ItemsControl>
                                     <StackPanel IsVisible="{Binding !TierColors}" Margin="0,0,0,10">
                                         <TextBlock Classes="fieldLabel" Text="Color de los bits" />
-                                        <ctl:ChoiceSwatches ItemsSource="{Binding BitsColor.Options}" />
+                                        <WrapPanel ItemSpacing="12" LineSpacing="8">
+                                            <ctl:ChoiceSwatches ItemsSource="{Binding BitsColor.Options}" />
+                                            <ctl:ColorPickerButton Group="{Binding BitsColor}" />
+                                        </WrapPanel>
                                     </StackPanel>
                                     <Grid ColumnDefinitions="*,130" RowDefinitions="Auto,Auto" RowSpacing="8" Margin="0,0,0,12">
                                         <StackPanel VerticalAlignment="Center">
@@ -166,7 +169,10 @@
                                     </StackPanel>
                                     <CheckBox Content="Enseñar el coste en puntos" IsChecked="{Binding ShowCost}" Margin="0,0,0,8" />
                                     <TextBlock Classes="fieldLabel" Text="Color de los canjes" />
-                                    <ctl:ChoiceSwatches ItemsSource="{Binding RedeemColor.Options}" Margin="0,0,0,10" />
+                                    <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,10">
+                                        <ctl:ChoiceSwatches ItemsSource="{Binding RedeemColor.Options}" />
+                                        <ctl:ColorPickerButton Group="{Binding RedeemColor}" />
+                                    </WrapPanel>
                                     <Grid ColumnDefinitions="*,130" Margin="0,0,0,12">
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Coste mínimo" FontWeight="SemiBold" />
@@ -368,7 +374,10 @@
                                 <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
                                 <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
-                                <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
+                                <WrapPanel ItemSpacing="12" LineSpacing="8">
+                                    <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
+                                    <ctl:ColorPickerButton Group="{Binding Accent}" />
+                                </WrapPanel>
                             </StackPanel>
                         </ScrollViewer>
                     </DockPanel>

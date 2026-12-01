@@ -130,7 +130,7 @@
                                                     <Border Width="36" Height="36" CornerRadius="18" Background="{Binding Preview}"
                                                             BorderBrush="{DynamicResource StrongBorderBrush}" BorderThickness="1" />
                                                     <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="{Binding DefaultText}"
-                                                             FontFamily="monospace" />
+                                                             FontFamily="monospace" MaxLength="7" />
                                                     <Button Grid.Column="2" Classes="ghost" Content="De serie" Command="{Binding ClearCommand}"
                                                             IsVisible="{Binding HasColor}" />
                                                 </Grid>
@@ -148,6 +148,16 @@
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
+                                                <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding TogglePickerCommand}">
+                                                    <StackPanel Classes="btn">
+                                                        <ctl:Icon Data="{StaticResource Icon.Palette}" />
+                                                        <TextBlock Text="Cualquier color…" IsVisible="{Binding !PickerOpen}" />
+                                                        <TextBlock Text="Cerrar selector" IsVisible="{Binding PickerOpen}" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <ColorView IsVisible="{Binding PickerOpen}" Color="{Binding PickerColor, Mode=TwoWay}" Height="300"
+                                                           IsAlphaEnabled="False" IsAlphaVisible="False" IsColorPaletteVisible="False"
+                                                           IsColorComponentsVisible="False" IsAccentColorsVisible="False" IsHexInputVisible="False" />
                                                 <TextBlock Classes="caption danger" Text="Escribe un color como #EBA00A." IsVisible="{Binding Invalid}" />
                                                 <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
                                             </StackPanel>

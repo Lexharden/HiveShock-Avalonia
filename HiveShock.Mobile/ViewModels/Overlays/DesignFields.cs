@@ -320,11 +320,42 @@ public sealed partial class ColorField : DesignField
 
     public bool Invalid => !string.IsNullOrWhiteSpace(Text) && Normalize(Text).Length == 0;
 
+    /// <summary>Selector de espectro abierto (para cualquier color, además de la paleta y del código #RRGGBB).</summary>
+    [ObservableProperty] private bool _pickerOpen;
+
+    private bool _fromPicker;
+
+    /// <summary>El color del selector: sigue al texto y, al moverlo, escribe su código.</summary>
+    public Color PickerColor
+    {
+        get => HasColor ? Color.Parse(Normalize(Text)) : Color.Parse("#EBA00A");
+        set
+        {
+            var hex = $"#{value.R:X2}{value.G:X2}{value.B:X2}";
+            if (hex == Normalize(Text))
+            {
+                return;
+            }
+
+            _fromPicker = true;
+            Text = hex;
+            _fromPicker = false;
+        }
+    }
+
+    [RelayCommand]
+    private void TogglePicker() => PickerOpen = !PickerOpen;
+
     partial void OnTextChanged(string value)
     {
         OnPropertyChanged(nameof(HasColor));
         OnPropertyChanged(nameof(Preview));
         OnPropertyChanged(nameof(Invalid));
+        if (!_fromPicker)
+        {
+            OnPropertyChanged(nameof(PickerColor));
+        }
+
         if (!Invalid)
         {
             Notify();

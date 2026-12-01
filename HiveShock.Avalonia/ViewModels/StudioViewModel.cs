@@ -191,6 +191,7 @@ public sealed partial class StudioViewModel : ViewModelBase
         OnPropertyChanged(nameof(ActiveIsCustom));
         GameStatus = $"Listo: {_shell.Runtime.Profile.ShortDisplayName}.";
         RefreshCapabilities();
+        LoadGameHost();
     }
 
     public void RefreshCapabilities()
