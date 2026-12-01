@@ -1,0 +1,64 @@
+{
+  "_help": "Perfil Resident Evil 3 (Recompiled). gift=nombre, id=recomendado, effect=efecto. Combos: minCount=mínimo xN (default 1), each=true → un efecto por unidad. params={ count, difficulty, priority, cooldown } override.",
+
+  "gifts": [
+    {
+      "gift": "Rose",
+      "also": ["Rosa"],
+      "id": "5655",
+      "effect": "spawn_zombie",
+      "what": "1 diamante. Un zombi"
+    },
+    {
+      "gift": "Finger Heart",
+      "id": "5827",
+      "effect": "spawn_random_enemy",
+      "what": "Enemigo aleatorio de la sala"
+    },
+    {
+      "gift": "Doughnut",
+      "effect": "spawn_zombie_horde",
+      "what": "Horda de zombis"
+    },
+    {
+      "gift": "GG",
+      "effect": "spawn_hunter",
+      "what": "Hunter (donde haya Hunters)"
+    },
+    {
+      "gift": "Popular Vote",
+      "id": "13651",
+      "effect": "spawn_nemesis",
+      "what": "Nemesis (donde pueda aparecer)"
+    }
+  ],
+
+  "likes": {
+    "every": 0,
+    "effect": "spawn_zombie",
+    "what": ""
+  },
+  "follow": {
+    "effect": "",
+    "what": ""
+  },
+  "share": {
+    "effect": "",
+    "what": ""
+  },
+  "chat": {
+    "enabled": false,
+    "prefix": "!",
+    "cooldownSec": 30,
+    "globalGapSec": 2,
+    "commands": {}
+  },
+  "unmappedGifts": "ignore",
+  "giftsByDiamonds": [
+    { "min": 1, "max": 9, "effect": "spawn_zombie" },
+    { "min": 10, "max": 49, "effect": "spawn_random_enemy" },
+    { "min": 50, "max": 99, "effect": "spawn_zombie_horde" },
+    { "min": 100, "max": 299, "effect": "spawn_hunter" },
+    { "min": 300, "effect": "spawn_nemesis" }
+  ]
+}

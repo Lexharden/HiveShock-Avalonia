@@ -48,6 +48,8 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
         Studio = new StudioViewModel(this);
         Gifts = new GiftsViewModel(this);
+        // Inicio se crea antes que la lista de regalos: sus vistas previas de overlays se rehacen ahora.
+        Studio.RefreshOverlayPreviews();
         Events = new EventsViewModel(this);
         Catalog = new CatalogViewModel(this);
         Goals = new GoalsViewModel(this);
@@ -94,6 +96,10 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Overlays.GoalsClosedByUser += () =>
         {
             Studio.ShowGoalsOnStream = false;
+        };
+        Overlays.AlertsClosedByUser += () =>
+        {
+            Studio.ShowAlertsOnStream = false;
         };
 
         Runtime.DeathsChanged += (_, _) => Dispatch(() =>
@@ -262,6 +268,10 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
             Overlays.ShowGoals(Runtime.Goals.Snapshots(), Prefs);
         }
 
+        if (Prefs.AlertOverlayEnabled)
+        {
+            Overlays.ShowAlerts(Prefs);
+        }
     }
 
     public void ReloadEffectChoices()
@@ -710,16 +720,18 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Dispatch(() =>
         {
             string? image = null;
+            int? diamonds = null;
             if (e.Kind == "gift")
             {
-                image = Gifts.Models.FirstOrDefault(g =>
-                        (e.GiftId.Length > 0 && string.Equals(g.Id, e.GiftId, StringComparison.OrdinalIgnoreCase)) ||
-                        string.Equals(g.Gift, e.Title, StringComparison.OrdinalIgnoreCase))
-                    ?.ResolvedImagePath;
-                image ??= Runtime.Catalog.FindByKey(e.GiftId.Length > 0 ? e.GiftId : e.Title)?.ImagePath;
+                var mapped = Gifts.Models.FirstOrDefault(g =>
+                    (e.GiftId.Length > 0 && string.Equals(g.Id, e.GiftId, StringComparison.OrdinalIgnoreCase)) ||
+                    string.Equals(g.Gift, e.Title, StringComparison.OrdinalIgnoreCase));
+                var catalog = Runtime.Catalog.FindByKey(e.GiftId.Length > 0 ? e.GiftId : e.Title);
+                image = mapped?.ResolvedImagePath ?? catalog?.ImagePath;
+                diamonds = mapped?.Diamonds ?? catalog?.Diamonds;
             }
 
-            Overlays.Feed?.Alert(e.Kind, e.User, e.Title, e.Count, image);
+            Overlays.PushAlert(e.Kind, e.User, e.Title, e.Count, image, diamonds);
         });
 
     /// <summary>

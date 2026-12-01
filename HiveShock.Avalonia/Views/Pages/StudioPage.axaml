@@ -2,6 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
+             xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             xmlns:ovp="using:HiveShock.Avalonia.Views.Pages.Overlays"
              x:Class="HiveShock.Avalonia.Views.Pages.StudioPage"
              x:DataType="vm:StudioViewModel">
     <UserControl.Styles>
@@ -15,6 +17,20 @@
         </Style>
         <Style Selector="StackPanel.swatch > Button">
             <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <!-- Escenario de las vistas previas de overlays: un fondo «de juego» para juzgar contraste y movimiento. -->
+        <Style Selector="Border.stage">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="MinHeight" Value="300" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#1B2B44" Offset="0" />
+                    <GradientStop Color="#2D1B3D" Offset="0.55" />
+                    <GradientStop Color="#0F2A2A" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
         </Style>
     </UserControl.Styles>
 
@@ -211,283 +227,312 @@
                         <TextBlock Text="Overlays para OBS" />
                     </StackPanel>
                 </TabItem.Header>
-                <Grid Margin="0,12,0,0" ctl:Tour.Key="studio.overlays">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MinWidth="340" />
-                        <ColumnDefinition Width="16" />
-                        <ColumnDefinition Width="400" />
-                    </Grid.ColumnDefinitions>
+                <DockPanel Margin="0,12,0,0">
+                    <!-- Secciones: conexión y aspecto común, y un diseñador por overlay. -->
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                        <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionGeneral}">
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Sliders}" /><TextBlock Text="General" /></StackPanel>
+                        </RadioButton>
+                        <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionGifts}">
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Gift}" /><TextBlock Text="Regalos" /></StackPanel>
+                        </RadioButton>
+                        <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionGoals}">
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Target}" /><TextBlock Text="Metas" /></StackPanel>
+                        </RadioButton>
+                        <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionAlerts}">
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Bolt}" /><TextBlock Text="Alertas" /></StackPanel>
+                        </RadioButton>
+                        <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionCounter}"
+                                     IsVisible="{Binding SupportsDeath}">
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Heart}" /><TextBlock Text="Contador" /></StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                    <Panel>
+                    <Grid ctl:Tour.Key="studio.overlays" IsVisible="{Binding OverlaySectionGeneral}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="340" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="400" />
+                        </Grid.ColumnDefinitions>
 
-                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="12">
-                            <!-- Navegador -->
-                            <Border Classes="section">
-                                <StackPanel>
-                                    <DockPanel Margin="0,0,0,10">
-                                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding WebOverlayEnabled}"
-                                                      OnContent="" OffContent="" MinWidth="0" />
-                                        <StackPanel Spacing="2">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <TextBlock Classes="h2" Text="Fuente de navegador" />
-                                                <Border Classes="pill ok"><TextBlock Text="RECOMENDADO" FontSize="9" /></Border>
-                                            </StackPanel>
-                                            <TextBlock Classes="caption"
-                                                       Text="Copia una dirección y añádela en OBS como «Fuente de navegador»: fondo transparente y sin ventanas sueltas." />
-                                        </StackPanel>
-                                    </DockPanel>
-                                    <StackPanel IsVisible="{Binding WebOverlayEnabled}" Spacing="8">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Classes="fieldLabel" Text="Puerto" Margin="0" VerticalAlignment="Center" />
-                                            <TextBox Text="{Binding WebOverlayPortText}" Width="90" />
-                                            <Button Classes="secondary" Margin="0" Content="Aplicar" Command="{Binding ApplyWebCommand}" />
-                                        </StackPanel>
-                                        <TextBlock Classes="caption" Text="{Binding WebOverlayStatus}" />
-                                        <StackPanel IsVisible="{Binding WebOverlayRunning}" Spacing="6">
-                                            <Grid ColumnDefinitions="80,*,Auto">
-                                                <TextBlock Classes="fieldLabel" Text="Alertas" Margin="0" VerticalAlignment="Center" />
-                                                <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding AlertsUrl}" IsReadOnly="True" />
-                                                <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
-                                                        Command="{Binding CopyUrlCommand}" CommandParameter="{Binding AlertsUrl}">
-                                                    <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
-                                                </Button>
-                                            </Grid>
-                                            <Grid ColumnDefinitions="80,*,Auto">
-                                                <TextBlock Classes="fieldLabel" Text="Regalos" Margin="0" VerticalAlignment="Center" />
-                                                <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GiftsUrl}" IsReadOnly="True" />
-                                                <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
-                                                        Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GiftsUrl}">
-                                                    <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
-                                                </Button>
-                                            </Grid>
-                                            <Grid ColumnDefinitions="80,*,Auto">
-                                                <TextBlock Classes="fieldLabel" Text="Metas" Margin="0" VerticalAlignment="Center" />
-                                                <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GoalsUrl}" IsReadOnly="True" />
-                                                <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
-                                                        Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GoalsUrl}">
-                                                    <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
-                                                </Button>
-                                            </Grid>
-                                            <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding SupportsDeath}">
-                                                <TextBlock Classes="fieldLabel" Text="Contador" Margin="0" VerticalAlignment="Center" />
-                                                <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding CounterUrl}" IsReadOnly="True" />
-                                                <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
-                                                        Command="{Binding CopyUrlCommand}" CommandParameter="{Binding CounterUrl}">
-                                                    <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
-                                                </Button>
-                                            </Grid>
-                                            <Button Classes="secondary" Margin="0,4,0,0" HorizontalAlignment="Left"
-                                                    Command="{Binding TestAlertCommand}">
-                                                <StackPanel Classes="btnContent">
-                                                    <ctl:Icon Data="{StaticResource Icon.Send}" />
-                                                    <TextBlock Text="Probar alerta" />
+                        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="12">
+                                <!-- Navegador -->
+                                <Border Classes="section">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,10">
+                                            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding WebOverlayEnabled}"
+                                                          OnContent="" OffContent="" MinWidth="0" />
+                                            <StackPanel Spacing="2">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock Classes="h2" Text="Fuente de navegador" />
+                                                    <Border Classes="pill ok"><TextBlock Text="RECOMENDADO" FontSize="9" /></Border>
                                                 </StackPanel>
-                                            </Button>
-                                            <Border Classes="callout" Margin="0,4,0,0">
-                                                <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
-                                                           Text="Extras en la dirección de alertas: ?sonido=1 (aviso sonoro), ?duracion=8 (segundos), ?tipos=gift o ?tipos=follow. En cualquiera: ?escala=1.2 y ?fondo=0 (sin tarjeta)." />
-                                            </Border>
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <CheckBox Content="Permitir verlos desde otro PC de la red local" IsChecked="{Binding WebOverlayLan}"
-                                              Margin="0,10,0,0" />
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Ventanas -->
-                            <Border Classes="section">
-                                <StackPanel>
-                                    <TextBlock Classes="h2" Text="Ventanas en pantalla" />
-                                    <TextBlock Classes="caption" Margin="0,2,0,12"
-                                               Text="Ventanas aparte para capturar en OBS. Arrástralas donde quieras." />
-                                    <StackPanel Spacing="6">
-                                        <CheckBox Content="Mostrar alertas en pantalla" IsChecked="{Binding ShowGiftsOnStream}" />
-                                        <CheckBox Content="Mostrar metas en pantalla" IsChecked="{Binding ShowGoalsOnStream}" />
-                                        <CheckBox Content="Mostrar contador en pantalla" IsChecked="{Binding ShowCounterOnStream}"
-                                                  IsVisible="{Binding SupportsDeath}" />
-                                    </StackPanel>
-                                    <Grid ColumnDefinitions="Auto,*,48" Margin="0,14,0,0">
-                                        <TextBlock Classes="fieldLabel" Text="Tamaño" Margin="0,0,12,0" VerticalAlignment="Center" />
-                                        <Slider Grid.Column="1" Minimum="1.0" Maximum="3.0" TickFrequency="0.1" IsSnapToTickEnabled="True"
-                                                Value="{Binding OverlayScale}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                   Text="{Binding OverlayScale, StringFormat={}{0:0.0}x}" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
-
-                    <!-- Aspecto: vista previa fija arriba y ajustes debajo. -->
-                    <Border Grid.Column="2" Classes="panel">
-                        <DockPanel>
-                            <Border DockPanel.Dock="Top" Classes="paneHeader">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer"
-                                            Command="{Binding ResetOverlayLookCommand}" />
-                                    <TextBlock Classes="h2" Text="Aspecto" VerticalAlignment="Center" />
-                                </DockPanel>
-                            </Border>
-                            <Border DockPanel.Dock="Top" Margin="14,14,14,0" Padding="18,14" CornerRadius="10" Height="170"
-                                    Background="{Binding PreviewCardBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                                <Viewbox Stretch="Uniform" HorizontalAlignment="{Binding PreviewAlign}">
-                                    <StackPanel HorizontalAlignment="{Binding PreviewAlign}">
-                                        <TextBlock Text="{Binding CounterTitleText}"
-                                                   FontSize="{Binding OverlayTitleSize}"
-                                                   Foreground="{Binding PreviewTitleBrush}"
-                                                   HorizontalAlignment="{Binding PreviewAlign}" />
-                                        <TextBlock Text="{Binding PreviewCounterValue}"
-                                                   FontSize="{Binding OverlayNumberSize}"
-                                                   FontWeight="Bold"
-                                                   Foreground="{Binding PreviewNumberBrush}"
-                                                   HorizontalAlignment="{Binding PreviewAlign}" />
-                                        <TextBlock Text="{Binding GiftsTitleText}" Margin="0,10,0,4"
-                                                   FontSize="{Binding OverlayTitleSize}"
-                                                   Foreground="{Binding PreviewTitleBrush}"
-                                                   HorizontalAlignment="{Binding PreviewAlign}"
-                                                   IsVisible="{Binding ShowGiftsTitle}" />
-                                        <TextBlock Text="Alerta"
-                                                   FontSize="{Binding OverlayGiftNameSize}"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{Binding PreviewGiftBrush}"
-                                                   HorizontalAlignment="{Binding PreviewAlign}" />
-                                    </StackPanel>
-                                </Viewbox>
-                            </Border>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                <StackPanel Margin="14,16,14,16">
-                                    <TextBlock Classes="overline" Text="TEXTOS" Margin="0,0,0,10" />
-                                    <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Título del contador" />
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="4" Margin="6,0,0,0">
-                                                <Button Classes="ghost" Content="Vidas" Command="{Binding UseTitleVidasCommand}" />
-                                                <Button Classes="ghost" Content="Muertes" Command="{Binding UseTitleMuertesCommand}" />
+                                                <TextBlock Classes="caption"
+                                                           Text="Copia una dirección y añádela en OBS como «Fuente de navegador»: fondo transparente y sin ventanas sueltas." />
                                             </StackPanel>
-                                            <TextBox Text="{Binding CounterTitleText}" PlaceholderText="Muertes" />
                                         </DockPanel>
+                                        <StackPanel IsVisible="{Binding WebOverlayEnabled}" Spacing="8">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Classes="fieldLabel" Text="Puerto" Margin="0" VerticalAlignment="Center" />
+                                                <TextBox Text="{Binding WebOverlayPortText}" Width="90" />
+                                                <Button Classes="secondary" Margin="0" Content="Aplicar" Command="{Binding ApplyWebCommand}" />
+                                            </StackPanel>
+                                            <TextBlock Classes="caption" Text="{Binding WebOverlayStatus}" />
+                                            <StackPanel IsVisible="{Binding WebOverlayRunning}" Spacing="6">
+                                                <Grid ColumnDefinitions="80,*,Auto">
+                                                    <TextBlock Classes="fieldLabel" Text="Alertas" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding AlertsUrl}" IsReadOnly="True" />
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding AlertsUrl}">
+                                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                                    </Button>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="80,*,Auto">
+                                                    <TextBlock Classes="fieldLabel" Text="Regalos" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GiftsUrl}" IsReadOnly="True" />
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GiftsUrl}">
+                                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                                    </Button>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="80,*,Auto">
+                                                    <TextBlock Classes="fieldLabel" Text="Metas" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GoalsUrl}" IsReadOnly="True" />
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GoalsUrl}">
+                                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                                    </Button>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding SupportsDeath}">
+                                                    <TextBlock Classes="fieldLabel" Text="Contador" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding CounterUrl}" IsReadOnly="True" />
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding CounterUrl}">
+                                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                                    </Button>
+                                                </Grid>
+                                                <Button Classes="secondary" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                                        Command="{Binding TestAlertCommand}">
+                                                    <StackPanel Classes="btnContent">
+                                                        <ctl:Icon Data="{StaticResource Icon.Send}" />
+                                                        <TextBlock Text="Probar alerta" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Border Classes="callout" Margin="0,4,0,0">
+                                                    <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
+                                                               Text="Extras en la dirección de alertas: ?sonido=1 (aviso sonoro), ?duracion=8 (segundos), ?tipos=gift o ?tipos=follow. En cualquiera: ?escala=1.2 y ?fondo=0 (sin tarjeta)." />
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <CheckBox Content="Permitir verlos desde otro PC de la red local" IsChecked="{Binding WebOverlayLan}"
+                                                  Margin="0,10,0,0" />
                                     </StackPanel>
-                                    <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Título de alertas" />
-                                        <TextBox Text="{Binding GiftsTitleText}" PlaceholderText="Regalos" />
-                                        <CheckBox Content="Mostrar el título de alertas" IsChecked="{Binding ShowGiftsTitle}" />
+                                </Border>
+
+                                <!-- Ventanas -->
+                                <Border Classes="section">
+                                    <StackPanel>
+                                        <TextBlock Classes="h2" Text="Ventanas en pantalla" />
+                                        <TextBlock Classes="caption" Margin="0,2,0,12"
+                                                   Text="Ventanas aparte para capturar en OBS. Arrástralas donde quieras." />
+                                        <StackPanel Spacing="6">
+                                            <CheckBox Content="Mostrar panel de regalos en pantalla" IsChecked="{Binding ShowGiftsOnStream}" />
+                                            <CheckBox Content="Mostrar metas en pantalla" IsChecked="{Binding ShowGoalsOnStream}" />
+                                                <CheckBox Content="Mostrar alertas en pantalla" IsChecked="{Binding ShowAlertsOnStream}" />
+                                            <CheckBox Content="Mostrar contador en pantalla" IsChecked="{Binding ShowCounterOnStream}"
+                                                      IsVisible="{Binding SupportsDeath}" />
+                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*,48" Margin="0,14,0,0">
+                                            <TextBlock Classes="fieldLabel" Text="Tamaño" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                            <Slider Grid.Column="1" Minimum="1.0" Maximum="3.0" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                                    Value="{Binding OverlayScale}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                       Text="{Binding OverlayScale, StringFormat={}{0:0.0}x}" />
+                                        </Grid>
                                     </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
 
-                                    <TextBlock Classes="overline" Text="TAMAÑOS" Margin="0,6,0,10" />
-                                    <Grid ColumnDefinitions="110,*,40" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,14">
-                                        <TextBlock Grid.Row="0" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Número" />
-                                        <Slider Grid.Row="0" Grid.Column="1" Minimum="28" Maximum="140" TickFrequency="2" IsSnapToTickEnabled="True"
-                                                Value="{Binding OverlayNumberSize}" />
-                                        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                   Text="{Binding OverlayNumberSize, StringFormat={}{0:0}}" />
-                                        <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Títulos" />
-                                        <Slider Grid.Row="1" Grid.Column="1" Minimum="10" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True"
-                                                Value="{Binding OverlayTitleSize}" />
-                                        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                   Text="{Binding OverlayTitleSize, StringFormat={}{0:0}}" />
-                                        <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Nombres de alerta" />
-                                        <Slider Grid.Row="2" Grid.Column="1" Minimum="10" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True"
-                                                Value="{Binding OverlayGiftNameSize}" />
-                                        <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                   Text="{Binding OverlayGiftNameSize, StringFormat={}{0:0}}" />
-                                    </Grid>
+                        <!-- Aspecto: vista previa fija arriba y ajustes debajo. -->
+                        <Border Grid.Column="2" Classes="panel">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Classes="paneHeader">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer"
+                                                Command="{Binding ResetOverlayLookCommand}" />
+                                        <TextBlock Classes="h2" Text="Aspecto" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Border>
+                                <Border DockPanel.Dock="Top" Margin="14,14,14,0" Padding="18,14" CornerRadius="10" Height="170"
+                                        Background="{Binding PreviewCardBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                    <Viewbox Stretch="Uniform" HorizontalAlignment="{Binding PreviewAlign}">
+                                        <StackPanel HorizontalAlignment="{Binding PreviewAlign}">
+                                            <TextBlock Text="{Binding CounterTitleText}"
+                                                       FontSize="{Binding OverlayTitleSize}"
+                                                       Foreground="{Binding PreviewTitleBrush}"
+                                                       HorizontalAlignment="{Binding PreviewAlign}" />
+                                            <TextBlock Text="{Binding PreviewCounterValue}"
+                                                       FontSize="{Binding OverlayNumberSize}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{Binding PreviewNumberBrush}"
+                                                       HorizontalAlignment="{Binding PreviewAlign}" />
+                                            <TextBlock Text="{Binding GiftsTitleText}" Margin="0,10,0,4"
+                                                       FontSize="{Binding OverlayTitleSize}"
+                                                       Foreground="{Binding PreviewTitleBrush}"
+                                                       HorizontalAlignment="{Binding PreviewAlign}"
+                                                       IsVisible="{Binding ShowGiftsTitle}" />
+                                            <TextBlock Text="Rosa"
+                                                       FontSize="{Binding OverlayGiftNameSize}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding PreviewGiftBrush}"
+                                                       HorizontalAlignment="{Binding PreviewAlign}" />
+                                        </StackPanel>
+                                    </Viewbox>
+                                </Border>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Margin="14,16,14,16">
+                                        <TextBlock Classes="overline" Text="TEXTOS" Margin="0,0,0,10" />
+                                        <StackPanel Classes="field">
+                                            <TextBlock Classes="fieldLabel" Text="Título del contador" />
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="4" Margin="6,0,0,0">
+                                                    <Button Classes="ghost" Content="Vidas" Command="{Binding UseTitleVidasCommand}" />
+                                                    <Button Classes="ghost" Content="Muertes" Command="{Binding UseTitleMuertesCommand}" />
+                                                </StackPanel>
+                                                <TextBox Text="{Binding CounterTitleText}" PlaceholderText="Muertes" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                        <StackPanel Classes="field">
+                                            <TextBlock Classes="fieldLabel" Text="Título del panel de regalos" />
+                                            <TextBox Text="{Binding GiftsTitleText}" PlaceholderText="Regalos" />
+                                            <CheckBox Content="Mostrar el título del panel" IsChecked="{Binding ShowGiftsTitle}" />
+                                        </StackPanel>
 
-                                    <TextBlock Classes="overline" Text="COLORES" Margin="0,0,0,10" />
-                                    <TextBlock Classes="fieldLabel" Text="Número" />
-                                    <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsNumberColorTheme}" Background="{DynamicResource TextBrush}"
-                                                    Command="{Binding SetNumberColorCommand}" CommandParameter="theme" />
-                                            <TextBlock Text="Tema" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsNumberColorGold}" Background="#EBA00A"
-                                                    Command="{Binding SetNumberColorCommand}" CommandParameter="#EBA00A" />
-                                            <TextBlock Text="Oro" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsNumberColorBlue}" Background="#075BAA"
-                                                    Command="{Binding SetNumberColorCommand}" CommandParameter="#075BAA" />
-                                            <TextBlock Text="Azul" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsNumberColorWhite}" Background="#F7F7F7"
-                                                    Command="{Binding SetNumberColorCommand}" CommandParameter="#F7F7F7" />
-                                            <TextBlock Text="Blanco" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsNumberColorBlack}" Background="#0E1520"
-                                                    Command="{Binding SetNumberColorCommand}" CommandParameter="#0E1520" />
-                                            <TextBlock Text="Negro" />
-                                        </StackPanel>
-                                    </WrapPanel>
-                                    <TextBlock Classes="fieldLabel" Text="Títulos" />
-                                    <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsTitleColorTheme}" Background="{DynamicResource MutedBrush}"
-                                                    Command="{Binding SetTitleColorCommand}" CommandParameter="theme" />
-                                            <TextBlock Text="Tema" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsTitleColorGold}" Background="#EBA00A"
-                                                    Command="{Binding SetTitleColorCommand}" CommandParameter="#EBA00A" />
-                                            <TextBlock Text="Oro" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsTitleColorWhite}" Background="#F7F7F7"
-                                                    Command="{Binding SetTitleColorCommand}" CommandParameter="#F7F7F7" />
-                                            <TextBlock Text="Blanco" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsTitleColorBlack}" Background="#0E1520"
-                                                    Command="{Binding SetTitleColorCommand}" CommandParameter="#0E1520" />
-                                            <TextBlock Text="Negro" />
-                                        </StackPanel>
-                                    </WrapPanel>
-                                    <TextBlock Classes="fieldLabel" Text="Alertas" />
-                                    <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,14">
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsGiftColorTheme}" Background="{DynamicResource TextBrush}"
-                                                    Command="{Binding SetGiftColorCommand}" CommandParameter="theme" />
-                                            <TextBlock Text="Tema" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsGiftColorGold}" Background="#EBA00A"
-                                                    Command="{Binding SetGiftColorCommand}" CommandParameter="#EBA00A" />
-                                            <TextBlock Text="Oro" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsGiftColorWhite}" Background="#F7F7F7"
-                                                    Command="{Binding SetGiftColorCommand}" CommandParameter="#F7F7F7" />
-                                            <TextBlock Text="Blanco" />
-                                        </StackPanel>
-                                        <StackPanel Classes="swatch">
-                                            <Button Classes="swatch" Classes.selected="{Binding IsGiftColorBlack}" Background="#0E1520"
-                                                    Command="{Binding SetGiftColorCommand}" CommandParameter="#0E1520" />
-                                            <TextBlock Text="Negro" />
-                                        </StackPanel>
-                                    </WrapPanel>
+                                        <TextBlock Classes="overline" Text="TAMAÑOS" Margin="0,6,0,10" />
+                                        <Grid ColumnDefinitions="110,*,40" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,14">
+                                            <TextBlock Grid.Row="0" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Número" />
+                                            <Slider Grid.Row="0" Grid.Column="1" Minimum="28" Maximum="140" TickFrequency="2" IsSnapToTickEnabled="True"
+                                                    Value="{Binding OverlayNumberSize}" />
+                                            <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                       Text="{Binding OverlayNumberSize, StringFormat={}{0:0}}" />
+                                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Títulos" />
+                                            <Slider Grid.Row="1" Grid.Column="1" Minimum="10" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                    Value="{Binding OverlayTitleSize}" />
+                                            <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                       Text="{Binding OverlayTitleSize, StringFormat={}{0:0}}" />
+                                            <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Nombres de regalo" />
+                                            <Slider Grid.Row="2" Grid.Column="1" Minimum="10" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                    Value="{Binding OverlayGiftNameSize}" />
+                                            <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                       Text="{Binding OverlayGiftNameSize, StringFormat={}{0:0}}" />
+                                        </Grid>
 
-                                    <TextBlock Classes="overline" Text="POSICIÓN Y FONDO" Margin="0,0,0,10" />
-                                    <WrapPanel Margin="0,0,0,8">
-                                        <RadioButton Classes="chip" Content="Al centro" IsChecked="{Binding OverlayAlignCenter}" GroupName="OvAlign" />
-                                        <RadioButton Classes="chip" Content="A la izquierda" IsChecked="{Binding OverlayAlignLeft}" GroupName="OvAlign" />
-                                    </WrapPanel>
-                                    <CheckBox Content="Mostrar fondo (apágalo si usas chroma key)"
-                                              IsChecked="{Binding OverlayShowBackground}" Margin="0,0,0,8" />
-                                    <Grid ColumnDefinitions="110,*,48" IsVisible="{Binding OverlayShowBackground}">
-                                        <TextBlock Classes="fieldLabel" Text="Opacidad" Margin="0" VerticalAlignment="Center" />
-                                        <Slider Grid.Column="1" Minimum="0.2" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                                                Value="{Binding OverlayBackgroundOpacity}" />
-                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                   Text="{Binding OverlayBackgroundOpacity, StringFormat={}{0:P0}}" />
-                                    </Grid>
-                                </StackPanel>
-                            </ScrollViewer>
-                        </DockPanel>
-                    </Border>
-                </Grid>
+                                        <TextBlock Classes="overline" Text="COLORES" Margin="0,0,0,10" />
+                                        <TextBlock Classes="fieldLabel" Text="Número" />
+                                        <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsNumberColorTheme}" Background="{DynamicResource TextBrush}"
+                                                        Command="{Binding SetNumberColorCommand}" CommandParameter="theme" />
+                                                <TextBlock Text="Tema" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsNumberColorGold}" Background="#EBA00A"
+                                                        Command="{Binding SetNumberColorCommand}" CommandParameter="#EBA00A" />
+                                                <TextBlock Text="Oro" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsNumberColorBlue}" Background="#075BAA"
+                                                        Command="{Binding SetNumberColorCommand}" CommandParameter="#075BAA" />
+                                                <TextBlock Text="Azul" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsNumberColorWhite}" Background="#F7F7F7"
+                                                        Command="{Binding SetNumberColorCommand}" CommandParameter="#F7F7F7" />
+                                                <TextBlock Text="Blanco" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsNumberColorBlack}" Background="#0E1520"
+                                                        Command="{Binding SetNumberColorCommand}" CommandParameter="#0E1520" />
+                                                <TextBlock Text="Negro" />
+                                            </StackPanel>
+                                        </WrapPanel>
+                                        <TextBlock Classes="fieldLabel" Text="Títulos" />
+                                        <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsTitleColorTheme}" Background="{DynamicResource MutedBrush}"
+                                                        Command="{Binding SetTitleColorCommand}" CommandParameter="theme" />
+                                                <TextBlock Text="Tema" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsTitleColorGold}" Background="#EBA00A"
+                                                        Command="{Binding SetTitleColorCommand}" CommandParameter="#EBA00A" />
+                                                <TextBlock Text="Oro" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsTitleColorWhite}" Background="#F7F7F7"
+                                                        Command="{Binding SetTitleColorCommand}" CommandParameter="#F7F7F7" />
+                                                <TextBlock Text="Blanco" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsTitleColorBlack}" Background="#0E1520"
+                                                        Command="{Binding SetTitleColorCommand}" CommandParameter="#0E1520" />
+                                                <TextBlock Text="Negro" />
+                                            </StackPanel>
+                                        </WrapPanel>
+                                        <TextBlock Classes="fieldLabel" Text="Nombres de regalo" />
+                                        <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,14">
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsGiftColorTheme}" Background="{DynamicResource TextBrush}"
+                                                        Command="{Binding SetGiftColorCommand}" CommandParameter="theme" />
+                                                <TextBlock Text="Tema" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsGiftColorGold}" Background="#EBA00A"
+                                                        Command="{Binding SetGiftColorCommand}" CommandParameter="#EBA00A" />
+                                                <TextBlock Text="Oro" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsGiftColorWhite}" Background="#F7F7F7"
+                                                        Command="{Binding SetGiftColorCommand}" CommandParameter="#F7F7F7" />
+                                                <TextBlock Text="Blanco" />
+                                            </StackPanel>
+                                            <StackPanel Classes="swatch">
+                                                <Button Classes="swatch" Classes.selected="{Binding IsGiftColorBlack}" Background="#0E1520"
+                                                        Command="{Binding SetGiftColorCommand}" CommandParameter="#0E1520" />
+                                                <TextBlock Text="Negro" />
+                                            </StackPanel>
+                                        </WrapPanel>
+
+                                        <TextBlock Classes="overline" Text="POSICIÓN Y FONDO" Margin="0,0,0,10" />
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <RadioButton Classes="chip" Content="Al centro" IsChecked="{Binding OverlayAlignCenter}" GroupName="OvAlign" />
+                                            <RadioButton Classes="chip" Content="A la izquierda" IsChecked="{Binding OverlayAlignLeft}" GroupName="OvAlign" />
+                                        </WrapPanel>
+                                        <CheckBox Content="Mostrar fondo (apágalo si usas chroma key)"
+                                                  IsChecked="{Binding OverlayShowBackground}" Margin="0,0,0,8" />
+                                        <Grid ColumnDefinitions="110,*,48" IsVisible="{Binding OverlayShowBackground}">
+                                            <TextBlock Classes="fieldLabel" Text="Opacidad" Margin="0" VerticalAlignment="Center" />
+                                            <Slider Grid.Column="1" Minimum="0.2" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                    Value="{Binding OverlayBackgroundOpacity}" />
+                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                       Text="{Binding OverlayBackgroundOpacity, StringFormat={}{0:P0}}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                        <ovp:GiftBoardDesigner IsVisible="{Binding OverlaySectionGifts}" />
+                        <ovp:GoalDesigner IsVisible="{Binding OverlaySectionGoals}" />
+                        <ovp:AlertDesigner IsVisible="{Binding OverlaySectionAlerts}" />
+                        <ovp:CounterDesigner IsVisible="{Binding OverlaySectionCounter}" />
+                    </Panel>
+                </DockPanel>
             </TabItem>
+
         </TabControl>
     </DockPanel>
 </UserControl>

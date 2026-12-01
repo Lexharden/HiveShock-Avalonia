@@ -1,0 +1,4 @@
+{
+  "rupees": { "action": "rupees", "value": 10 },
+  "lose_rupees": { "action": "rupees", "value": -10 }
+}

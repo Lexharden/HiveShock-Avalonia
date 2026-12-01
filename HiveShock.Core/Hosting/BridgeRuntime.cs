@@ -1,3 +1,4 @@
+using System.Text.Json;
 using HiveShock;
 using HiveShock.Configuration;
 using HiveShock.Input;
@@ -72,6 +73,9 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
     /// <summary>Pausa de emergencia y lista de bloqueo de espectadores. Vive aunque se desconecte el puente.</summary>
     public ViewerGuard Guard { get; } = new();
 
+    /// <summary>Recompensas de puntos creadas por HiveShock: completar o devolver canjes, pausarlas, crearlas.</summary>
+    public TwitchRewardManager RewardManager { get; }
+
 #if DEBUG
     public Live.LiveDiagnosticSink Diagnostics { get; } = new();
 #endif
@@ -131,6 +135,20 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         _events = new GameEventServer(options);
         _events.EventReceived += OnGameEvent;
         _events.Start();
+
+        RewardManager = new TwitchRewardManager(options);
+        // Pausa de emergencia: las recompensas de HiveShock se pausan también en Twitch (nadie gasta puntos en vano).
+        Guard.PausedChanged += _ => SyncTwitchRewards();
+    }
+
+    /// <summary>
+    /// Pone las recompensas de HiveShock como tocan ahora: activas (las que tienen efecto en este perfil) solo con el
+    /// directo en marcha, Twitch conectado y sin pausa de emergencia; pausadas en cualquier otro caso.
+    /// </summary>
+    private void SyncTwitchRewards(bool refresh = false)
+    {
+        var live = IsRunning && ActiveMode == BridgeRunMode.Live && Options.TwitchReady && !Guard.IsPaused;
+        RewardManager.RequestSync(_gifts.Snapshot.ActiveRewardIds(), live, refresh);
     }
 
     public static BridgeRuntime Create(string[]? args = null)
@@ -150,6 +168,14 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         var runtime = new BridgeRuntime(options, profile, effects, gifts, catalog, library);
         runtime.Goals.ApplyDefinitions(gifts.Snapshot.Goals);
         runtime.ApplyHotkeys();
+
+        // Si la app se cerró de golpe con el directo en marcha, sus recompensas pueden seguir activas: al abrir se
+        // pausan hasta que conecte (sin cuenta, sin permiso o sin recompensas propias no hace nada).
+        if (options.TwitchReady)
+        {
+            runtime.SyncTwitchRewards(refresh: true);
+        }
+
         return runtime;
     }
 
@@ -158,6 +184,41 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
 
     /// <summary>Cambió <see cref="SpawnQueue"/> (llega desde el hilo del lector de eventos).</summary>
     public event EventHandler? SpawnQueueChanged;
+
+    /// <summary>
+    /// The game could not run a spawn yet (spawn_waiting: the enemy is not loaded in this room, it stays queued) or
+    /// gave it up (spawn_failed). Without this the viewer's effect seems to do nothing.
+    /// </summary>
+    private static void LogSpawnProblem(GameEventArgs e)
+    {
+        static string? Str(JsonElement d, string name) =>
+            d.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+        if (e.Data is not { } data)
+        {
+            return;
+        }
+
+        var action = Str(data, "action") ?? "?";
+        var user = Str(data, "user");
+        var who = string.IsNullOrWhiteSpace(user) ? "" : $" de {user}";
+        var reason = Str(data, "reason") ?? "";
+        if (string.Equals(e.Event, "spawn_waiting", StringComparison.OrdinalIgnoreCase))
+        {
+            BridgeLog.Info($"{action}{who} en espera: ese enemigo no está cargado en esta sala; saldrá al llegar a una que lo tenga.");
+            return;
+        }
+
+        var text = reason switch
+        {
+            "no_space" => "no hay sitio libre cerca del jugador",
+            "not_resident" => "ese enemigo no está en esta sala",
+            "expired" => "llevaba demasiado tiempo en cola",
+            "em_set_refused" => "el juego no aceptó el enemigo",
+            _ => reason,
+        };
+        BridgeLog.Warn($"{action}{who} no se pudo hacer: {text}.");
+    }
 
     private void OnGameEvent(object? sender, GameEventArgs e)
     {
@@ -176,6 +237,13 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         {
             var action = e.Data is { } rejected && rejected.TryGetProperty("action", out var a) ? a.GetString() : null;
             BridgeLog.Warn($"El juego rechazó un spawn ({action ?? "?"}): la cola de enemigos está llena.");
+            return;
+        }
+
+        if (string.Equals(e.Event, "spawn_waiting", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(e.Event, "spawn_failed", StringComparison.OrdinalIgnoreCase))
+        {
+            LogSpawnProblem(e);
             return;
         }
 
@@ -276,6 +344,8 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         builder.Services.AddSingleton(KeyRunner);
         builder.Services.AddSingleton(SystemEffects);
         builder.Services.AddSingleton(Ledger);
+        builder.Services.AddSingleton(RewardManager);
+        builder.Services.AddSingleton<ITwitchRedemptionSink>(RewardManager);
         builder.Services.AddSingleton<EffectDispatcher>();
         builder.Services.AddSingleton<LiveEffectRouter>();
         builder.Services.AddSingleton<TestServer>();
@@ -368,7 +438,7 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         await _lifecycle.WaitAsync().ConfigureAwait(false);
         try
         {
-            await StopCoreAsync().ConfigureAwait(false);
+            await StopCoreAsync(keepPending).ConfigureAwait(false);
             if (!keepPending)
             {
                 // Con el host ya parado: lo que entró mientras se cerraba tampoco debe salir al reconectar.
@@ -381,7 +451,7 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         }
     }
 
-    private async Task StopCoreAsync()
+    private async Task StopCoreAsync(bool keepPending)
     {
         // Una cuenta atrás no debe sobrevivir a desconectar: quien se va del live no espera un reinicio.
         SystemEffects.Cancel("se desconectó el puente");
@@ -437,6 +507,12 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
 
         host.Dispose();
         cts?.Dispose();
+
+        // Canjes de puntos con el plan a medias y recompensas de HiveShock: se resuelven y se pausan en Twitch antes
+        // de dar por terminado (sin esperar más de unos segundos si Twitch no responde).
+        RewardManager.SettleOutstanding(keepPending);
+        SyncTwitchRewards();
+        await RewardManager.FlushAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
         BridgeLog.Info("Detenido.");
     }
 
@@ -446,6 +522,7 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         KeyRunner.CancelAll();
         SystemEffects.Dispose();
         Ledger.Dispose();
+        await RewardManager.DisposeAsync().ConfigureAwait(false);
         _hotkeys.Dispose();
         await _keyCts.CancelAsync().ConfigureAwait(false);
         _events.EventReceived -= OnGameEvent;

@@ -17,6 +17,7 @@ public sealed class OverlayService
     private CounterOverlayWindow? _counter;
     private GiftAlertOverlayWindow? _gifts;
     private GoalOverlayWindow? _goals;
+    private AlertOverlayWindow? _alerts;
     private bool _suppressClose;
 
     private OverlayFeed? _feed;
@@ -52,7 +53,11 @@ public sealed class OverlayService
         }
 
         _feed.SetLook(OverlayLook.ToData(prefs));
-        _feed.SetCounter(prefs.ResolveOverlayTitle(), counter.Value);
+        _feed.SetCounter(prefs.ResolveOverlayTitle(), counter.Value, IsLives(counter));
+        _feed.SetCounterDesign(prefs.ResolveCounterDesign());
+        _feed.SetGoalDesign(prefs.ResolveGoalDesign());
+        _feed.SetAlertDesign(prefs.ResolveAlertDesign());
+        _feed.SetBoard(prefs.ResolveGiftBoard());
         _feed.SetGifts(gifts);
         _feed.SetGoals(goals);
     }
@@ -118,7 +123,7 @@ public sealed class OverlayService
 
     public void RefreshCounter(DeathCounter counter, string title, UiPreferences? prefs = null)
     {
-        _feed?.SetCounter(title, counter.Value);
+        _feed?.SetCounter(title, counter.Value, IsLives(counter));
         if (_counter == null)
         {
             return;
@@ -135,9 +140,13 @@ public sealed class OverlayService
     public void RefreshCounterScale(UiPreferences prefs) =>
         _counter?.ApplyLook(prefs, prefs.ResolveOverlayScale());
 
+    /// <summary>La lista de regalos cambió (edición, perfil nuevo…): la vista previa del panel se redibuja.</summary>
+    public event Action? GiftsChanged;
+
     public void RefreshGifts(IEnumerable<EditableGift> gifts, UiPreferences? prefs = null)
     {
         _feed?.SetGifts(gifts);
+        GiftsChanged?.Invoke();
         if (_gifts == null)
         {
             return;
@@ -196,6 +205,13 @@ public sealed class OverlayService
         _gifts = null;
     }
 
+    /// <summary>Cambió la distribución o las animaciones del panel de regalos: web y ventana a la vez.</summary>
+    public void RefreshGiftBoard(UiPreferences prefs, IEnumerable<EditableGift> gifts)
+    {
+        _feed?.SetBoard(prefs.ResolveGiftBoard());
+        _gifts?.ApplyLook(prefs, prefs.ResolveOverlayScale(), gifts);
+    }
+
     public void RefreshGiftsScale(UiPreferences prefs) =>
         _gifts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
 
@@ -205,17 +221,84 @@ public sealed class OverlayService
         RefreshCounterScale(prefs);
         RefreshGiftsScale(prefs);
         RefreshGoalsScale(prefs);
+        _alerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
     }
 
     public void RefreshLook(UiPreferences prefs, DeathCounter counter, IEnumerable<EditableGift> gifts)
     {
         _feed?.SetLook(OverlayLook.ToData(prefs));
-        _feed?.SetCounter(prefs.ResolveOverlayTitle(), counter.Value);
+        _feed?.SetCounter(prefs.ResolveOverlayTitle(), counter.Value, IsLives(counter));
         _feed?.SetGifts(gifts);
         _counter?.ApplyLook(prefs, prefs.ResolveOverlayScale());
         _counter?.Apply(counter, prefs.ResolveOverlayTitle());
         _gifts?.ApplyLook(prefs, prefs.ResolveOverlayScale(), gifts);
         _goals?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _alerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+    }
+
+    private static bool IsLives(DeathCounter counter) => counter.Mode == DeathCounterMode.Lives;
+
+    /// <summary>Cambió el diseño del contador, las metas o las alertas: web y ventanas a la vez.</summary>
+    public void RefreshDesigns(UiPreferences prefs)
+    {
+        _feed?.SetCounterDesign(prefs.ResolveCounterDesign());
+        _feed?.SetGoalDesign(prefs.ResolveGoalDesign());
+        _feed?.SetAlertDesign(prefs.ResolveAlertDesign());
+        _counter?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _goals?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _alerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+    }
+
+    public event Action? AlertsClosedByUser;
+
+    public void ShowAlerts(UiPreferences prefs)
+    {
+        if (_alerts == null)
+        {
+            _alerts = new AlertOverlayWindow();
+            _alerts.Closed += (_, _) =>
+            {
+                if (_alerts != null)
+                {
+                    prefs.AlertOverlayLeft = _alerts.Position.X;
+                    prefs.AlertOverlayTop = _alerts.Position.Y;
+                    prefs.Save();
+                }
+
+                _alerts = null;
+                if (!_suppressClose)
+                {
+                    AlertsClosedByUser?.Invoke();
+                }
+            };
+        }
+
+        Place(_alerts, prefs.AlertOverlayLeft, prefs.AlertOverlayTop);
+        _alerts.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _alerts.Show();
+    }
+
+    public void HideAlerts(UiPreferences prefs)
+    {
+        if (_alerts == null)
+        {
+            return;
+        }
+
+        prefs.AlertOverlayLeft = _alerts.Position.X;
+        prefs.AlertOverlayTop = _alerts.Position.Y;
+        prefs.Save();
+        _suppressClose = true;
+        _alerts.Close();
+        _suppressClose = false;
+        _alerts = null;
+    }
+
+    /// <summary>Una alerta nueva (regalo, seguidor…): a las páginas web y a la ventana si está abierta.</summary>
+    public void PushAlert(string kind, string user, string title, int count, string? imagePath, int? diamonds)
+    {
+        _feed?.Alert(kind, user, title, count, imagePath, diamonds);
+        _alerts?.Push(AlertRequest.Create(kind, user, title, count, imagePath, diamonds));
     }
 
     public void ShowGoals(IEnumerable<GoalSnapshot> goals, UiPreferences prefs)
@@ -262,9 +345,13 @@ public sealed class OverlayService
         _goals = null;
     }
 
+    /// <summary>Las metas cambiaron (progreso o edición): la vista previa de metas se redibuja.</summary>
+    public event Action? GoalsChanged;
+
     public void RefreshGoals(IEnumerable<GoalSnapshot> goals, UiPreferences? prefs = null)
     {
         _feed?.SetGoals(goals);
+        GoalsChanged?.Invoke();
         if (_goals == null)
         {
             return;
@@ -294,6 +381,7 @@ public sealed class OverlayService
         HideCounter(prefs);
         HideGifts(prefs);
         HideGoals(prefs);
+        HideAlerts(prefs);
         _suppressClose = false;
     }
 

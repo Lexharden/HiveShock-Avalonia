@@ -64,6 +64,26 @@ public class ShippedProfilesTests
     }
 
     [Fact]
+    public void Resident_evil_3_profile_sends_the_spawn_parameters_the_game_reads()
+    {
+        var profile = ProfileStore.LoadFromDirectory(Path.Combine(ProfilesDirectory(), "resident-evil-3"));
+        Assert.Equal(43000, profile.Info.GamePort);
+        Assert.Equal(43002, profile.Info.EventPort);
+
+        var effects = EffectCatalog.Load(profile.EffectsPath, profile.Info);
+        Assert.All(profile.Info.EnemyEffects, id => Assert.True(effects.Contains(id), $"enemyEffects lista «{id}», que no existe en effects.json."));
+        Assert.Contains("spawn_nemesis", profile.Info.SingletonEffects);
+
+        // El módulo del juego (src/hiveshock/hs_bridge.c) lee count, difficulty, priority y cooldown de la línea.
+        var horde = effects.Resolve("spawn_zombie_horde", "tester")!;
+        Assert.Equal("spawn_zombie_horde", horde["action"]?.ToString());
+        foreach (var key in new[] { "count", "difficulty", "priority", "cooldown" })
+        {
+            Assert.True(horde.ContainsKey(key), $"spawn_zombie_horde no envía «{key}».");
+        }
+    }
+
+    [Fact]
     public void Banjo_kazooie_profile_listens_on_the_standard_ports_and_reports_deaths()
     {
         var profile = ProfileStore.LoadFromDirectory(Path.Combine(ProfilesDirectory(), "banjo-kazooie"));

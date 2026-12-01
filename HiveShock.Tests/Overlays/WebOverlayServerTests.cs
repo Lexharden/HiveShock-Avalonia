@@ -170,4 +170,51 @@ public sealed class WebOverlayServerTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync(Url(withImage!))).StatusCode);
         Assert.Equal(JsonValueKind.Null, goal.GetProperty("gifts")[1].GetProperty("image").ValueKind);
     }
+
+    [Fact]
+    public async Task The_board_channel_carries_the_layout_and_reorders_the_gifts()
+    {
+        Assert.True(_server.Start(0, false, null));
+        var feed = new OverlayFeed(_server, _ => null);
+        feed.SetGifts([
+            new EditableGift { Gift = "Lion", Overlay = true, Diamonds = 29999 },
+            new EditableGift { Gift = "Rose", Overlay = true, Diamonds = 1 },
+        ]);
+        feed.SetBoard(new GiftBoardSettings { Columns = 12, Sort = GiftBoard.SortCheap, Transition = "zoom" });
+
+        var frames = await ReadEventsAsync("/events", 4);
+        var events = frames.Where(f => f.StartsWith("event: ", StringComparison.Ordinal)).Select(f => f[7..]).ToList();
+        var data = frames.Where(f => f.StartsWith("data: ", StringComparison.Ordinal))
+            .Select(f => JsonDocument.Parse(f[6..]).RootElement.Clone()).ToList();
+
+        var board = data[events.IndexOf("board")];
+        Assert.Equal(8, board.GetProperty("columns").GetInt32());
+        Assert.Equal("zoom", board.GetProperty("transition").GetString());
+
+        var gifts = data[events.IndexOf("gifts")].GetProperty("items");
+        Assert.Equal("Rose", gifts[0].GetProperty("name").GetString());
+        Assert.Equal(1, gifts[0].GetProperty("diamonds").GetInt32());
+        Assert.Equal("Lion", gifts[1].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task The_designs_and_counter_mode_reach_the_pages()
+    {
+        Assert.True(_server.Start(0, false, null));
+        var feed = new OverlayFeed(_server, _ => null);
+        feed.SetCounter("Vidas", 3, lives: true);
+        feed.SetCounterDesign(new CounterDesign { Style = "badge", WarnAt = 3 });
+        feed.SetGoalDesign(new GoalDesign { Style = "ring", Columns = 9 });
+        feed.SetAlertDesign(new AlertDesign { Position = "bottom" });
+
+        var frames = await ReadEventsAsync("/events", 8);
+        var events = frames.Where(f => f.StartsWith("event: ", StringComparison.Ordinal)).Select(f => f[7..]).ToList();
+        var data = frames.Where(f => f.StartsWith("data: ", StringComparison.Ordinal))
+            .Select(f => JsonDocument.Parse(f[6..]).RootElement.Clone()).ToList();
+
+        Assert.True(data[events.IndexOf("counter")].GetProperty("lives").GetBoolean());
+        Assert.Equal("badge", data[events.IndexOf("counterDesign")].GetProperty("style").GetString());
+        Assert.Equal(4, data[events.IndexOf("goalDesign")].GetProperty("columns").GetInt32());
+        Assert.Equal("bottom", data[events.IndexOf("alertDesign")].GetProperty("position").GetString());
+    }
 }

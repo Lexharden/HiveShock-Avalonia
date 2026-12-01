@@ -1,0 +1,7 @@
+{
+  "_help": "Prototipo Hookshot: una rosa da 10 rupias, un TikTok (regalo) quita 10.",
+  "gifts": [
+    { "gift": "Rose", "also": ["Rosa"], "id": "5655", "effect": "rupees", "what": "Da 10 rupias" },
+    { "gift": "TikTok", "effect": "lose_rupees", "what": "Quita 10 rupias" }
+  ]
+}

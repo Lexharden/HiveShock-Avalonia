@@ -75,6 +75,32 @@ public sealed class UiPreferences
     public string OverlayBackgroundColor { get; set; } = "";
     public string OverlayAlign { get; set; } = "center";
 
+    /// <summary>Distribución, rotación y animaciones del panel de regalos (ventana y página web).</summary>
+    public HiveShock.Overlays.GiftBoardSettings GiftBoard { get; set; } = new();
+
+    /// <summary>El panel de regalos con los valores acotados (un JSON editado a mano no rompe nada).</summary>
+    public HiveShock.Overlays.GiftBoardSettings ResolveGiftBoard() =>
+        (GiftBoard ?? HiveShock.Overlays.GiftBoardSettings.Default).Normalized();
+
+    /// <summary>Diseño del contador, las metas y las alertas (ventanas y páginas web).</summary>
+    public HiveShock.Overlays.CounterDesign CounterDesign { get; set; } = new();
+    public HiveShock.Overlays.GoalDesign GoalDesign { get; set; } = new();
+    public HiveShock.Overlays.AlertDesign AlertDesign { get; set; } = new();
+
+    public HiveShock.Overlays.CounterDesign ResolveCounterDesign() =>
+        (CounterDesign ?? HiveShock.Overlays.CounterDesign.Default).Normalized();
+
+    public HiveShock.Overlays.GoalDesign ResolveGoalDesign() =>
+        (GoalDesign ?? HiveShock.Overlays.GoalDesign.Default).Normalized();
+
+    public HiveShock.Overlays.AlertDesign ResolveAlertDesign() =>
+        (AlertDesign ?? HiveShock.Overlays.AlertDesign.Default).Normalized();
+
+    /// <summary>Ventana de alertas para capturar en OBS (la alternativa a la página web).</summary>
+    public bool AlertOverlayEnabled { get; set; }
+    public double AlertOverlayLeft { get; set; } = double.NaN;
+    public double AlertOverlayTop { get; set; } = double.NaN;
+
     private const string FileName = ".hiveshock-ui.json";
     private const string LegacyFileName = ".bridge-ui.json";
 

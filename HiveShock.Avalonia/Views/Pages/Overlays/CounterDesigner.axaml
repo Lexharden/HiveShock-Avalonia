@@ -1,0 +1,114 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Avalonia.ViewModels"
+             xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
+             xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             x:Class="HiveShock.Avalonia.Views.Pages.Overlays.CounterDesigner"
+             x:DataType="vm:StudioViewModel">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="360" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="420" />
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+                <Border Classes="section" DataContext="{Binding CounterDesigner}" x:DataType="vm:CounterDesignerViewModel">
+                    <StackPanel Spacing="10">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                                <Button Classes="secondary" Margin="0" Content="−1" Command="{Binding TestStepCommand}" CommandParameter="-1"
+                                        ToolTip.Tip="Solo en la vista previa: no cambia el contador del juego" />
+                                <Button Classes="secondary" Margin="0" Content="+1" Command="{Binding TestStepCommand}" CommandParameter="1"
+                                        ToolTip.Tip="Solo en la vista previa: no cambia el contador del juego" />
+                            </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="h2" Text="Vista previa en vivo" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Prueba −1 / +1 para ver la animación al cambiar." />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Classes="stage">
+                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ov:CounterView Preview="{Binding Preview}" Margin="40,20" />
+                            </Viewbox>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="section" DataContext="{Binding CounterDesigner}" x:DataType="vm:CounterDesignerViewModel">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="secondary" Margin="0" Content="Clásico" Command="{Binding ApplyPresetCommand}" CommandParameter="clasico" />
+                            <Button Classes="secondary" Margin="0" Content="Píldora" Command="{Binding ApplyPresetCommand}" CommandParameter="pildora" />
+                            <Button Classes="secondary" Margin="0" Content="Arcade" Command="{Binding ApplyPresetCommand}" CommandParameter="arcade" />
+                            <Button Classes="secondary" Margin="0" Content="Hardcore" Command="{Binding ApplyPresetCommand}" CommandParameter="hardcore"
+                                    ToolTip.Tip="Calavera roja y aviso al quedar 3 o menos" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="section">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="En directo" />
+                        <CheckBox Content="Mostrar el contador en una ventana aparte (captura de ventana)" IsChecked="{Binding ShowCounterOnStream}" />
+                        <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
+                            <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding CounterUrl}" IsReadOnly="True" />
+                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                    Command="{Binding CopyUrlCommand}" CommandParameter="{Binding CounterUrl}">
+                                <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                            </Button>
+                        </Grid>
+                        <Border Classes="callout">
+                            <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                                       Text="El título (Vidas / Muertes), los tamaños y los colores del número están en General → Aspecto. Extra en la dirección: ?estilo=card|badge|minimal." />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Column="2" Classes="panel" DataContext="{Binding CounterDesigner}" x:DataType="vm:CounterDesignerViewModel">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Classes="paneHeader">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
+                        <TextBlock Classes="h2" Text="Diseño del contador" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,16,14,16">
+                        <TextBlock Classes="overline" Text="ESTILO" Margin="0,0,0,10" />
+                        <ctl:ChoiceChips ItemsSource="{Binding Style.Options}" Margin="0,0,0,8" />
+                        <TextBlock Classes="fieldLabel" Text="Icono" />
+                        <ctl:ChoiceChips ItemsSource="{Binding Icon.Options}" Margin="0,0,0,8" />
+                        <TextBlock Classes="fieldLabel" Text="Título" />
+                        <ctl:ChoiceChips ItemsSource="{Binding TitlePosition.Options}" Margin="0,0,0,8" />
+
+                        <TextBlock Classes="overline" Text="AL CAMBIAR" Margin="0,6,0,10" />
+                        <TextBlock Classes="fieldLabel" Text="Animación del número" />
+                        <ctl:ChoiceChips ItemsSource="{Binding Change.Options}" Margin="0,0,0,8" />
+                        <StackPanel Spacing="6" Margin="0,0,0,12">
+                            <CheckBox Content="Teñir el número (rojo al bajar, verde al subir)" IsChecked="{Binding FlashOnChange}" />
+                            <CheckBox Content="«+1 / −1» flotando" IsChecked="{Binding ShowDelta}" />
+                        </StackPanel>
+
+                        <TextBlock Classes="overline" Text="AVISO DE POCAS VIDAS" Margin="0,6,0,10" />
+                        <Grid ColumnDefinitions="*,130" Margin="0,0,0,12">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Latir en rojo con" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Este valor o menos. 0 = nunca." />
+                            </StackPanel>
+                            <NumericUpDown Grid.Column="1" Minimum="0" Maximum="100000" Increment="1" FormatString="0" Value="{Binding WarnAt}" />
+                        </Grid>
+
+                        <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                        <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
