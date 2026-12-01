@@ -4,6 +4,28 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-01
+
+### Overlays de Twitch: bits y puntos del canal
+* **Nueva sección Inicio → Overlays para OBS → Twitch**, con vista previa en vivo, plantillas rápidas y botones para probar. Funciona en la fuente de navegador y en ventana aparte.
+* **Alertas de bits:** cada cheer toma el color de su gema (gris, morado, verde, azul y rojo según los bits). Se ve el mensaje sin los «Cheer100», y los cheers grandes sacan confeti y duran más.
+* **Alertas de canjes de puntos:** salen la recompensa, su coste y lo que escribió el espectador. Aparecen con cualquier recompensa, tenga o no efecto en el juego.
+* Textos propios ({bits}, {reward} y {cost}), mínimo de bits y de puntos, estilo, posición, entrada, duración, colores y sonido (en la página web).
+* **Panel de Twitch:** meta de bits con barra animada (puede seguir contando por encima del 100 %) y celebración al completarla, **top de bits** con medallas y **últimos canjes**. En columna o en fila, y cada bloque se puede apagar. Se guarda al cerrar la app y se reinicia con un botón.
+* Direcciones nuevas para OBS: `/overlay/twitch` y `/overlay/twitch-panel`, con extras como `?tipos=bits`, `?bloques=meta,top` o `?meta=2000`.
+
+### Opacidad en todos los overlays
+* Cada overlay (regalos, metas, alertas, contador y los de Twitch) tiene ahora su **opacidad**: la del overlay entero y, si quieres, una propia para el fondo de las tarjetas, sin que el texto pierda nitidez. Si no eliges una, se usa la general.
+* En la fuente de navegador también se puede poner `?opacidad=0.8`.
+
+### App Android rediseñada
+* **Cuatro pestañas** (Directo, Reglas, Juego y Ajustes) con la paleta e iconos del escritorio, botón «atrás» y márgenes correctos en Android 15 o superior.
+* **Directo:** estado de la conexión, tiempo en vivo, pausa de emergencia, modo ensayo, resumen (regalos, diamantes, seguidores, efectos y top), contador, probar efecto y actividad con imágenes.
+* **Reglas** (regalos, eventos, metas, chat y Twitch) con **guardado automático**. Quitar un regalo se puede deshacer y el catálogo tiene buscador e imágenes.
+* **Juego:** elegir juego, dónde corre, contador, Rescatar y Borrar partida. **Ajustes:** cuentas, permisos explicados, moderación, registro técnico y aviso de versión nueva.
+* Notificación con Pausar/Reanudar y Detener, y aviso antes del corte de 6 horas.
+* Arreglado: los desplegables ya no borran efectos al redibujarse.
+
 ## [3.1.0] - 2026-11-30
 
 ### Overlays para OBS rediseñados
