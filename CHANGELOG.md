@@ -4,6 +4,13 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-01
+
+### Direcciones de los overlays con tu dominio
+* En **Inicio → Overlays para OBS → General** puedes escribir un **dominio propio** (por ejemplo, uno que apunte a 127.0.0.1) y copiar todas las direcciones con él en vez de con la IP: `http://overlays.midominio.com:7878/overlay/twitch`.
+* El botón **Comprobar** mira a dónde apunta el dominio y avisa si no es a este equipo: la nube de Cloudflare sigue activada (déjala en gris, solo DNS), aún no se ha propagado o el router bloquea dominios que apuntan a 127.0.0.1.
+* Puedes pegar el dominio como quieras (con `https://`, ruta o puerto): se queda solo con el nombre.
+
 ## [3.2.0] - 2026-12-01
 
 ### Overlays de Twitch: bits y puntos del canal
