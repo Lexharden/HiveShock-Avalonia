@@ -1,0 +1,32 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:rules="using:HiveShock.Mobile.Pages.Rules"
+             x:Class="HiveShock.Mobile.Pages.RulesPage"
+             x:DataType="vm:MainViewModel"
+             Header="Reglas">
+    <DockPanel>
+        <!-- Secciones -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,10,0,6">
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Margin="16,0">
+                    <RadioButton Classes="seg" GroupName="RulesSection" Content="Regalos" IsChecked="{Binding IsGiftsSection}" />
+                    <RadioButton Classes="seg" GroupName="RulesSection" Content="Eventos" IsChecked="{Binding IsEventsSection}" />
+                    <RadioButton Classes="seg" GroupName="RulesSection" Content="Metas" IsChecked="{Binding IsGoalsSection}" />
+                    <RadioButton Classes="seg" GroupName="RulesSection" Content="Chat" IsChecked="{Binding IsChatSection}" />
+                    <RadioButton Classes="seg" GroupName="RulesSection" Content="Twitch" IsChecked="{Binding IsTwitchSection}" />
+                </StackPanel>
+            </ScrollViewer>
+            <TextBlock Classes="caption" Margin="20,8,16,0" Text="{Binding SaveState}"
+                       IsVisible="{Binding SaveState, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+
+        <Panel>
+            <Panel IsVisible="{Binding IsGiftsSection}"><rules:GiftsSection DataContext="{Binding Gifts}" /></Panel>
+            <Panel IsVisible="{Binding IsEventsSection}"><rules:EventsSection DataContext="{Binding Events}" /></Panel>
+            <Panel IsVisible="{Binding IsGoalsSection}"><rules:GoalsSection DataContext="{Binding Events}" /></Panel>
+            <Panel IsVisible="{Binding IsChatSection}"><rules:ChatSection DataContext="{Binding Events}" /></Panel>
+            <Panel IsVisible="{Binding IsTwitchSection}"><rules:TwitchSection DataContext="{Binding Events}" /></Panel>
+        </Panel>
+    </DockPanel>
+</ContentPage>

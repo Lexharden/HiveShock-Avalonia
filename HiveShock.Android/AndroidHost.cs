@@ -1,3 +1,4 @@
+using Android.App;
 using HiveShock.Hosting;
 using HiveShock.Mobile;
 
@@ -8,6 +9,9 @@ internal sealed class AndroidHost : IMobileHost
 {
     public static AndroidHost Instance { get; } = new();
 
+    /// <summary>La Activity visible (los diálogos de permisos la necesitan). La pone <see cref="MainActivity"/>.</summary>
+    public static Activity? CurrentActivity { get; set; }
+
     public BridgeRuntime Runtime => AndroidBridge.Shared;
 
     public void OpenUrl(string url) => AndroidIntents.OpenUrl(url);
@@ -17,4 +21,25 @@ internal sealed class AndroidHost : IMobileHost
     public void StartKeepAlive() => BridgeKeepAliveService.Start();
 
     public void StopKeepAlive() => BridgeKeepAliveService.Stop();
+
+    public BackgroundStatus GetBackgroundStatus() =>
+        AndroidLivePermissions.Status(CurrentActivity ?? global::Android.App.Application.Context);
+
+    public void RequestNotifications()
+    {
+        if (CurrentActivity is { } activity)
+        {
+            AndroidLivePermissions.RequestNotifications(activity);
+        }
+    }
+
+    public void RequestBatteryExemption()
+    {
+        if (CurrentActivity is { } activity)
+        {
+            AndroidLivePermissions.RequestBatteryExemption(activity);
+        }
+    }
+
+    public void UpdateLiveNotification(LiveNotificationState state) => BridgeKeepAliveService.Update(state);
 }

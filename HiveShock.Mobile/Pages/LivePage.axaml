@@ -1,0 +1,251 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.LivePage"
+             x:DataType="vm:MainViewModel"
+             Header="Directo">
+    <ScrollViewer>
+        <StackPanel Margin="16,12,16,24">
+
+            <!-- Avisos que piden algo al usuario -->
+            <Border Classes="callout danger" IsVisible="{Binding HasKeepAliveLost}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding DismissKeepAliveLostCommand}">
+                        <ctl:Icon Data="{StaticResource Icon.Close}" Size="16" />
+                    </Button>
+                    <TextBlock Classes="body" Text="{Binding KeepAliveLostText}" />
+                </DockPanel>
+            </Border>
+            <Border Classes="callout warn" IsVisible="{Binding NeedsSetup}">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="body" Text="Para conectar, escribe tu usuario de TikTok o entra con Twitch." />
+                    <Button Classes="ghost" Padding="0" HorizontalAlignment="Left" Click="OnOpenSettings">
+                        <StackPanel Classes="btn">
+                            <TextBlock Text="Ir a Ajustes" />
+                            <ctl:Icon Data="{StaticResource Icon.ChevronRight}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+            <Border Classes="callout" IsVisible="{Binding About.UpdateAvailable}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="ghost" Content="Ver" Command="{Binding About.OpenUpdateCommand}" />
+                    <TextBlock Classes="body" VerticalAlignment="Center" Text="{Binding About.UpdateText}" />
+                </DockPanel>
+            </Border>
+
+            <!-- Estado y conexión -->
+            <Border Classes="card" Padding="18">
+                <StackPanel Spacing="14">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ElapsedText}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Ellipse Width="12" Height="12" VerticalAlignment="Center"
+                                     Fill="{DynamicResource FaintBrush}"
+                                     Classes.live="{Binding IsLive}" Classes.paused="{Binding IsPaused}">
+                                <Ellipse.Styles>
+                                    <Style Selector="Ellipse.live">
+                                        <Setter Property="Fill" Value="{DynamicResource LiveTextBrush}" />
+                                    </Style>
+                                    <Style Selector="Ellipse.paused">
+                                        <Setter Property="Fill" Value="{DynamicResource GoldBrush}" />
+                                    </Style>
+                                </Ellipse.Styles>
+                            </Ellipse>
+                            <TextBlock Classes="h1" Text="{Binding StatusTitle}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Classes="caption" Text="{Binding StatusDetail}" IsVisible="{Binding StatusDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <Border Classes="pill" Classes.live="{Binding TikTokOn}" Classes.warn="{Binding TikTokProblem}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ctl:Icon Data="{StaticResource Icon.TikTok}" Size="16" />
+                                <TextBlock Text="{Binding TikTokChip}" FontSize="13" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="pill" Classes.live="{Binding TwitchOn}" Classes.warn="{Binding TwitchProblem}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ctl:Icon Data="{StaticResource Icon.Twitch}" Size="16" />
+                                <TextBlock Text="{Binding TwitchChip}" FontSize="13" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="pill">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ctl:Icon Data="{StaticResource Icon.Gamepad}" Size="16" />
+                                <TextBlock Text="{Binding GameChip}" FontSize="13" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <Button Classes="cta" Classes.primary="{Binding !IsRunning}" Classes.danger="{Binding IsRunning}"
+                            Command="{Binding ConnectCommand}" IsEnabled="{Binding CanConnect}">
+                        <StackPanel Classes="btn">
+                            <ctl:Icon Data="{StaticResource Icon.Power}" />
+                            <TextBlock Text="{Binding ConnectLabel}" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Modo ensayo: solo se elige antes de conectar -->
+                    <DockPanel IsVisible="{Binding !IsRunning}">
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsDryRun}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Modo ensayo" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="Recibe regalos y eventos pero no manda nada al juego." />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Permisos del segundo plano -->
+            <Border Classes="callout warn" IsVisible="{Binding NeedsBackgroundPermissions}">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="body"
+                               Text="Para que el directo siga con la pantalla apagada o en otra app, HiveShock necesita mostrar su notificación y que Android no lo duerma." />
+                    <Button Classes="ghost" Padding="0" HorizontalAlignment="Left" Click="OnOpenSettings">
+                        <StackPanel Classes="btn">
+                            <TextBlock Text="Revisar en Ajustes" />
+                            <ctl:Icon Data="{StaticResource Icon.ChevronRight}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Pausa de emergencia: siempre a mano mientras hay directo -->
+            <Border Classes="card" IsVisible="{Binding IsRunning}" Classes.paused="{Binding IsPaused}">
+                <Border.Styles>
+                    <Style Selector="Border.paused">
+                        <Setter Property="Background" Value="{DynamicResource GoldSubtleBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
+                    </Style>
+                </Border.Styles>
+                <DockPanel>
+                    <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsPaused}" />
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ctl:Icon Data="{StaticResource Icon.Pause}" Size="18" Foreground="{DynamicResource GoldTextBrush}" />
+                            <TextBlock Text="Pausa de emergencia" FontWeight="Bold" FontSize="16" />
+                        </StackPanel>
+                        <TextBlock Classes="caption" Text="Mientras está activa, nada del directo llega al juego." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Resumen del directo -->
+            <TextBlock Classes="overline" Text="ESTE DIRECTO" />
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <UniformGrid Columns="4">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="stat" Text="{Binding Stats.Gifts}" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="regalos" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="stat" Text="{Binding Stats.DiamondsText}" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource GoldTextBrush}" />
+                            <TextBlock Classes="caption" Text="diamantes" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="stat" Text="{Binding Stats.Follows}" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="seguidores" HorizontalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Classes="stat" Text="{Binding Stats.Effects}" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="efectos" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <StackPanel IsVisible="{Binding Stats.HasTop}" Spacing="6">
+                        <Border Classes="divider" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Stats.Top}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TopViewer">
+                                    <DockPanel Margin="0,2">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource GoldTextBrush}" />
+                                        <TextBlock Text="{Binding Rank, StringFormat={}{0}.}" Width="24" Foreground="{DynamicResource MutedBrush}" />
+                                        <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Contador de muertes / vidas -->
+            <Border Classes="card" IsVisible="{Binding SupportsCounter}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button Classes="icon" Background="{DynamicResource CardAltBrush}" Command="{Binding CounterStepCommand}" CommandParameter="-1">
+                            <ctl:Icon Data="{StaticResource Icon.Minus}" />
+                        </Button>
+                        <Button Classes="icon" Background="{DynamicResource CardAltBrush}" Command="{Binding CounterStepCommand}" CommandParameter="1">
+                            <ctl:Icon Data="{StaticResource Icon.Plus}" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="caption" Text="{Binding CounterTitle}" />
+                        <TextBlock Text="{Binding CounterValue}" FontSize="32" FontWeight="Bold" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Probar un efecto -->
+            <TextBlock Classes="overline" Text="PROBAR UN EFECTO" />
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ComboBox ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect}"
+                              PlaceholderText="Elige un efecto">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:EffectItem">
+                                <TextBlock Text="{Binding Display}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="1" Classes="primary" Command="{Binding SendEffectCommand}">
+                        <StackPanel Classes="btn">
+                            <ctl:Icon Data="{StaticResource Icon.Send}" />
+                            <TextBlock Text="Enviar" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Actividad -->
+            <DockPanel Margin="0,4,0,0">
+                <Button DockPanel.Dock="Right" Classes="ghost" Content="Limpiar" Command="{Binding ClearActivityCommand}" />
+                <TextBlock Classes="overline" Text="ACTIVIDAD" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Classes="caption" Margin="4,0,0,8" IsVisible="{Binding !Feed.Items.Count}"
+                       Text="Aquí aparecerán los regalos, seguidores y efectos del directo." />
+            <ItemsControl ItemsSource="{Binding Feed.Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ActivityItem">
+                        <Border Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="12,10" Margin="0,0,0,6">
+                            <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="10">
+                                <Panel Width="32" Height="32" VerticalAlignment="Center">
+                                    <Image Source="{Binding Image}" IsVisible="{Binding HasImage}" Width="32" Height="32" />
+                                    <ctl:Icon Data="{StaticResource Icon.Gift}" Foreground="{DynamicResource GoldTextBrush}"
+                                              IsVisible="{Binding ShowGiftIcon}" />
+                                    <ctl:Icon Data="{StaticResource Icon.UserPlus}" Foreground="{DynamicResource AccentTextBrush}"
+                                              IsVisible="{Binding IsFollow}" />
+                                    <ctl:Icon Data="{StaticResource Icon.Bolt}" Foreground="{DynamicResource LiveTextBrush}"
+                                              IsVisible="{Binding IsEffect}" />
+                                    <ctl:Icon Data="{StaticResource Icon.Warning}" Foreground="{DynamicResource DangerBrush}"
+                                              IsVisible="{Binding IsWarn}" />
+                                    <ctl:Icon Data="{StaticResource Icon.Info}" Foreground="{DynamicResource MutedBrush}"
+                                              IsVisible="{Binding IsInfo}" />
+                                </Panel>
+                                <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding Time}" FontSize="12" Foreground="{DynamicResource FaintBrush}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

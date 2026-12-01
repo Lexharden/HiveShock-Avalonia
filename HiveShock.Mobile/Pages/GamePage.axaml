@@ -1,0 +1,150 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.GamePage"
+             x:DataType="vm:MainViewModel"
+             Header="Juego">
+    <ScrollViewer>
+        <StackPanel Margin="16,12,16,32">
+
+            <!-- Qué juego -->
+            <TextBlock Classes="overline" Text="JUEGO" />
+            <Border Classes="callout warn" IsVisible="{Binding IsRunning}">
+                <TextBlock Classes="body" Text="Detén el directo para cambiar de juego." />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Profiles}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProfileItem">
+                        <Button Classes="row" Classes.selected="{Binding IsSelected}"
+                                Command="{Binding $parent[ContentPage].((vm:MainViewModel)DataContext).SelectProfileCommand}"
+                                CommandParameter="{Binding}">
+                            <Button.Styles>
+                                <Style Selector="Button.row.selected">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource GoldSubtleBrush}" />
+                                </Style>
+                            </Button.Styles>
+                            <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                                <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource CardAltBrush}">
+                                    <ctl:Icon Data="{StaticResource Icon.Gamepad}" Size="20" HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
+                                               TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                                               IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.Check}" Size="20"
+                                          Foreground="{DynamicResource GoldTextBrush}" IsVisible="{Binding IsSelected}"
+                                          VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Dónde está el juego -->
+            <TextBlock Classes="overline" Text="DÓNDE ESTÁ EL JUEGO" />
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding GameHost}" PlaceholderText="127.0.0.1" IsEnabled="{Binding CanEdit}" />
+                        <Button Grid.Column="1" Content="Este teléfono" Command="{Binding UseThisPhoneCommand}"
+                                IsEnabled="{Binding CanEdit}" IsVisible="{Binding !HostIsLocal}" />
+                    </Grid>
+                    <TextBlock Classes="caption" IsVisible="{Binding HostIsLocal}"
+                               Text="El juego corre en este mismo teléfono." />
+                    <TextBlock Classes="caption" IsVisible="{Binding !HostIsLocal}"
+                               Text="El juego corre en otro equipo de tu red. Ese equipo debe aceptar conexiones de la red (escuchar en 0.0.0.0), no solo de sí mismo." />
+                </StackPanel>
+            </Border>
+
+            <!-- Contador -->
+            <StackPanel IsVisible="{Binding SupportsCounter}">
+                <TextBlock Classes="overline" Text="CONTADOR" />
+                <Border Classes="card">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Classes="seg" GroupName="CounterMode" Content="Muertes" IsChecked="{Binding !CounterLives}" />
+                            <RadioButton Classes="seg" GroupName="CounterMode" Content="Vidas" IsChecked="{Binding CounterLives}" />
+                        </StackPanel>
+                        <TextBlock Classes="caption" IsVisible="{Binding !CounterLives}" Text="Suma una con cada muerte en el juego." />
+                        <TextBlock Classes="caption" IsVisible="{Binding CounterLives}" Text="Empieza en un número y baja con cada muerte." />
+                        <Grid ColumnDefinitions="Auto,100" ColumnSpacing="10">
+                            <TextBlock Text="Empieza en" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Text="{Binding CounterStartText}" TextInputOptions.ContentType="Digits"
+                                     HorizontalContentAlignment="Center" />
+                        </Grid>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Command="{Binding CounterResetCommand}">
+                                <StackPanel Classes="btn">
+                                    <ctl:Icon Data="{StaticResource Icon.Undo}" />
+                                    <TextBlock Text="Reiniciar" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="caption" Text="{Binding CounterTitle}" />
+                                <TextBlock Text="{Binding CounterValue}" FontSize="28" FontWeight="Bold" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Acciones del juego -->
+            <StackPanel IsVisible="{Binding HasGameActions}">
+                <TextBlock Classes="overline" Text="ACCIONES" />
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <Button IsVisible="{Binding SupportsRescue}" Command="{Binding RescueCommand}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                            <StackPanel Classes="btn">
+                                <ctl:Icon Data="{StaticResource Icon.Shield}" />
+                                <TextBlock Text="Rescatar (sacar de un atasco)" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel IsVisible="{Binding SupportsDeleteSave}" Spacing="8">
+                            <Button Classes="danger" IsVisible="{Binding !ConfirmingDeleteSave}" Command="{Binding DeleteSaveCommand}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                                <StackPanel Classes="btn">
+                                    <ctl:Icon Data="{StaticResource Icon.Trash}" />
+                                    <TextBlock Text="Borrar la partida" />
+                                </StackPanel>
+                            </Button>
+                            <Border Classes="callout danger" IsVisible="{Binding ConfirmingDeleteSave}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Classes="body" Text="Esto borra la partida en el juego y no se puede deshacer. ¿Seguro?" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                Command="{Binding CancelDeleteSaveCommand}" />
+                                        <Button Grid.Column="1" Classes="danger" Content="Sí, borrar" HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Center" Command="{Binding DeleteSaveCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Avanzado -->
+            <TextBlock Classes="overline" Text="AVANZADO" />
+            <Button Classes="row" Click="OnOpenProfileEditor">
+                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                    <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource CardAltBrush}">
+                        <ctl:Icon Data="{StaticResource Icon.Code}" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource MutedBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Perfil y efectos del juego" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" Text="Copias propias, puertos, efectos e importar o exportar." />
+                    </StackPanel>
+                    <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
+                              Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

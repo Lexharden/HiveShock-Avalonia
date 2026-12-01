@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
@@ -6,16 +7,116 @@ using HiveShock.Live;
 
 namespace HiveShock.Mobile.ViewModels;
 
+/// <summary>
+/// Reglas → Eventos, Metas, Chat y Twitch. Cada cambio se guarda solo (<see cref="MainViewModel.ScheduleSave"/>).
+/// </summary>
 public sealed partial class EventsMapViewModel : ObservableObject
 {
-    private readonly MainViewModel _shell;
+    /// <summary>Propiedades que son estado de la pantalla, no reglas: cambiarlas no guarda nada.</summary>
+    private static readonly HashSet<string> UiOnly =
+    [
+        nameof(SelectedCommand), nameof(SelectedTwitchCommand), nameof(SelectedBitsRule), nameof(SelectedReward),
+        nameof(SelectedGoal), nameof(HasGoalSelection), nameof(ChannelRewardsStatus), nameof(ChannelRewardsBusy),
+        nameof(EffectsWithNone), nameof(ConfirmingGoalDelete), nameof(HasGoals), nameof(HasChatCommands),
+        nameof(HasTwitchCommands), nameof(HasBits), nameof(HasRewards),
+    ];
 
-    public EventsMapViewModel(MainViewModel shell) => _shell = shell;
+    private readonly MainViewModel _shell;
+    private bool _loading;
+
+    public EventsMapViewModel(MainViewModel shell)
+    {
+        _shell = shell;
+        PropertyChanged += (_, e) =>
+        {
+            if (!_loading && e.PropertyName is { } name && !UiOnly.Contains(name))
+            {
+                _shell.ScheduleSave();
+            }
+        };
+        Watch(ChatCommands, nameof(HasChatCommands));
+        Watch(TwitchChatCommands, nameof(HasTwitchCommands));
+        Watch(TwitchBits, nameof(HasBits));
+        Watch(TwitchRewards, nameof(HasRewards));
+        Watch(Goals, nameof(HasGoals));
+    }
+
+    [ObservableProperty] private bool _confirmingGoalDelete;
+
+    public bool HasGoals => Goals.Count > 0;
+    public bool HasChatCommands => ChatCommands.Count > 0;
+    public bool HasTwitchCommands => TwitchChatCommands.Count > 0;
+    public bool HasBits => TwitchBits.Count > 0;
+    public bool HasRewards => TwitchRewards.Count > 0;
+
+    /// <summary>La vista abre el editor de la meta elegida.</summary>
+    public event Action? EditGoalRequested;
+
+    /// <summary>La vista vuelve atrás (tras borrar la meta).</summary>
+    public event Action? CloseRequested;
+
+    /// <summary>Sigue una lista: añadir, quitar o cambiar una fila guarda solo.</summary>
+    private void Watch<T>(ObservableCollection<T> list, string hasProperty) where T : INotifyPropertyChanged
+    {
+        list.CollectionChanged += (_, e) =>
+        {
+            foreach (var row in e.OldItems?.OfType<T>() ?? [])
+            {
+                row.PropertyChanged -= OnRowChanged;
+            }
+
+            foreach (var row in e.NewItems?.OfType<T>() ?? [])
+            {
+                row.PropertyChanged += OnRowChanged;
+            }
+
+            OnPropertyChanged(hasProperty);
+            if (!_loading)
+            {
+                _shell.ScheduleSave();
+            }
+        };
+    }
+
+    private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_loading || e.PropertyName is nameof(GoalMapRow.ProgressText) or nameof(GoalMapRow.Progress)
+                or nameof(GoalMapRow.EffectText) or nameof(GoalMapRow.GoalId))
+        {
+            return;
+        }
+
+        if (sender is GoalMapRow goal && e.PropertyName is nameof(GoalMapRow.Effect) or nameof(GoalMapRow.NeedText))
+        {
+            DescribeGoal(goal);
+        }
+
+        _shell.ScheduleSave();
+    }
 
     [ObservableProperty] private string _likesEveryText = "0";
-    [ObservableProperty] private string _likesEffect = "";
-    [ObservableProperty] private string _followEffect = "";
-    [ObservableProperty] private string _shareEffect = "";
+    private string _likesEffect = "";
+    private string _followEffect = "";
+    private string _shareEffect = "";
+    private string _twitchFollowEffect = "";
+
+    // Los desplegables mandan null al rehacer su lista: no es una elección y se ignora. Si no, el guardado
+    // automático borraría el efecto de seguidores, likes… solo por abrir la pantalla.
+    public string LikesEffect { get => _likesEffect; set => SetEffect(ref _likesEffect, value); }
+    public string FollowEffect { get => _followEffect; set => SetEffect(ref _followEffect, value); }
+    public string ShareEffect { get => _shareEffect; set => SetEffect(ref _shareEffect, value); }
+    public string TwitchFollowEffect { get => _twitchFollowEffect; set => SetEffect(ref _twitchFollowEffect, value); }
+
+    private void SetEffect(ref string field, string? value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
+    {
+        if (value is null)
+        {
+            OnPropertyChanged(name);
+            return;
+        }
+
+        SetProperty(ref field, value, name);
+    }
     [ObservableProperty] private bool _chatEnabled;
     [ObservableProperty] private string _chatPrefix = "!";
     [ObservableProperty] private string _chatCooldownText = "30";
@@ -25,7 +126,6 @@ public sealed partial class EventsMapViewModel : ObservableObject
     [ObservableProperty] private string _twitchChatPrefix = "!";
     [ObservableProperty] private string _twitchChatCooldownText = "30";
     [ObservableProperty] private string _twitchChatGlobalGapText = "2";
-    [ObservableProperty] private string _twitchFollowEffect = "";
     [ObservableProperty] private ChatMapRow? _selectedTwitchCommand;
     [ObservableProperty] private BitsMapRow? _selectedBitsRule;
     [ObservableProperty] private RewardMapRow? _selectedReward;
@@ -35,8 +135,11 @@ public sealed partial class EventsMapViewModel : ObservableObject
 
     public bool HasGoalSelection => SelectedGoal != null;
 
-    public IEnumerable<EffectItem> EffectsWithNone =>
-        new[] { new EffectItem { Id = "", Display = "Ninguno" } }.Concat(_shell.Effects);
+    /// <summary>
+    /// Efectos del juego con «Ninguno» delante. Siempre la misma colección (se rellena de nuevo al cambiar de juego):
+    /// si cada lectura diera una lista nueva, los desplegables perderían su selección.
+    /// </summary>
+    public ObservableCollection<EffectItem> EffectsWithNone { get; } = [];
 
     public ObservableCollection<ChatMapRow> ChatCommands { get; } = [];
     public ObservableCollection<ChatMapRow> TwitchChatCommands { get; } = [];
@@ -48,11 +151,46 @@ public sealed partial class EventsMapViewModel : ObservableObject
 
     public ObservableCollection<GoalMapRow> Goals { get; } = [];
 
-    public void NotifyEffects() => OnPropertyChanged(nameof(EffectsWithNone));
+    public void NotifyEffects()
+    {
+        var wanted = new[] { new EffectItem { Id = "", Display = "Ninguno" } }.Concat(_shell.Effects).ToList();
+        var same = wanted.Count == EffectsWithNone.Count &&
+                   wanted.Zip(EffectsWithNone).All(pair => pair.First.Id == pair.Second.Id && pair.First.Display == pair.Second.Display);
+        if (!same)
+        {
+            EffectsWithNone.Clear();
+            foreach (var effect in wanted)
+            {
+                EffectsWithNone.Add(effect);
+            }
+        }
+
+        foreach (var goal in Goals)
+        {
+            DescribeGoal(goal);
+        }
+    }
+
+    private void DescribeGoal(GoalMapRow goal) => goal.EffectText = _shell.EffectLabel(goal.Effect);
 
     partial void OnSelectedGoalChanged(GoalMapRow? value) => OnPropertyChanged(nameof(HasGoalSelection));
 
     public void LoadFrom(GiftFileEditor editor)
+    {
+        _loading = true;
+        try
+        {
+            Load(editor);
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        NotifyEffects();
+    }
+
+    private void Load(GiftFileEditor editor)
     {
         LikesEveryText = editor.LikesEvery.ToString();
         LikesEffect = editor.LikesEffect;
@@ -120,9 +258,8 @@ public sealed partial class EventsMapViewModel : ObservableObject
             });
         }
 
-        SelectedGoal = Goals.FirstOrDefault();
+        SelectedGoal = null;
         RefreshGoalProgress();
-        NotifyEffects();
     }
 
     public void ApplyTo(GiftFileEditor editor)
@@ -204,6 +341,9 @@ public sealed partial class EventsMapViewModel : ObservableObject
         {
             var snap = Match(snaps, row);
             row.ProgressText = snap?.ProgressText ?? $"0/{ParseNeed(row)}";
+            row.Progress = snap is null || snap.Need <= 0
+                ? 0
+                : Math.Clamp(snap.Closed && !snap.Repeat ? 1 : snap.Count / (double)snap.Need, 0, 1);
             if (snap != null && string.IsNullOrWhiteSpace(row.GoalId))
             {
                 row.GoalId = snap.Id;
@@ -215,15 +355,25 @@ public sealed partial class EventsMapViewModel : ObservableObject
     private void AddCommand() => AddChat(ChatCommands, row => SelectedCommand = row);
 
     [RelayCommand]
-    private void RemoveCommand() =>
-        RemoveChat(ChatCommands, SelectedCommand, v => SelectedCommand = v);
+    private void RemoveCommand(ChatMapRow? row)
+    {
+        if (row != null)
+        {
+            ChatCommands.Remove(row);
+        }
+    }
 
     [RelayCommand]
     private void AddTwitchCommand() => AddChat(TwitchChatCommands, row => SelectedTwitchCommand = row);
 
     [RelayCommand]
-    private void RemoveTwitchCommand() =>
-        RemoveChat(TwitchChatCommands, SelectedTwitchCommand, v => SelectedTwitchCommand = v);
+    private void RemoveTwitchCommand(ChatMapRow? row)
+    {
+        if (row != null)
+        {
+            TwitchChatCommands.Remove(row);
+        }
+    }
 
     [RelayCommand]
     private void AddBitsRule()
@@ -234,15 +384,12 @@ public sealed partial class EventsMapViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveBitsRule()
+    private void RemoveBitsRule(BitsMapRow? row)
     {
-        if (SelectedBitsRule is null)
+        if (row != null)
         {
-            return;
+            TwitchBits.Remove(row);
         }
-
-        TwitchBits.Remove(SelectedBitsRule);
-        SelectedBitsRule = TwitchBits.FirstOrDefault();
     }
 
     [RelayCommand]
@@ -257,15 +404,12 @@ public sealed partial class EventsMapViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveReward()
+    private void RemoveReward(RewardMapRow? row)
     {
-        if (SelectedReward is null)
+        if (row != null)
         {
-            return;
+            TwitchRewards.Remove(row);
         }
-
-        TwitchRewards.Remove(SelectedReward);
-        SelectedReward = TwitchRewards.FirstOrDefault();
     }
 
     [RelayCommand]
@@ -332,9 +476,24 @@ public sealed partial class EventsMapViewModel : ObservableObject
             ProgressText = "0/2",
         };
         Goals.Add(row);
-        SelectedGoal = row;
+        DescribeGoal(row);
+        EditGoal(row);
     }
 
+    [RelayCommand]
+    private void EditGoal(GoalMapRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        SelectedGoal = row;
+        ConfirmingGoalDelete = false;
+        EditGoalRequested?.Invoke();
+    }
+
+    /// <summary>Primer toque pide confirmar; el segundo borra la meta y vuelve a la lista.</summary>
     [RelayCommand]
     private void RemoveGoal()
     {
@@ -343,9 +502,20 @@ public sealed partial class EventsMapViewModel : ObservableObject
             return;
         }
 
+        if (!ConfirmingGoalDelete)
+        {
+            ConfirmingGoalDelete = true;
+            return;
+        }
+
+        ConfirmingGoalDelete = false;
         Goals.Remove(SelectedGoal);
-        SelectedGoal = Goals.FirstOrDefault();
+        SelectedGoal = null;
+        CloseRequested?.Invoke();
     }
+
+    [RelayCommand]
+    private void CancelGoalDelete() => ConfirmingGoalDelete = false;
 
     [RelayCommand]
     private void ResetGoal()
@@ -379,7 +549,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
 
         try
         {
-            _shell.SaveMappings();
+            _shell.SaveNow();
             RefreshGoalProgress();
             var id = SelectedGoal.GoalId;
             if (string.IsNullOrWhiteSpace(id))
@@ -402,28 +572,11 @@ public sealed partial class EventsMapViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void Save() => _shell.SaveMappings();
-
     private void AddChat(ObservableCollection<ChatMapRow> list, Action<ChatMapRow> select)
     {
         var row = new ChatMapRow { Word = "", Effect = _shell.DefaultEffectId() };
         list.Add(row);
         select(row);
-    }
-
-    private static void RemoveChat(
-        ObservableCollection<ChatMapRow> list,
-        ChatMapRow? selected,
-        Action<ChatMapRow?> assign)
-    {
-        if (selected is null)
-        {
-            return;
-        }
-
-        list.Remove(selected);
-        assign(list.FirstOrDefault());
     }
 
     private static int ParseWaitSec(string text, int fallback)

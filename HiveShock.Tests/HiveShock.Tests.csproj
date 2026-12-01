@@ -21,6 +21,8 @@
   <!-- Core (net10.0): las pruebas corren en Linux/CI. -->
   <ItemGroup>
     <ProjectReference Include="..\HiveShock.Core\HiveShock.Core.csproj" />
+    <!-- La lógica de la app móvil (sin pantalla): ViewModels y servicios de HiveShock.Mobile (net10.0). -->
+    <ProjectReference Include="..\HiveShock.Mobile\HiveShock.Mobile.csproj" />
   </ItemGroup>
 
 </Project>

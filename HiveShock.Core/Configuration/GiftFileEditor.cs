@@ -80,6 +80,17 @@ public sealed class GiftFileEditor
 
     public void Save()
     {
+        var json = ToJson();
+        // Atómico + .bak: un cierre a mitad de escritura no deja gifts.json cortado (y sin comandos).
+        AtomicFile.WriteAllText(_path, json + Environment.NewLine);
+    }
+
+    /// <summary>
+    /// El contenido que <see cref="Save"/> escribiría, sin escribirlo. Sirve para saber si algo cambió de verdad
+    /// antes de tocar el archivo (el guardado automático no reescribe si es lo mismo).
+    /// </summary>
+    public string ToJson()
+    {
         var arr = new JsonArray();
         foreach (var gift in _gifts)
         {
@@ -88,13 +99,11 @@ public sealed class GiftFileEditor
 
         _root["gifts"] = arr;
         SaveLiveEvents();
-        var json = _root.ToJsonString(new JsonSerializerOptions
+        return _root.ToJsonString(new JsonSerializerOptions
         {
             WriteIndented = true,
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         });
-        // Atómico + .bak: un cierre a mitad de escritura no deja gifts.json cortado (y sin comandos).
-        AtomicFile.WriteAllText(_path, json + Environment.NewLine);
     }
 
     private void LoadLiveEvents()

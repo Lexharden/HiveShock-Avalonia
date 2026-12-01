@@ -3,7 +3,23 @@ using HiveShock.Logging;
 
 namespace HiveShock.Mobile;
 
-/// <summary>Lo que la UI móvil necesita de cada plataforma (Android, iOS). Cada proyecto de arranque aporta la suya.</summary>
+/// <summary>Permisos que necesita el directo en segundo plano y si ya están concedidos.</summary>
+/// <param name="Notifications">Puede enseñar la notificación fija (Android 13+ la pide).</param>
+/// <param name="BatteryUnrestricted">El sistema no duerme la app para ahorrar batería.</param>
+public sealed record BackgroundStatus(bool Notifications, bool BatteryUnrestricted)
+{
+    public static BackgroundStatus AllGood { get; } = new(true, true);
+
+    public bool IsComplete => Notifications && BatteryUnrestricted;
+}
+
+/// <summary>Lo que enseña la notificación fija mientras hay directo.</summary>
+public sealed record LiveNotificationState(bool Paused, string Text);
+
+/// <summary>
+/// Lo que la UI móvil necesita de cada plataforma (Android, iOS). Cada proyecto de arranque aporta la suya.
+/// Los miembros con cuerpo son opcionales: una plataforma sin ese concepto (iOS) no tiene que implementarlos.
+/// </summary>
 public interface IMobileHost
 {
     /// <summary>El puente de este proceso: uno solo, para que recrear la pantalla no corte TikTok ni Twitch.</summary>
@@ -19,6 +35,24 @@ public interface IMobileHost
     void StartKeepAlive();
 
     void StopKeepAlive();
+
+    /// <summary>Estado de los permisos del segundo plano.</summary>
+    BackgroundStatus GetBackgroundStatus() => BackgroundStatus.AllGood;
+
+    /// <summary>Pide el permiso de notificaciones (diálogo del sistema).</summary>
+    void RequestNotifications()
+    {
+    }
+
+    /// <summary>Abre el ajuste del sistema para que no limite la batería de la app.</summary>
+    void RequestBatteryExemption()
+    {
+    }
+
+    /// <summary>Actualiza la notificación fija (pausa, texto).</summary>
+    void UpdateLiveNotification(LiveNotificationState state)
+    {
+    }
 }
 
 /// <summary>Punto de acceso a la <see cref="IMobileHost"/> registrada. El proyecto de arranque la asigna antes de crear la UI.</summary>
@@ -37,6 +71,19 @@ public static class MobileHost
     }
 
     public static BridgeRuntime Runtime => Current.Runtime;
+
+    /// <summary>
+    /// El sistema cortó el servicio en segundo plano (Android 15+: tope de ~6 h). La UI debe dar el directo por
+    /// terminado: el proceso ya no está protegido y puede morir en cualquier momento.
+    /// </summary>
+    public static event Action? KeepAliveLost;
+
+    /// <summary>Se tocó una acción de la notificación fija: <c>pause</c>, <c>resume</c> o <c>stop</c>.</summary>
+    public static event Action<string>? NotificationAction;
+
+    public static void RaiseKeepAliveLost() => KeepAliveLost?.Invoke();
+
+    public static void RaiseNotificationAction(string action) => NotificationAction?.Invoke(action);
 
     public static void OpenUrl(string url)
     {
@@ -66,4 +113,31 @@ public static class MobileHost
     public static void StartKeepAlive() => Current.StartKeepAlive();
 
     public static void StopKeepAlive() => Current.StopKeepAlive();
+
+    public static BackgroundStatus GetBackgroundStatus() => Safe(() => Current.GetBackgroundStatus(), BackgroundStatus.AllGood);
+
+    public static void RequestNotifications() => Safe(() => Current.RequestNotifications());
+
+    public static void RequestBatteryExemption() => Safe(() => Current.RequestBatteryExemption());
+
+    public static void UpdateLiveNotification(LiveNotificationState state) => Safe(() => Current.UpdateLiveNotification(state));
+
+    private static void Safe(Action action) => Safe<object?>(() =>
+    {
+        action();
+        return null;
+    }, null);
+
+    private static T Safe<T>(Func<T> action, T fallback)
+    {
+        try
+        {
+            return action();
+        }
+        catch (Exception ex)
+        {
+            BridgeLog.Warn($"Plataforma: {ex.Message}");
+            return fallback;
+        }
+    }
 }

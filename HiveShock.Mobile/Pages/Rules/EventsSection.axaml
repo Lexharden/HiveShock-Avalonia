@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.Rules.EventsSection"
+             x:DataType="vm:EventsMapViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="16,6,16,24">
+            <TextBlock Classes="caption" Margin="0,0,0,12"
+                       Text="Lo que pasa en TikTok que no es un regalo. Elige «Ninguno» para que no haga nada." />
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ctl:Icon Data="{StaticResource Icon.UserPlus}" Foreground="{DynamicResource AccentTextBrush}" />
+                        <TextBlock Classes="h2" Text="Nuevo seguidor" />
+                    </StackPanel>
+                    <ComboBox ItemsSource="{Binding EffectsWithNone}" SelectedValue="{Binding FollowEffect}"
+                              SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Display}" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ctl:Icon Data="{StaticResource Icon.Heart}" Foreground="{DynamicResource DangerBrush}" />
+                        <TextBlock Classes="h2" Text="Likes" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="Auto,96,Auto" ColumnSpacing="10">
+                        <TextBlock Text="Cada" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding LikesEveryText}" TextInputOptions.ContentType="Digits"
+                                 HorizontalContentAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="likes" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Classes="caption" Text="0 = desactivado. Se cuentan los de todo el chat." />
+                    <ComboBox ItemsSource="{Binding EffectsWithNone}" SelectedValue="{Binding LikesEffect}"
+                              SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Display}" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ctl:Icon Data="{StaticResource Icon.Share}" Foreground="{DynamicResource LiveTextBrush}" />
+                        <TextBlock Classes="h2" Text="Compartir el directo" />
+                    </StackPanel>
+                    <ComboBox ItemsSource="{Binding EffectsWithNone}" SelectedValue="{Binding ShareEffect}"
+                              SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Display}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
