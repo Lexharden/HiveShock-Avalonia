@@ -4,6 +4,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### El juego en otro equipo
+* **Inicio → Conexión con el juego:** elige a qué equipo se mandan los efectos. Por defecto es este PC (127.0.0.1); si el juego está en otro, escribe su IP (o el nombre del equipo) y pulsa **Guardar**.
+* **Probar conexión** mira si el juego responde en esa IP y en su puerto, sin mandar ningún efecto, y explica qué falta si no llega (juego cerrado, firewall…). **Este equipo** vuelve a 127.0.0.1.
+* La IP elegida se guarda y se mantiene al cambiar de juego.
+
 ### Cualquier color, no solo la paleta
 * Junto a cada paleta de colores de los overlays hay un círculo **«Otro»**: abre un selector con espectro y un campo para escribir el código **#RRGGBB**. La paleta sigue igual para elegir rápido; el color propio se queda marcado y se ve su código.
 * Está en el acento de alertas, contador, metas, panel de regalos y Twitch, en los colores de bits y canjes, y en los colores de número, títulos y nombres de regalo.

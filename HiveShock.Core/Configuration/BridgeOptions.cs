@@ -13,6 +13,11 @@ public sealed class BridgeOptions
     public string? TikTokTtwid { get; set; }
     public string? TikTokCookies { get; set; }
     public string GameHost { get; set; } = "127.0.0.1";
+
+    /// <summary>
+    /// El usuario eligió a qué equipo mandar los efectos (otra IP). Cambiar de juego no lo pisa con el host del perfil.
+    /// </summary>
+    public bool GameHostPinned { get; set; }
     public int GamePort { get; set; } = 43000;
     public int TestPort { get; set; } = 43001;
     /// <summary>Puerto donde el bridge escucha eventos del juego (muertes, save borrado).</summary>
@@ -75,6 +80,7 @@ public sealed class BridgeOptions
             TwitchUserLogin = Env("TWITCH_USER_LOGIN") ?? "",
             TwitchUserId = Env("TWITCH_USER_ID") ?? "",
             GameHost = Env("GAME_HOST") ?? "127.0.0.1",
+            GameHostPinned = Env("GAME_HOST") is { } pinnedHost && !IsLocalHost(pinnedHost),
             GamePort = EnvInt("GAME_PORT", 43000),
             TestPort = int.TryParse(EnvAny("HIVESHOCK_TEST_PORT", "CC_PORT"), out var testPort) ? testPort : 43001,
             EventPort = EnvInt("EVENT_PORT", 43002),
@@ -89,17 +95,21 @@ public sealed class BridgeOptions
         };
     }
 
-    public bool GameHostLooksLocal =>
-        string.IsNullOrWhiteSpace(GameHost) ||
-        GameHost.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
-        GameHost.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
-        GameHost.Equals("::1", StringComparison.OrdinalIgnoreCase);
+    public bool GameHostLooksLocal => IsLocalHost(GameHost);
+
+    /// <summary>¿Es este mismo equipo (vacío, 127.0.0.1, localhost o ::1)?</summary>
+    public static bool IsLocalHost(string? host) =>
+        string.IsNullOrWhiteSpace(host) ||
+        host.Trim().Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
+        host.Trim().Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+        host.Trim().Equals("::1", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Aplica host/puertos del perfil (sin pisar overrides explícitos de .env si ya diferían del default del perfil anterior).</summary>
     public void ApplyProfileEndpoints(GameProfileInfo profile, bool force = true)
     {
         // En Android e iOS no pises un host que el usuario ya puso (este teléfono o IP del PC).
-        if (!MobilePlatform.IsMobile && (force || string.IsNullOrWhiteSpace(GameHost)))
+        // En escritorio, una IP elegida por el usuario tampoco se pisa al cambiar de juego.
+        if (!MobilePlatform.IsMobile && !GameHostPinned && (force || string.IsNullOrWhiteSpace(GameHost)))
         {
             GameHost = string.IsNullOrWhiteSpace(profile.GameHost) ? "127.0.0.1" : profile.GameHost;
         }

@@ -180,6 +180,46 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- Conexión con el juego: este equipo o otra IP de la red. -->
+                            <Border Classes="section">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="Conexión con el juego" Margin="0,0,0,4" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10"
+                                               Text="A qué equipo se mandan los efectos. Normalmente el juego está en este PC (127.0.0.1); si está en otro, escribe su IP." />
+                                    <TextBlock Classes="fieldLabel" Text="IP o nombre del equipo" />
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                        <TextBox Classes="mono" Text="{Binding GameHostText}" PlaceholderText="127.0.0.1"
+                                                 IsEnabled="{Binding CanEditSetup}">
+                                            <TextBox.KeyBindings>
+                                                <KeyBinding Gesture="Enter" Command="{Binding ApplyGameHostCommand}" />
+                                            </TextBox.KeyBindings>
+                                        </TextBox>
+                                        <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                   Text="{Binding GamePort, StringFormat=': {0}'}"
+                                                   ToolTip.Tip="Puerto del juego (lo define el perfil)" />
+                                    </Grid>
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <Button Classes="primary" Margin="0,0,8,8" Content="Guardar" Command="{Binding ApplyGameHostCommand}"
+                                                IsEnabled="{Binding CanEditSetup}" IsVisible="{Binding GameHostDirty}" />
+                                        <Button Classes="secondary" Margin="0,0,8,8" Command="{Binding TestGameHostCommand}"
+                                                IsEnabled="{Binding !TestingGameHost}"
+                                                ToolTip.Tip="Mira si el juego responde en esa IP (no manda ningún efecto)">
+                                            <StackPanel Classes="btnContent">
+                                                <ctl:Icon Data="{StaticResource Icon.Link}" />
+                                                <TextBlock Text="Probar conexión" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="ghost" Margin="0,0,8,8" Content="Este equipo" Command="{Binding UseLocalGameHostCommand}"
+                                                IsEnabled="{Binding CanEditSetup}" IsVisible="{Binding !GameHostIsLocal}"
+                                                ToolTip.Tip="Volver a 127.0.0.1 (el juego en este PC)" />
+                                    </WrapPanel>
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding GameHostSummary}" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding GameHostStatus}"
+                                               Classes.ok="{Binding GameHostOk}" Classes.warn="{Binding GameHostWarn}"
+                                               IsVisible="{Binding GameHostStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                            </Border>
+
                             <Border Classes="section" IsVisible="{Binding HasGameTools}">
                                 <StackPanel>
                                     <TextBlock Classes="h2" Text="Este juego" Margin="0,0,0,12" />
