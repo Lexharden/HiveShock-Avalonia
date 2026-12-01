@@ -12,8 +12,7 @@ public sealed partial class StudioViewModel
         WebOverlayEnabled = _shell.Prefs.WebOverlayEnabled;
         WebOverlayLan = _shell.Prefs.WebOverlayLan;
         WebOverlayPortText = _shell.Prefs.ResolveWebOverlayPort().ToString();
-        WebOverlayDomain = _shell.Prefs.WebOverlayDomain ?? "";
-        WebOverlayUseDomain = _shell.Prefs.WebOverlayUseDomain;
+        WebOverlayUseDomain = _shell.Prefs.WebOverlayUseOfficialDomain;
         _loading = false;
         RefreshWebStatus();
     }
@@ -30,26 +29,14 @@ public sealed partial class StudioViewModel
     [ObservableProperty] private string _twitchAlertsUrl = "";
     [ObservableProperty] private string _twitchBoardUrl = "";
 
-    [ObservableProperty] private string _webOverlayDomain = "";
-    [ObservableProperty] private bool _webOverlayUseDomain;
+    [ObservableProperty] private bool _webOverlayUseDomain = true;
     [ObservableProperty] private string _webOverlayDomainStatus = "";
     [ObservableProperty] private bool _webOverlayDomainOk;
     [ObservableProperty] private bool _webOverlayDomainWarn;
     [ObservableProperty] private bool _checkingDomain;
 
-    /// <summary>El dominio tal como se usará (sin http://, ruta ni puerto), o "" si no es válido.</summary>
-    public string WebOverlayDomainClean => HiveShock.Overlays.OverlayHost.Normalize(WebOverlayDomain);
-
-    partial void OnWebOverlayDomainChanged(string value)
-    {
-        OnPropertyChanged(nameof(WebOverlayDomainClean));
-        WebOverlayDomainOk = false;
-        WebOverlayDomainWarn = false;
-        WebOverlayDomainStatus = value.Trim().Length > 0 && WebOverlayDomainClean.Length == 0
-            ? "No es un dominio válido (p. ej. overlays.midominio.com)."
-            : "";
-        PersistDomain();
-    }
+    /// <summary>El dominio de HiveShock para las direcciones (el mismo para todos).</summary>
+    public string WebOverlayDomain => HiveShock.Overlays.OverlayHost.Domain;
 
     partial void OnWebOverlayUseDomainChanged(bool value) => PersistDomain();
 
@@ -61,8 +48,7 @@ public sealed partial class StudioViewModel
             return;
         }
 
-        _shell.Prefs.WebOverlayDomain = WebOverlayDomain.Trim();
-        _shell.Prefs.WebOverlayUseDomain = WebOverlayUseDomain;
+        _shell.Prefs.WebOverlayUseOfficialDomain = WebOverlayUseDomain;
         _shell.Prefs.Save();
         RefreshWebStatus();
     }
@@ -71,13 +57,7 @@ public sealed partial class StudioViewModel
     [RelayCommand]
     private async Task CheckDomainAsync()
     {
-        var host = WebOverlayDomainClean;
-        if (host.Length == 0)
-        {
-            WebOverlayDomainStatus = "Escribe primero un dominio válido.";
-            return;
-        }
-
+        var host = WebOverlayDomain;
         CheckingDomain = true;
         WebOverlayDomainOk = false;
         WebOverlayDomainWarn = false;
@@ -96,12 +76,12 @@ public sealed partial class StudioViewModel
                 case HiveShock.Overlays.OverlayHost.Check.Elsewhere:
                     WebOverlayDomainWarn = true;
                     WebOverlayDomainStatus =
-                        $"{host} apunta a {list}, no a este equipo. Si usas Cloudflare, deja la nube en gris (solo DNS) y el registro A en 127.0.0.1.";
+                        $"{host} apunta a {list}, no a este equipo. Desactiva el dominio y usa la dirección con la IP.";
                     break;
                 default:
                     WebOverlayDomainWarn = true;
                     WebOverlayDomainStatus =
-                        $"{host} no resuelve. Puede que aún no se haya propagado, o que tu router bloquee dominios que apuntan a 127.0.0.1 (protección «DNS rebinding»).";
+                        $"{host} no responde en tu red. Puede que tu router o tu DNS bloqueen dominios que apuntan a 127.0.0.1 (protección «DNS rebinding»): desactiva el dominio y usa la dirección con la IP.";
                     break;
             }
         }
@@ -168,7 +148,7 @@ public sealed partial class StudioViewModel
             WebOverlayStatus += $" Las direcciones usan {domain}.";
         }
 
-        // El dominio propio manda: es lo que el usuario quiere pegar en OBS (él decide a dónde apunta).
+        // El dominio apunta a 127.0.0.1: con la red local activada se usa la IP del equipo (si no, otro PC no llega).
         var host = _shell.Prefs.ResolveWebOverlayDomain() ?? (web.AllowLan ? LanAddress() : null);
         CounterUrl = web.IsRunning ? web.UrlFor("contador", host) : "";
         GiftsUrl = web.IsRunning ? web.UrlFor("regalos", host) : "";

@@ -283,28 +283,27 @@
                                                 <Button Classes="secondary" Margin="0" Content="Aplicar" Command="{Binding ApplyWebCommand}" />
                                             </StackPanel>
                                             <TextBlock Classes="caption" Text="{Binding WebOverlayStatus}" TextWrapping="Wrap" />
-                                            <!-- Dominio propio: un registro DNS (p. ej. en Cloudflare, sin la nube) que apunta a 127.0.0.1. -->
+                                            <!-- Dominio de HiveShock: apunta a 127.0.0.1, así OBS no necesita IPs. -->
                                             <Border Classes="callout" Padding="12,10">
                                                 <StackPanel Spacing="6">
                                                     <DockPanel>
                                                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding WebOverlayUseDomain}"
-                                                                      OnContent="" OffContent="" MinWidth="0"
-                                                                      IsEnabled="{Binding WebOverlayDomainClean, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                                      OnContent="" OffContent="" MinWidth="0" />
                                                         <StackPanel Spacing="2">
-                                                            <TextBlock Text="Copiar las direcciones con mi dominio" FontWeight="SemiBold" />
+                                                            <TextBlock FontWeight="SemiBold"
+                                                                       Text="{Binding WebOverlayDomain, StringFormat='Direcciones con {0}'}" />
                                                             <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                                       Text="En vez de 127.0.0.1. El dominio debe apuntar a este equipo (registro A a 127.0.0.1; en Cloudflare, con la nube en gris)." />
+                                                                       Text="Apunta a este equipo (127.0.0.1): es lo mismo que la IP, pero más fácil de leer. Con «otro PC de la red local» se usa la IP del equipo." />
                                                         </StackPanel>
                                                     </DockPanel>
-                                                    <Grid ColumnDefinitions="*,Auto">
-                                                        <TextBox Classes="mono" Text="{Binding WebOverlayDomain}" PlaceholderText="hiveshock.midominio.com" />
-                                                        <Button Grid.Column="1" Classes="secondary" Margin="6,0,0,0" Content="Comprobar"
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Left" Classes="secondary" Margin="0,0,8,0" Content="Comprobar"
                                                                 Command="{Binding CheckDomainCommand}" IsEnabled="{Binding !CheckingDomain}"
-                                                                ToolTip.Tip="Mira a qué IP apunta el dominio" />
-                                                    </Grid>
-                                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding WebOverlayDomainStatus}"
-                                                               IsVisible="{Binding WebOverlayDomainStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                                               Classes.ok="{Binding WebOverlayDomainOk}" Classes.warn="{Binding WebOverlayDomainWarn}" />
+                                                                ToolTip.Tip="Mira si el dominio llega a este equipo desde tu red" />
+                                                        <TextBlock Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                                   Text="{Binding WebOverlayDomainStatus}"
+                                                                   Classes.ok="{Binding WebOverlayDomainOk}" Classes.warn="{Binding WebOverlayDomainWarn}" />
+                                                    </DockPanel>
                                                 </StackPanel>
                                             </Border>
                                             <StackPanel IsVisible="{Binding WebOverlayRunning}" Spacing="6">

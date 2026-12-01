@@ -4,6 +4,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Direcciones con hiveshock.yafel.dev
+* Las direcciones de los overlays usan ahora **`hiveshock.yafel.dev`** (por ejemplo, `http://hiveshock.yafel.dev:7878/overlay/twitch`), el mismo dominio para todos. Apunta a tu propio equipo, así que funciona igual que la IP y se lee mejor en OBS. Viene activado y ya no hay que escribir ningún dominio.
+* **Comprobar** confirma que el dominio llega a tu equipo. Si tu router lo bloquea, apaga el interruptor y se vuelve a usar la IP.
+* Con «Permitir verlos desde otro PC de la red local» se usa la IP del equipo, porque el dominio solo lleva a cada equipo a sí mismo.
+
 ## [3.2.1] - 2026-12-01
 
 ### Direcciones de los overlays con tu dominio

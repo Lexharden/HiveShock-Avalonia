@@ -63,17 +63,14 @@ public sealed class UiPreferences
     public string WebOverlayToken { get; set; } = "";
 
     /// <summary>
-    /// Dominio propio para las direcciones de OBS (p. ej. un registro DNS a 127.0.0.1). Solo cambia el texto que
-    /// se copia; el servidor responde igual a cualquier nombre que llegue a este equipo.
+    /// Copiar las direcciones con <see cref="HiveShock.Overlays.OverlayHost.Domain"/> (apunta a 127.0.0.1) en vez de
+    /// la IP. Activado por defecto. Con la red local activada se usa la IP del equipo: el dominio no llega a otro PC.
     /// </summary>
-    public string WebOverlayDomain { get; set; } = "";
+    public bool WebOverlayUseOfficialDomain { get; set; } = true;
 
-    /// <summary>Copiar las direcciones con <see cref="WebOverlayDomain"/> en vez de 127.0.0.1 o la IP de la red.</summary>
-    public bool WebOverlayUseDomain { get; set; }
-
-    /// <summary>El dominio limpio si está activado y es válido; si no, null (se usa la IP).</summary>
+    /// <summary>El host de las direcciones: el dominio de HiveShock si toca, o null (se usa la IP).</summary>
     public string? ResolveWebOverlayDomain() =>
-        WebOverlayUseDomain && HiveShock.Overlays.OverlayHost.Normalize(WebOverlayDomain) is { Length: > 0 } host ? host : null;
+        WebOverlayUseOfficialDomain && !WebOverlayLan ? HiveShock.Overlays.OverlayHost.Domain : null;
 
     public string GiftsOverlayTitle { get; set; } = "Regalos";
     public bool ShowGiftsOverlayTitle { get; set; } = true;
