@@ -5,28 +5,8 @@ namespace HiveShock.Tests.Overlays;
 
 public sealed class OverlayHostTests
 {
-    [Theory]
-    [InlineData("hiveshock.yafel.dev", "hiveshock.yafel.dev")]
-    [InlineData("  HiveShock.Yafel.DEV.  ", "hiveshock.yafel.dev")]
-    [InlineData("https://hiveshock.yafel.dev/overlay/twitch?k=1", "hiveshock.yafel.dev")]
-    [InlineData("http://hiveshock.yafel.dev:7878", "hiveshock.yafel.dev")]
-    [InlineData("user@overlays.ejemplo.com", "overlays.ejemplo.com")]
-    [InlineData("localhost", "localhost")]
-    [InlineData("mi-dominio.com", "mi-dominio.com")]
-    public void Keeps_only_the_host_name(string given, string expected) =>
-        Assert.Equal(expected, OverlayHost.Normalize(given));
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("127.0.0.1")]
-    [InlineData("192.168.1.20")]
-    [InlineData("sinpunto")]
-    [InlineData("-malo.com")]
-    [InlineData("mal_dominio.com")]
-    [InlineData("dos..puntos.com")]
-    [InlineData("con espacio.com")]
-    public void Rejects_what_is_not_a_domain(string? given) => Assert.Equal("", OverlayHost.Normalize(given));
+    [Fact]
+    public void The_domain_is_the_same_for_everyone() => Assert.Equal("hiveshock.yafel.dev", OverlayHost.Domain);
 
     [Fact]
     public void Loopback_is_this_machine()
@@ -52,10 +32,10 @@ public sealed class OverlayHostTests
     }
 
     [Fact]
-    public void Urls_use_the_custom_domain_and_keep_port_and_key()
+    public void Urls_use_the_domain_and_keep_the_port()
     {
         using var server = new WebOverlayServer();
         Assert.True(server.Start(0, allowLan: false, token: null));
-        Assert.Equal($"http://hiveshock.yafel.dev:{server.Port}/overlay/twitch", server.UrlFor("twitch", "hiveshock.yafel.dev"));
+        Assert.Equal($"http://{OverlayHost.Domain}:{server.Port}/overlay/twitch", server.UrlFor("twitch", OverlayHost.Domain));
     }
 }

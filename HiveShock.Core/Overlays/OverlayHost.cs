@@ -1,54 +1,16 @@
 using System.Net;
 using System.Net.Sockets;
-using System.Text.RegularExpressions;
 
 namespace HiveShock.Overlays;
 
 /// <summary>
-/// Dominio propio para las direcciones de los overlays (p. ej. un registro DNS que apunta a 127.0.0.1), para no
-/// pegar IPs en OBS. Limpia lo que pegue el usuario y comprueba a dónde apunta.
+/// Dominio de HiveShock para las direcciones de los overlays: <see cref="Domain"/> apunta a 127.0.0.1 (solo DNS),
+/// así cada equipo llega a su propio servidor local y en OBS no hace falta pegar IPs. Es el mismo para todos.
 /// </summary>
-public static partial class OverlayHost
+public static class OverlayHost
 {
-    /// <summary>
-    /// Deja solo el nombre de host en minúsculas: quita <c>http(s)://</c>, ruta, consulta, puerto y el punto final.
-    /// Devuelve "" si no es un nombre de dominio válido (las IP no cuentan como dominio; <c>localhost</c> sí).
-    /// </summary>
-    public static string Normalize(string? value)
-    {
-        var v = (value ?? "").Trim();
-        var scheme = v.IndexOf("://", StringComparison.Ordinal);
-        if (scheme >= 0)
-        {
-            v = v[(scheme + 3)..];
-        }
-
-        var cut = v.IndexOfAny(['/', '?', '#']);
-        if (cut >= 0)
-        {
-            v = v[..cut];
-        }
-
-        var at = v.LastIndexOf('@');
-        if (at >= 0)
-        {
-            v = v[(at + 1)..];
-        }
-
-        var colon = v.IndexOf(':');
-        if (colon >= 0)
-        {
-            v = v[..colon];
-        }
-
-        v = v.TrimEnd('.').ToLowerInvariant();
-        if (v == "localhost")
-        {
-            return v;
-        }
-
-        return v.Length <= 253 && HostRegex().IsMatch(v) && !IPAddress.TryParse(v, out _) ? v : "";
-    }
+    /// <summary>El dominio de los overlays (registro A a 127.0.0.1, sin proxy de Cloudflare).</summary>
+    public const string Domain = "hiveshock.yafel.dev";
 
     /// <summary>Resultado de comprobar a dónde apunta un dominio.</summary>
     public enum Check
@@ -103,8 +65,4 @@ public static partial class OverlayHost
             return false;
         }
     }
-
-    // Etiquetas de 1–63 letras, números o guiones (sin guion al principio ni al final), al menos dos.
-    [GeneratedRegex(@"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")]
-    private static partial Regex HostRegex();
 }
