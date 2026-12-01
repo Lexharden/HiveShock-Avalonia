@@ -85,8 +85,16 @@ public sealed class OverlayFeed
     }
 
     /// <summary>Alerta de Twitch puntual (bits o canje): solo la ven las páginas abiertas en ese momento.</summary>
-    public void TwitchAlert(string kind, string user, int amount, string title, string message) =>
-        _server.Push("twitchAlert", Serialize(new { kind, user, amount, title, message }));
+    /// <param name="effect">Lo que lanza en el juego según las reglas («Curar»); vacío si nada.</param>
+    public void TwitchAlert(string kind, string user, int amount, string title, string message, string effect = "") =>
+        _server.Push("twitchAlert", Serialize(new { kind, user, amount, title, message, effect }));
+
+    /// <summary>Tabla de efectos del panel de Twitch: qué hace cada tramo de bits y cada recompensa.</summary>
+    public void SetTwitchMenu(IReadOnlyList<TwitchMenuItem> items) =>
+        _server.Publish("twitchMenu", Serialize(new
+        {
+            items = items.Select(i => new { kind = i.Kind, amount = i.Amount, title = i.Title, effect = i.Effect }),
+        }));
 
     private IReadOnlyList<EditableGift> _gifts = [];
     private GiftBoardSettings _board = GiftBoardSettings.Default;

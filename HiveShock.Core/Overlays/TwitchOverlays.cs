@@ -91,6 +91,14 @@ public sealed partial record TwitchAlertDesign
     public string RedeemColor { get; init; } = "";
 
     /// <summary>Aviso sonoro (solo la página web).</summary>
+    /// <summary>Enseñar qué efecto lanza en el juego (según las reglas de Twitch).</summary>
+    public bool ShowEffect { get; init; } = true;
+
+    /// <summary>Texto del efecto; <c>{effect}</c> es su nombre.</summary>
+    public string EffectText { get; init; } = DefaultEffectText;
+
+    public const string DefaultEffectText = "{effect}";
+
     public bool Sound { get; init; }
 
     public double Volume { get; init; } = 0.5;
@@ -115,6 +123,7 @@ public sealed partial record TwitchAlertDesign
         MinCost = Math.Clamp(MinCost, 0, 10_000_000),
         BitsText = DesignRules.Text(BitsText, DefaultBitsText),
         RedeemText = DesignRules.Text(RedeemText, DefaultRedeemText),
+        EffectText = DesignRules.Text(EffectText, DefaultEffectText),
         BitsColor = DesignRules.Color(BitsColor),
         RedeemColor = DesignRules.Color(RedeemColor),
         Volume = DesignRules.Clamp(Volume, 0.05, 1, 0.5),
@@ -145,6 +154,12 @@ public sealed partial record TwitchAlertDesign
             .Replace("{cost}", n, StringComparison.OrdinalIgnoreCase)
             .Replace("{reward}", string.IsNullOrWhiteSpace(reward) ? "una recompensa" : reward.Trim(), StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>La línea del efecto («Curar»), o vacía si no hay efecto o no se enseña.</summary>
+    public string EffectLine(string? effect) =>
+        !ShowEffect || string.IsNullOrWhiteSpace(effect)
+            ? ""
+            : EffectText.Replace("{effect}", effect.Trim(), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Si el texto del canje ya lleva el coste, no se repite en la píldora.</summary>
     public bool CostInText => RedeemText.Contains("{cost}", StringComparison.OrdinalIgnoreCase);
@@ -196,6 +211,7 @@ public sealed record TwitchBoardDesign
     public const string DefaultGoalTitle = "Meta de bits";
     public const string DefaultTopTitle = "Top bits";
     public const string DefaultRedeemTitle = "Últimos canjes";
+    public const string DefaultMenuTitle = "Bits y efectos";
 
     /// <summary><c>column</c> (bloques uno debajo de otro) o <c>row</c> (en fila).</summary>
     public string Layout { get; init; } = LayoutColumn;
@@ -233,6 +249,20 @@ public sealed record TwitchBoardDesign
     /// <summary>La barra toma el color de la gema del total (gris → rojo) en vez del acento.</summary>
     public bool TierColors { get; init; }
 
+    /// <summary>Tabla de efectos: qué hace cada tramo de bits y cada recompensa (las reglas de Twitch del juego).</summary>
+    public bool ShowMenu { get; init; } = true;
+
+    public string MenuTitle { get; init; } = DefaultMenuTitle;
+
+    /// <summary>Filas de la tabla (1–12).</summary>
+    public int MenuCount { get; init; } = 6;
+
+    /// <summary>Incluir los tramos de bits.</summary>
+    public bool MenuBits { get; init; } = true;
+
+    /// <summary>Incluir las recompensas de puntos del canal.</summary>
+    public bool MenuRewards { get; init; } = true;
+
     /// <summary>Al completar la meta: <c>confetti</c>, <c>glow</c> o <c>none</c>.</summary>
     public string Celebrate { get; init; } = GoalDesign.CelebrateConfetti;
 
@@ -255,6 +285,8 @@ public sealed record TwitchBoardDesign
         TopCount = Math.Clamp(TopCount, 1, 10),
         RedeemTitle = DesignRules.Text(RedeemTitle, DefaultRedeemTitle, 40),
         RedeemCount = Math.Clamp(RedeemCount, 1, 10),
+        MenuTitle = DesignRules.Text(MenuTitle, DefaultMenuTitle, 40),
+        MenuCount = Math.Clamp(MenuCount, 1, 12),
         BarThickness = DesignRules.Clamp(BarThickness, 3, 24, 10),
         Celebrate = DesignRules.Pick(Celebrate, GoalDesign.CelebrateConfetti, GoalDesign.CelebrateGlow, GoalDesign.CelebrateNone),
         AccentColor = DesignRules.Color(AccentColor),
@@ -288,6 +320,74 @@ public sealed record TwitchBoardDesign
 
     /// <summary>¿Este cambio de total cruza la meta?</summary>
     public bool JustCompleted(int before, int after) => before < GoalTarget && after >= GoalTarget;
+}
+
+/// <summary>
+/// Una fila de la tabla de efectos de Twitch: un tramo de bits («desde 500 bits») o una recompensa de puntos, con el
+/// nombre de lo que hace en el juego.
+/// </summary>
+public sealed record TwitchMenuItem(string Kind, int Amount, string Title, string Effect);
+
+/// <summary>Arma la tabla de efectos de Twitch a partir de las reglas del juego activo.</summary>
+public static class TwitchEffectMenu
+{
+    /// <summary>Nombre de lo que hace un plan: «Curar», o «Curar + Impulso» si lanza varios (como mucho tres).</summary>
+    public static string Label(HiveShock.Configuration.EffectPlan? plan, HiveShock.Configuration.EffectCatalog effects)
+    {
+        if (plan == null || plan.IsEmpty)
+        {
+            return "";
+        }
+
+        var names = plan.Steps
+            .Select(s => effects.Describe(s.EffectId))
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+        var shown = string.Join(" + ", names.Take(3));
+        return names.Count > 3 ? shown + " +" + (names.Count - 3) : shown;
+    }
+
+    /// <summary>Tramos de bits (de menos a más) y después las recompensas, solo los que hacen algo.</summary>
+    public static IReadOnlyList<TwitchMenuItem> Build(
+        HiveShock.Configuration.GiftRuntimeConfig config, HiveShock.Configuration.EffectCatalog effects)
+    {
+        var items = new List<TwitchMenuItem>();
+        foreach (var bits in config.TwitchBits.Where(b => b.Min > 0 && !b.EffectivePlan.IsEmpty).OrderBy(b => b.Min))
+        {
+            items.Add(new TwitchMenuItem(TwitchOverlayKinds.Bits, bits.Min, "", Label(bits.EffectivePlan, effects)));
+        }
+
+        foreach (var reward in config.TwitchRewards.Where(r => !r.EffectivePlan.IsEmpty))
+        {
+            var title = string.IsNullOrWhiteSpace(reward.Title) ? reward.RewardId : reward.Title.Trim();
+            if (title.Length > 0)
+            {
+                items.Add(new TwitchMenuItem(TwitchOverlayKinds.Redeem, 0, title, Label(reward.EffectivePlan, effects)));
+            }
+        }
+
+        return items;
+    }
+
+    /// <summary>Las filas que enseña el panel según su diseño.</summary>
+    public static IReadOnlyList<TwitchMenuItem> Visible(IReadOnlyList<TwitchMenuItem> items, TwitchBoardDesign design) =>
+        items.Where(i => i.Kind == TwitchOverlayKinds.Bits ? design.MenuBits : design.MenuRewards)
+            .Take(design.MenuCount)
+            .ToList();
+
+    /// <summary>La fila que activa un evento: el tramo de bits más alto alcanzado o la recompensa con ese nombre.</summary>
+    public static TwitchMenuItem? Match(IReadOnlyList<TwitchMenuItem> items, string kind, int amount, string? title)
+    {
+        if (kind == TwitchOverlayKinds.Bits)
+        {
+            return items.Where(i => i.Kind == TwitchOverlayKinds.Bits && amount >= i.Amount).MaxBy(i => i.Amount);
+        }
+
+        var name = (title ?? "").Trim();
+        return items.FirstOrDefault(i => i.Kind == TwitchOverlayKinds.Redeem &&
+                                         string.Equals(i.Title, name, StringComparison.CurrentCultureIgnoreCase));
+    }
 }
 
 /// <summary>Un espectador del top con sus bits.</summary>

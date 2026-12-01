@@ -68,6 +68,24 @@
                 </Grid>
             </Border>
 
+            <!-- Overlay -->
+            <TextBlock Classes="overline" Text="OVERLAY DE OBS" />
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <DockPanel>
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Overlay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="En el panel de regalos" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Sale en el overlay con su imagen y su precio." />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel IsVisible="{Binding Overlay}">
+                        <TextBlock Classes="label" Text="Texto en el panel (opcional)" />
+                        <TextBox Text="{Binding OverlayText}" PlaceholderText="{Binding Name}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Detalles -->
             <TextBlock Classes="overline" Text="DETALLES" />
             <Border Classes="card">

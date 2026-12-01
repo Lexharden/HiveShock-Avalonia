@@ -41,6 +41,7 @@ public sealed class TwitchBoardOverlayWindow : OverlayWindow
     private UiPreferences _look = new();
     private double _scale = 1.5;
     private TwitchTally _tally = TwitchTally.Empty;
+    private IReadOnlyList<TwitchMenuItem> _menu = [];
     private int _version;
 
     public TwitchBoardOverlayWindow() : base("Panel de Twitch")
@@ -61,6 +62,15 @@ public sealed class TwitchBoardOverlayWindow : OverlayWindow
         Render();
     }
 
+    public void ApplyMenu(IReadOnlyList<TwitchMenuItem> menu)
+    {
+        _menu = menu;
+        Render();
+    }
+
+    /// <summary>Ilumina la fila de la tabla de efectos que acaba de activar alguien.</summary>
+    public void Flash(TwitchMenuHit hit) => _view.Flash(hit);
+
     private void Render() =>
-        _view.Apply(new TwitchBoardPreview(_tally, _look.ResolveTwitchBoardDesign(), _look, _scale, ++_version));
+        _view.Apply(new TwitchBoardPreview(_tally, _look.ResolveTwitchBoardDesign(), _look, _scale, ++_version, _menu));
 }

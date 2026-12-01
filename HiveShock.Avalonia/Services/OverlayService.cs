@@ -65,6 +65,7 @@ public sealed class OverlayService
         _feed.SetTwitchAlertDesign(prefs.ResolveTwitchAlertDesign());
         _feed.SetTwitchBoardDesign(prefs.ResolveTwitchBoardDesign());
         _feed.SetTwitchTally(prefs.ResolveTwitchTally());
+        _feed.SetTwitchMenu(TwitchMenu());
     }
 
     public async Task CopyAsync(string text)
@@ -336,6 +337,7 @@ public sealed class OverlayService
         }
 
         Place(_twitchBoard, prefs.TwitchBoardOverlayLeft, prefs.TwitchBoardOverlayTop);
+        _twitchBoard.ApplyMenu(TwitchMenu());
         _twitchBoard.ApplyLook(prefs, prefs.ResolveOverlayScale());
         _twitchBoard.Apply(prefs.ResolveTwitchTally());
         _twitchBoard.Show();
@@ -358,10 +360,28 @@ public sealed class OverlayService
     }
 
     /// <summary>Alerta de Twitch (bits o canje): a las páginas web y a la ventana si está abierta.</summary>
-    public void PushTwitch(string kind, string user, int amount, string title, string message)
+    public void PushTwitch(string kind, string user, int amount, string title, string message, string effect = "")
     {
-        _feed?.TwitchAlert(kind, user, amount, title, message);
-        _twitchAlerts?.Push(TwitchAlertRequest.Create(kind, user, amount, title, message));
+        _feed?.TwitchAlert(kind, user, amount, title, message, effect);
+        _twitchAlerts?.Push(TwitchAlertRequest.Create(kind, user, amount, title, message, effect));
+        _twitchBoard?.Flash(new TwitchMenuHit(kind, amount, title, Guid.NewGuid()));
+    }
+
+    /// <summary>De dónde sale la tabla de efectos de Twitch (las reglas del perfil activo).</summary>
+    public Func<IReadOnlyList<TwitchMenuItem>>? TwitchMenuSource { get; set; }
+
+    /// <summary>La tabla de efectos actual (vacía si no hay reglas).</summary>
+    public IReadOnlyList<TwitchMenuItem> TwitchMenu() => TwitchMenuSource?.Invoke() ?? [];
+
+    /// <summary>Cambiaron las reglas de Twitch: la tabla de efectos se publica (web, ventana y vista previa).</summary>
+    public event Action? TwitchMenuChanged;
+
+    public void RefreshTwitchMenu()
+    {
+        var menu = TwitchMenu();
+        _feed?.SetTwitchMenu(menu);
+        _twitchBoard?.ApplyMenu(menu);
+        TwitchMenuChanged?.Invoke();
     }
 
     /// <summary>Publica los bits y canjes del panel de Twitch (web, ventana y vista previa).</summary>

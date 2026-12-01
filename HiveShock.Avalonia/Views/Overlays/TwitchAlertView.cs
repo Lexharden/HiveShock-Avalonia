@@ -199,6 +199,23 @@ public sealed class TwitchAlertView : Grid
         text.Children.Add(who);
         text.Children.Add(what);
 
+        // Lo que lanza en el juego según las reglas de Twitch («Curar»).
+        var effect = d.EffectLine(a.Effect);
+        if (effect.Length > 0)
+        {
+            var fx = EffectPill(effect, accent, minimal, u, token);
+            fx.HorizontalAlignment = across;
+            if (minimal)
+            {
+                what.Children.Add(fx);
+            }
+            else
+            {
+                fx.Margin = new Thickness(0, 6 * u, 0, 0);
+                text.Children.Add(fx);
+            }
+        }
+
         var message = redeem ? a.Message.Trim() : TwitchAlertDesign.CleanMessage(a.Message);
         if (d.ShowMessage && !minimal && message.Length > 0)
         {
@@ -251,6 +268,44 @@ public sealed class TwitchAlertView : Grid
     }
 
     /// <summary>Píldora con el coste del canje (icono de puntos y número), que entra con un rebote.</summary>
+    /// <summary>Píldora con el efecto que lanza (rayo + nombre), del color de la alerta.</summary>
+    private static Border EffectPill(string text, Color accent, bool minimal, double u, CancellationToken token)
+    {
+        var size = (minimal ? 16 : 17) * u;
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 * u };
+        row.Children.Add(new global::Avalonia.Controls.Shapes.Path
+        {
+            Data = OverlayKit.Bolt, Fill = Brushes.White, Stretch = Stretch.Uniform, Width = size, Height = size,
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        row.Children.Add(new TextBlock
+        {
+            Text = text,
+            FontSize = size,
+            FontWeight = FontWeight.ExtraBold,
+            Foreground = Brushes.White,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxWidth = 520 * u,
+        });
+        var pill = new Border
+        {
+            Background = new SolidColorBrush(accent),
+            CornerRadius = new CornerRadius(999),
+            Padding = new Thickness(8 * u, 3 * u, 12 * u, 3 * u),
+            VerticalAlignment = VerticalAlignment.Center,
+            RenderTransformOrigin = RelativePoint.Center,
+            RenderTransform = OverlayKit.AnimatableTransform(),
+            BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 2 * u, Blur = 10 * u, Color = Color.FromArgb(90, 0, 0, 0) }),
+            Child = row,
+        };
+        var pop = OverlayKit.Scale(TimeSpan.FromMilliseconds(500), 1, new BackEaseOut(), (0, 0.01), (1, 1));
+        pop.Delay = TimeSpan.FromMilliseconds(450);
+        pop.FillMode = FillMode.Both;
+        _ = OverlayKit.RunAsync(pop, pill, token);
+        return pill;
+    }
+
     private static Border CostPill(int cost, Color accent, bool minimal, double u, CancellationToken token)
     {
         var size = (minimal ? 20 : 22) * u;

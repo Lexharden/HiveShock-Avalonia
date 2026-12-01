@@ -102,6 +102,24 @@
                 </StackPanel>
             </Border>
 
+            <!-- Overlays -->
+            <TextBlock Classes="overline" Text="DIRECTO EN OBS" />
+            <Button Classes="row" Click="OnOpenOverlays">
+                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                    <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource GoldSubtleBrush}">
+                        <ctl:Icon Data="{StaticResource Icon.Monitor}" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource GoldTextBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Overlays para OBS" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                   Text="Alertas, regalos, metas, contador y Twitch (bits y efectos) en OBS, con su diseño." />
+                    </StackPanel>
+                    <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
+                              Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+
             <!-- Más -->
             <TextBlock Classes="overline" Text="MÁS" />
             <Button Classes="row" Click="OnOpenModeration">

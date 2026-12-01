@@ -81,6 +81,9 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Overlays.AttachFeed(key => Runtime.Catalog.FindByKey(key) is { } found
             ? new HiveShock.Overlays.OverlayGiftRef(found.PrimaryName is { Length: > 0 } n ? n : found.DisplayName, found.ImagePath)
             : null);
+        Overlays.TwitchMenuSource = Runtime.TwitchMenu;
+        Runtime.RulesChanged += OnRulesChanged;
+        Runtime.ProfileChanged += OnRulesChanged;
         Overlays.StartWeb(Prefs);
         Studio.RefreshWebStatus();
         Overlays.PublishWeb(Prefs, Runtime.DeathCounter, Gifts.Models, Runtime.Goals.Snapshots());
@@ -732,6 +735,9 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
     });
 
+    /// <summary>Se guardaron las reglas o cambió el juego: la tabla de efectos de Twitch se rehace.</summary>
+    private void OnRulesChanged(object? sender, EventArgs e) => Dispatch(Overlays.RefreshTwitchMenu);
+
     private void OnOverlayGift(object? sender, OverlayGiftHitEventArgs e) =>
         Dispatch(() => Overlays.HighlightGift(e.GiftName, e.GiftId));
 
@@ -760,7 +766,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private void OnOverlayTwitch(object? sender, OverlayTwitchEventArgs e) =>
         Dispatch(() =>
         {
-            Overlays.PushTwitch(e.Kind, e.User, e.Amount, e.Title, e.Message);
+            Overlays.PushTwitch(e.Kind, e.User, e.Amount, e.Title, e.Message, e.Effect);
             RecordTwitch(e.Kind, e.User, e.Amount, e.Title);
         });
 
@@ -889,6 +895,8 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         Runtime.Overlay.GiftReceived -= OnOverlayGift;
         Runtime.Overlay.AlertRaised -= OnOverlayAlert;
         Runtime.Overlay.TwitchRaised -= OnOverlayTwitch;
+        Runtime.RulesChanged -= OnRulesChanged;
+        Runtime.ProfileChanged -= OnRulesChanged;
         Runtime.Ports.Changed -= OnPortsChanged;
         Runtime.Guard.PausedChanged -= OnViewerPauseChanged;
         BridgeLog.Logged -= OnLogged;

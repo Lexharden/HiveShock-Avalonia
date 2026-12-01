@@ -61,6 +61,8 @@ public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
     [ObservableProperty] private bool _showMessage = true;
     [ObservableProperty] private bool _showCost = true;
     [ObservableProperty] private bool _tierColors = true;
+    [ObservableProperty] private bool _showEffect = true;
+    [ObservableProperty] private string _effectText = TwitchAlertDesign.DefaultEffectText;
     [ObservableProperty] private bool _sound;
     [ObservableProperty] private double _volume = 0.5;
     [ObservableProperty] private TwitchAlertLook? _look;
@@ -78,6 +80,8 @@ public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
     partial void OnShowMessageChanged(bool value) => Persist();
     partial void OnShowCostChanged(bool value) => Persist();
     partial void OnTierColorsChanged(bool value) => Persist();
+    partial void OnShowEffectChanged(bool value) => Persist();
+    partial void OnEffectTextChanged(string value) => Persist();
     partial void OnSoundChanged(bool value) => Persist();
     partial void OnVolumeChanged(double value) => Persist();
 
@@ -98,6 +102,8 @@ public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
         ShowMessage = ShowMessage,
         ShowCost = ShowCost,
         TierColors = TierColors,
+        ShowEffect = ShowEffect,
+        EffectText = EffectText,
         BitsColor = BitsColor.Value,
         RedeemColor = RedeemColor.Value,
         Sound = Sound,
@@ -131,6 +137,8 @@ public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
         ShowMessage = d.ShowMessage;
         ShowCost = d.ShowCost;
         TierColors = d.TierColors;
+        ShowEffect = d.ShowEffect;
+        EffectText = d.EffectText;
         Sound = d.Sound;
         Volume = d.Volume;
         LoadTransparency(d.Opacity, d.BackgroundOpacity);
@@ -144,16 +152,21 @@ public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
     [RelayCommand]
     private void TestAlert(string? kind)
     {
+        // Con las reglas de verdad: la prueba enseña el efecto que lanzaría esa cantidad (o la primera recompensa).
+        var menu = Shell.Overlays.TwitchMenu();
+        string Effect(int bits) => TwitchEffectMenu.Match(menu, TwitchOverlayKinds.Bits, bits, null)?.Effect ?? "";
+        var reward = menu.FirstOrDefault(m => m.Kind == TwitchOverlayKinds.Redeem);
+        var big = Math.Max(Current().BigBits, 5000);
         var request = kind switch
         {
-            "bits" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Espectador", 100, null, "Cheer100 ¡vamos con todo!"),
-            "big" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "SuperFan",
-                Math.Max(Current().BigBits, 5000), null, "Cheer5000 ¡qué buen directo!"),
-            "small" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Nuevo", 1),
-            _ => TwitchAlertRequest.Create(TwitchOverlayKinds.Redeem, "Espectador", 500, "Hidratarse", "¡Bebe agua!"),
+            "bits" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Espectador", 100, null, "Cheer100 ¡vamos con todo!", Effect(100)),
+            "big" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "SuperFan", big, null, "Cheer5000 ¡qué buen directo!", Effect(big)),
+            "small" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Nuevo", 1, null, null, Effect(1)),
+            _ => TwitchAlertRequest.Create(TwitchOverlayKinds.Redeem, "Espectador", 500, reward?.Title ?? "Hidratarse", "¡Bebe agua!",
+                reward?.Effect ?? ""),
         };
         Test = request;
-        Shell.Overlays.PushTwitch(request.Kind, request.User, request.Amount, request.Title, request.Message);
+        Shell.Overlays.PushTwitch(request.Kind, request.User, request.Amount, request.Title, request.Message, request.Effect);
     }
 
     [RelayCommand]
@@ -223,6 +236,12 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
     [ObservableProperty] private double _barThickness = 10;
     [ObservableProperty] private bool _barShine = true;
     [ObservableProperty] private bool _tierColors;
+    [ObservableProperty] private bool _showMenu = true;
+    [ObservableProperty] private string _menuTitle = TwitchBoardDesign.DefaultMenuTitle;
+    [ObservableProperty] private double _menuCount = 6;
+    [ObservableProperty] private bool _menuBits = true;
+    [ObservableProperty] private bool _menuRewards = true;
+    [ObservableProperty] private string _menuSummary = "";
     [ObservableProperty] private TwitchBoardPreview? _preview;
     [ObservableProperty] private string _summary = "";
 
@@ -240,6 +259,11 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
     partial void OnBarThicknessChanged(double value) => Persist();
     partial void OnBarShineChanged(bool value) => Persist();
     partial void OnTierColorsChanged(bool value) => Persist();
+    partial void OnShowMenuChanged(bool value) => Persist();
+    partial void OnMenuTitleChanged(string value) => Persist();
+    partial void OnMenuCountChanged(double value) => Persist();
+    partial void OnMenuBitsChanged(bool value) => Persist();
+    partial void OnMenuRewardsChanged(bool value) => Persist();
 
     private TwitchBoardDesign Current() => new TwitchBoardDesign
     {
@@ -258,6 +282,11 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         BarThickness = BarThickness,
         BarShine = BarShine,
         TierColors = TierColors,
+        ShowMenu = ShowMenu,
+        MenuTitle = MenuTitle,
+        MenuCount = (int)Math.Round(MenuCount),
+        MenuBits = MenuBits,
+        MenuRewards = MenuRewards,
         Celebrate = Celebrate.Value,
         AccentColor = Accent.Value,
         Opacity = Transparency.OpacityValue,
@@ -289,9 +318,30 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         BarThickness = d.BarThickness;
         BarShine = d.BarShine;
         TierColors = d.TierColors;
+        ShowMenu = d.ShowMenu;
+        MenuTitle = d.MenuTitle;
+        MenuCount = d.MenuCount;
+        MenuBits = d.MenuBits;
+        MenuRewards = d.MenuRewards;
         LoadTransparency(d.Opacity, d.BackgroundOpacity);
         Loading = false;
         RefreshPreview();
+    }
+
+    /// <summary>La tabla de efectos real; sin reglas de Twitch, una de muestra para ver cómo queda.</summary>
+    private IReadOnlyList<TwitchMenuItem> MenuOrSample(out bool sample)
+    {
+        var real = Shell.Overlays.TwitchMenu();
+        sample = real.Count == 0;
+        return sample
+            ?
+            [
+                new TwitchMenuItem(TwitchOverlayKinds.Bits, 100, "", "Curar"),
+                new TwitchMenuItem(TwitchOverlayKinds.Bits, 500, "", "Soltar un zombi"),
+                new TwitchMenuItem(TwitchOverlayKinds.Bits, 1000, "", "Lluvia de enemigos"),
+                new TwitchMenuItem(TwitchOverlayKinds.Redeem, 0, "Hidratarse", "Curar"),
+            ]
+            : real;
     }
 
     /// <summary>El registro real si tiene algo; si está vacío, uno de muestra para ver cada ajuste.</summary>
@@ -320,7 +370,12 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         var tally = _simulated ?? RealOrSample(out _);
         _ = RealOrSample(out var sample);
         var d = Current();
-        Preview = new TwitchBoardPreview(tally, d, Shell.Prefs, 1.5, NextVersion());
+        var menu = MenuOrSample(out var menuSample);
+        Preview = new TwitchBoardPreview(tally, d, Shell.Prefs, 1.5, NextVersion(), menu);
+        MenuSummary = menuSample
+            ? "Aún no tienes reglas de bits ni recompensas con efecto (página Twitch): la vista previa usa unas de muestra."
+            : $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Bits)} tramos de bits y " +
+              $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Redeem)} recompensas con efecto, sacados de tus reglas de Twitch.";
         var real = Shell.Prefs.ResolveTwitchTally();
         Summary = (_simulated != null ? "Simulación (no cambia lo de OBS). " : sample ? "Vista previa con datos de muestra. " : "") +
                   $"Sesión: {real.BitsTotal:N0} bits de {real.Cheerers.Count} espectador{(real.Cheerers.Count == 1 ? "" : "es")}" +

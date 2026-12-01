@@ -4,6 +4,21 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Overlays de Twitch con tus efectos
+* **Las alertas de Twitch dicen qué efecto lanzan** según tus reglas de Twitch: «SuperFan envió 1,200 bits · ⚡ Lluvia de enemigos». Los bits usan el tramo más alto que alcanzan y los canjes, la regla de su recompensa. El texto se puede cambiar ({effect}) o apagar.
+* **Panel de Twitch con «Bits y efectos»:** una tabla con lo que hace cada tramo de bits («500+ → Soltar un zombi») y cada recompensa de puntos. Sale arriba del panel, se actualiza sola al guardar las reglas o cambiar de juego, y **se ilumina la fila** que alguien acaba de activar. Se puede elegir el título, las filas y si van bits, recompensas o ambos. En la URL, `?bloques=efectos`.
+* Los botones de prueba usan tus reglas reales, así que ves exactamente lo que verá el directo.
+
+### Overlays en la app Android
+* **Ajustes → Overlays para OBS:** el teléfono sirve los seis overlays (alertas, panel de regalos, metas, contador, alertas de Twitch y panel de Twitch) para la «Fuente de navegador» de OBS o TikTok LIVE Studio en un PC de la misma wifi. Las direcciones llevan la IP del teléfono y una clave, y se copian con un toque. Para apps de este mismo teléfono se puede usar `hiveshock.yafel.dev`.
+* **Diseño desde el móvil:** cada overlay y el aspecto general tienen su editor táctil (estilo, posición, animaciones, colores, textos, filtros, sonido y transparencia), con diseños rápidos, botones para probar en OBS y volver al diseño de serie. Cada cambio se ve al momento en OBS.
+* Lo que pasa en el directo llega al momento: regalos con su imagen, metas, contador, bits y canjes (la meta, el top y los canjes de Twitch se guardan aunque cierres la app).
+* Con el directo en segundo plano, la wifi se mantiene despierta para que OBS no pierda los overlays con la pantalla apagada.
+* En cada regalo (Reglas → Regalos) se puede marcar **«En el panel de regalos»** y su texto.
+
+### Diseños compartidos entre PC y móvil
+* **Exportar e importar diseños** (Inicio → Overlays para OBS en el PC; Ajustes → Overlays en el móvil): un archivo con el aspecto y el diseño de todos los overlays para llevarlos de un sitio a otro.
+
 ## [3.2.2] - 2026-12-01
 
 ### Direcciones con hiveshock.yafel.dev

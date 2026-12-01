@@ -50,6 +50,7 @@ public sealed partial class StudioViewModel : ViewModelBase
         TwitchAlertDesigner.Load();
         TwitchBoardDesigner.Load();
         _shell.Overlays.TwitchTallyChanged += TwitchBoardDesigner.SyncWithTally;
+        _shell.Overlays.TwitchMenuChanged += TwitchBoardDesigner.RefreshPreview;
         _shell.Overlays.GiftsChanged += () =>
         {
             RefreshBoardPreview();

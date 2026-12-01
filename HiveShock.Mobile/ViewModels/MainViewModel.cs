@@ -6,6 +6,7 @@ using HiveShock.Configuration;
 using HiveShock.Hosting;
 using HiveShock.Logging;
 using HiveShock.Mobile.Services;
+using HiveShock.Mobile.ViewModels.Overlays;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -40,6 +41,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _toastTimer;
     private GiftFileEditor? _editor;
     private bool _savePending;
+    private OverlaysViewModel? _overlays;
 
     /// <summary>Lo guardado (o cargado) por última vez: si las reglas en pantalla dan lo mismo, no se escribe.</summary>
     private string _savedJson = "";
@@ -88,6 +90,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         RefreshTwitchAccount();
         RefreshBackground();
         InitLive();
+        _overlays = new OverlaysViewModel(this);
 
         BridgeLog.Logged += OnLogged;
         BridgeLog.Init();
@@ -102,6 +105,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public ProfileEditorViewModel Profile { get; }
     public AboutViewModel About { get; }
     public ModerationViewModel Moderation { get; }
+
+    /// <summary>Overlays para OBS servidos desde el teléfono (Ajustes → Overlays para OBS).</summary>
+    public OverlaysViewModel Overlays => _overlays!;
 
     public ObservableCollection<ProfileItem> Profiles { get; } = [];
     public ObservableCollection<EffectItem> Effects { get; } = [];
@@ -180,6 +186,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(GameName));
         OnPropertyChanged(nameof(GameChip));
         NotifyGameCapabilities();
+        _overlays?.PublishAll();
     }
 
     public bool EffectExists(string effectId) =>
@@ -294,6 +301,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Events.LoadFrom(_editor);
             _savedJson = Snapshot(_editor);
             SaveState = "";
+            _overlays?.RefreshGifts();
         }
         catch (Exception ex)
         {
@@ -334,6 +342,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _savedJson = json;
             Runtime.ReloadGifts();
             Events.RefreshGoalProgress();
+            _overlays?.RefreshGifts();
             SaveState = $"Guardado {DateTime.Now:HH:mm}";
         }
         catch (Exception ex)
@@ -352,19 +361,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>La app pasa a segundo plano: nada pendiente se puede perder.</summary>
-    public void OnPaused() => SaveNow();
+    public void OnPaused()
+    {
+        SaveNow();
+        _overlays?.Flush();
+    }
 
     /// <summary>La app vuelve a primer plano: los permisos pudieron cambiar en Ajustes del sistema.</summary>
     public void OnResumed()
     {
         RefreshBackground();
         RefreshStatus();
+        _overlays?.RefreshAddress();
     }
 
     public void Dispose()
     {
         SaveNow();
         DisposeLive();
+        _overlays?.Dispose();
         BridgeLog.Logged -= OnLogged;
         _twitchCts?.Cancel();
         _twitchCts?.Dispose();
