@@ -202,6 +202,12 @@ public sealed partial class ChatMapRow : ObservableObject
 public sealed partial class BitsMapRow : ObservableObject
 {
     [ObservableProperty] private string _minText = "1";
+
+    /// <summary>Nombre en los overlays de Twitch (tabla «Bits y efectos» y alertas). Vacío = el del efecto.</summary>
+    [ObservableProperty] private string _overlayName = "";
+
+    /// <summary>Sale en la tabla «Bits y efectos» del panel de Twitch.</summary>
+    [ObservableProperty] private bool _showInOverlay = true;
     private string _effect = "";
 
     /// <summary>El desplegable manda null al rehacer su lista: no es una elección y se ignora (si no, se perdería el efecto).</summary>
@@ -229,6 +235,12 @@ public sealed partial class BitsMapRow : ObservableObject
 public sealed partial class RewardMapRow : ObservableObject
 {
     private string _rewardId = "";
+
+    /// <summary>Nombre en los overlays de Twitch (tabla «Bits y efectos» y alertas). Vacío = el del efecto.</summary>
+    [ObservableProperty] private string _overlayName = "";
+
+    /// <summary>Sale en la tabla «Bits y efectos» del panel de Twitch.</summary>
+    [ObservableProperty] private bool _showInOverlay = true;
 
     [ObservableProperty] private string _title = "";
     private string _effect = "";

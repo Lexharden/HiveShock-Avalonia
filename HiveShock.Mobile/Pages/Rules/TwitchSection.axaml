@@ -81,11 +81,12 @@
                         <ctl:Icon Data="{StaticResource Icon.Gem}" Foreground="{DynamicResource GoldTextBrush}" />
                         <TextBlock Classes="h2" Text="Bits" />
                     </StackPanel>
-                    <TextBlock Classes="caption" Text="Un cheer de al menos esa cantidad de bits lanza el efecto." />
+                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                               Text="Un cheer de al menos esa cantidad de bits lanza el efecto. Debajo de cada regla: el nombre que se lee en OBS (tabla «Bits y efectos» y alertas) y si sale en la tabla." />
                     <ItemsControl ItemsSource="{Binding TwitchBits}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:BitsMapRow">
-                                <Grid ColumnDefinitions="96,*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                                <Grid ColumnDefinitions="96,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="0,0,0,12">
                                     <TextBox Text="{Binding MinText}" PlaceholderText="mín." TextInputOptions.ContentType="Digits"
                                              HorizontalContentAlignment="Center" />
                                     <ComboBox Grid.Column="1"
@@ -97,6 +98,12 @@
                                             CommandParameter="{Binding}">
                                         <ctl:Icon Data="{StaticResource Icon.Trash}" Foreground="{DynamicResource DangerBrush}" />
                                     </Button>
+                                    <DockPanel Grid.Row="1" Grid.ColumnSpan="3">
+                                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="En OBS" OffContent="Oculto"
+                                                      ToolTip.Tip="Sale en la tabla «Bits y efectos» del panel de Twitch" />
+                                        <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Nombre en el overlay (vacío = el del efecto)"
+                                                 VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    </DockPanel>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -132,7 +139,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RewardMapRow">
                                 <Border Background="{DynamicResource CardAltBrush}" CornerRadius="12" Padding="12" Margin="0,0,0,8">
-                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
                                         <ComboBox PlaceholderText="Recompensa del canal"
                                                   ItemsSource="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).ChannelRewards}"
                                                   SelectedValue="{Binding RewardId}" SelectedValueBinding="{Binding Id}"
@@ -148,6 +155,12 @@
                                                   ItemsSource="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).EffectsWithNone}"
                                                   SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
                                                   DisplayMemberBinding="{Binding Display}" />
+                                        <DockPanel Grid.Row="3" Grid.ColumnSpan="2">
+                                            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="En OBS" OffContent="Oculto"
+                                                          ToolTip.Tip="Sale en la tabla «Bits y efectos» del panel de Twitch" />
+                                            <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Nombre en el overlay (vacío = el del efecto)"
+                                                     VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        </DockPanel>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

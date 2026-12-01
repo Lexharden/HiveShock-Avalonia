@@ -96,6 +96,12 @@ public sealed class EditableBitsRule
     public int Min { get; set; } = 1;
     public string Effect { get; set; } = "";
     public List<EditableGiftStep> MoreSteps { get; set; } = [];
+
+    /// <summary>Nombre en los overlays de Twitch. Vacío = el del efecto.</summary>
+    public string OverlayName { get; set; } = "";
+
+    /// <summary>Sale en la tabla «Bits y efectos».</summary>
+    public bool ShowInOverlay { get; set; } = true;
 }
 
 /// <summary>Recompensa de puntos del canal de Twitch → efecto (ver <see cref="TwitchRewardRule"/>).</summary>
@@ -105,6 +111,12 @@ public sealed class EditableTwitchReward
     public string Title { get; set; } = "";
     public string Effect { get; set; } = "";
     public List<EditableGiftStep> MoreSteps { get; set; } = [];
+
+    /// <summary>Nombre en los overlays de Twitch. Vacío = el del efecto.</summary>
+    public string OverlayName { get; set; } = "";
+
+    /// <summary>Sale en la tabla «Bits y efectos».</summary>
+    public bool ShowInOverlay { get; set; } = true;
 }
 
 public sealed class EditableGiftGoal

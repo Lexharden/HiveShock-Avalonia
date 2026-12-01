@@ -229,6 +229,8 @@ public sealed partial class EventsMapViewModel : ObservableObject
                 MinText = Math.Max(1, bit.Min).ToString(),
                 Effect = bit.Effect,
                 MoreSteps = [.. bit.MoreSteps],
+                OverlayName = bit.OverlayName,
+                ShowInOverlay = bit.ShowInOverlay,
             });
         }
 
@@ -237,7 +239,10 @@ public sealed partial class EventsMapViewModel : ObservableObject
         TwitchRewards.Clear();
         foreach (var reward in editor.TwitchRewards)
         {
-            TwitchRewards.Add(NewRewardRow(reward.RewardId, reward.Title, reward.Effect, reward.MoreSteps));
+            var row = NewRewardRow(reward.RewardId, reward.Title, reward.Effect, reward.MoreSteps);
+            row.OverlayName = reward.OverlayName;
+            row.ShowInOverlay = reward.ShowInOverlay;
+            TwitchRewards.Add(row);
         }
 
         SelectedReward = TwitchRewards.FirstOrDefault();
@@ -297,7 +302,14 @@ public sealed partial class EventsMapViewModel : ObservableObject
                 continue;
             }
 
-            editor.TwitchBits.Add(new EditableBitsRule { Min = min, Effect = bit.Effect ?? "", MoreSteps = [.. bit.MoreSteps] });
+            editor.TwitchBits.Add(new EditableBitsRule
+            {
+                Min = min,
+                Effect = bit.Effect ?? "",
+                MoreSteps = [.. bit.MoreSteps],
+                OverlayName = bit.OverlayName ?? "",
+                ShowInOverlay = bit.ShowInOverlay,
+            });
         }
 
         editor.TwitchRewards.Clear();
@@ -309,6 +321,8 @@ public sealed partial class EventsMapViewModel : ObservableObject
                 Title = reward.Title ?? "",
                 Effect = reward.Effect ?? "",
                 MoreSteps = [.. reward.MoreSteps],
+                OverlayName = reward.OverlayName ?? "",
+                ShowInOverlay = reward.ShowInOverlay,
             });
         }
 

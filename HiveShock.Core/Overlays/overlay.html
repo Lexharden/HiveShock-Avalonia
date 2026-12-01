@@ -751,7 +751,7 @@
   var twitchPanel = (function () {
     var lastTotal = null, seenTop = null, seenRedeems = null, menuRows = [];
     // Rotación de la tabla de efectos: página actual, filas filtradas, temporizador y lo que se pinta.
-    var menu = { page: 0, all: [], timer: null, list: null, prog: null, d: null, busy: false, sig: '' };
+    var menu = { page: 0, raw: [], all: [], timer: null, list: null, prog: null, d: null, busy: false, sig: '' };
     function design() {
       var d = Object.assign({ layout: 'column', showGoal: true, goalTitle: 'Meta de bits', goalTarget: 1000, goalOverflow: true,
         showTop: true, topTitle: 'Top bits', topCount: 3, showRedeems: true, redeemTitle: 'Últimos canjes', redeemCount: 3,
@@ -875,7 +875,9 @@
       if (menu.timer) { clearTimeout(menu.timer); menu.timer = null; }
       menu.list = null; menu.prog = null; menu.busy = false;
       var items = (state.twitchMenu && state.twitchMenu.items) || [];
-      menu.all = items.filter(function (m) { return m.kind === 'bits' ? d.menuBits : d.menuRewards; });
+      // Las ocultas (quitadas de la tabla en Twitch) no se pintan, pero cuentan para saber qué tramo activa un cheer.
+      menu.raw = items;
+      menu.all = items.filter(function (m) { return !m.hidden && (m.kind === 'bits' ? d.menuBits : d.menuRewards); });
       menu.d = d;
       // Si cambian las filas o cómo se reparten, se vuelve a la primera página.
       var sig = JSON.stringify(menu.all) + '|' + d.menuCount + '|' + d.menuRotate;
@@ -995,12 +997,12 @@
     // Si está en otra página, salta a ella (cuando así se pide).
     function flash(a) {
       var best = null;
-      menu.all.forEach(function (m) {
+      menu.raw.forEach(function (m) {
         if (a.kind === 'bits' && m.kind === 'bits' && a.amount >= m.amount && (!best || m.amount > best.amount)) best = m;
         if (a.kind === 'redeem' && m.kind === 'redeem' && !best &&
           String(m.title).toLowerCase() === String(a.title || '').trim().toLowerCase()) best = m;
       });
-      if (!best) return;
+      if (!best || menu.all.indexOf(best) < 0) return;
       var find = function () { return menuRows.filter(function (r) { return r.item === best; })[0]; };
       var row = find();
       if (row) { highlight(row); return; }

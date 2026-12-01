@@ -45,6 +45,12 @@ public sealed class BitsBracket
     /// <summary>Todos los efectos del tramo; null = solo <see cref="Effect"/>.</summary>
     public EffectPlan? Plan { get; init; }
 
+    /// <summary>Nombre en los overlays de Twitch (tabla «Bits y efectos» y alertas). Vacío = el nombre del efecto.</summary>
+    public string OverlayName { get; init; } = "";
+
+    /// <summary>Sale en la tabla «Bits y efectos» del panel de Twitch.</summary>
+    public bool ShowInOverlay { get; init; } = true;
+
     public EffectPlan EffectivePlan => Plan ?? EffectPlan.Single(Effect);
 }
 
@@ -59,6 +65,12 @@ public sealed class TwitchRewardRule
 
     public string Effect { get; init; } = "";
     public EffectPlan? Plan { get; init; }
+
+    /// <summary>Nombre en los overlays de Twitch (tabla «Bits y efectos» y alertas). Vacío = el nombre del efecto.</summary>
+    public string OverlayName { get; init; } = "";
+
+    /// <summary>Sale en la tabla «Bits y efectos» del panel de Twitch.</summary>
+    public bool ShowInOverlay { get; init; } = true;
 
     public EffectPlan EffectivePlan => Plan ?? EffectPlan.Single(Effect);
 }

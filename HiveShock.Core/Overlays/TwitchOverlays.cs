@@ -399,7 +399,23 @@ public sealed record TwitchBoardDesign
 /// Una fila de la tabla de efectos de Twitch: un tramo de bits («desde 500 bits») o una recompensa de puntos, con el
 /// nombre de lo que hace en el juego.
 /// </summary>
-public sealed record TwitchMenuItem(string Kind, int Amount, string Title, string Effect);
+/// <remarks>
+/// <see cref="Hidden"/>: la regla existe pero se quitó de la tabla. Se manda igualmente para reconocer qué tramo activa
+/// un cheer (si no, un tramo oculto haría iluminar el de debajo), pero no se pinta.
+/// </remarks>
+public sealed record TwitchMenuItem(string Kind, int Amount, string Title, string Effect, bool Hidden = false);
+
+/// <summary>Nombres propios de los overlays de Twitch: sin saltos de línea ni espacios de más y como mucho 40 letras.</summary>
+public static class OverlayNames
+{
+    public const int MaxLength = 40;
+
+    public static string Clean(string? name)
+    {
+        var text = string.Join(' ', (name ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return text.Length > MaxLength ? text[..MaxLength].TrimEnd() : text;
+    }
+}
 
 /// <summary>Arma la tabla de efectos de Twitch a partir de las reglas del juego activo.</summary>
 public static class TwitchEffectMenu
@@ -421,14 +437,25 @@ public static class TwitchEffectMenu
         return names.Count > 3 ? shown + " +" + (names.Count - 3) : shown;
     }
 
-    /// <summary>Tramos de bits (de menos a más) y después las recompensas, solo los que hacen algo.</summary>
+    /// <summary>El nombre que se enseña: el propio de la regla o, si no tiene, el de sus efectos.</summary>
+    public static string Name(string? overlayName, HiveShock.Configuration.EffectPlan? plan, HiveShock.Configuration.EffectCatalog effects)
+    {
+        var own = OverlayNames.Clean(overlayName);
+        return own.Length > 0 ? own : Label(plan, effects);
+    }
+
+    /// <summary>
+    /// Tramos de bits (de menos a más) y después las recompensas, solo los que hacen algo. Los que se quitaron de la
+    /// tabla van marcados como <see cref="TwitchMenuItem.Hidden"/>.
+    /// </summary>
     public static IReadOnlyList<TwitchMenuItem> Build(
         HiveShock.Configuration.GiftRuntimeConfig config, HiveShock.Configuration.EffectCatalog effects)
     {
         var items = new List<TwitchMenuItem>();
         foreach (var bits in config.TwitchBits.Where(b => b.Min > 0 && !b.EffectivePlan.IsEmpty).OrderBy(b => b.Min))
         {
-            items.Add(new TwitchMenuItem(TwitchOverlayKinds.Bits, bits.Min, "", Label(bits.EffectivePlan, effects)));
+            items.Add(new TwitchMenuItem(TwitchOverlayKinds.Bits, bits.Min, "", Name(bits.OverlayName, bits.EffectivePlan, effects),
+                !bits.ShowInOverlay));
         }
 
         foreach (var reward in config.TwitchRewards.Where(r => !r.EffectivePlan.IsEmpty))
@@ -436,7 +463,8 @@ public static class TwitchEffectMenu
             var title = string.IsNullOrWhiteSpace(reward.Title) ? reward.RewardId : reward.Title.Trim();
             if (title.Length > 0)
             {
-                items.Add(new TwitchMenuItem(TwitchOverlayKinds.Redeem, 0, title, Label(reward.EffectivePlan, effects)));
+                items.Add(new TwitchMenuItem(TwitchOverlayKinds.Redeem, 0, title, Name(reward.OverlayName, reward.EffectivePlan, effects),
+                    !reward.ShowInOverlay));
             }
         }
 
@@ -445,7 +473,7 @@ public static class TwitchEffectMenu
 
     /// <summary>Las filas que entran en la tabla según su diseño (tramos de bits y/o recompensas), todas las páginas.</summary>
     public static IReadOnlyList<TwitchMenuItem> Filtered(IReadOnlyList<TwitchMenuItem> items, TwitchBoardDesign design) =>
-        items.Where(i => i.Kind == TwitchOverlayKinds.Bits ? design.MenuBits : design.MenuRewards).ToList();
+        items.Where(i => !i.Hidden && (i.Kind == TwitchOverlayKinds.Bits ? design.MenuBits : design.MenuRewards)).ToList();
 
     /// <summary>Las filas a la vista: la primera página (o solo las que caben, sin rotación).</summary>
     public static IReadOnlyList<TwitchMenuItem> Visible(IReadOnlyList<TwitchMenuItem> items, TwitchBoardDesign design) =>
@@ -470,7 +498,10 @@ public static class TwitchEffectMenu
         return i < 0 ? -1 : design.MenuRotates(filtered.Count) ? i / design.MenuCount : 0;
     }
 
-    /// <summary>La fila que activa un evento: el tramo de bits más alto alcanzado o la recompensa con ese nombre.</summary>
+    /// <summary>
+    /// La fila que activa un evento: el tramo de bits más alto alcanzado o la recompensa con ese nombre. Se busca en
+    /// todas (también las ocultas): si la que activa está oculta, no se ilumina ninguna.
+    /// </summary>
     public static TwitchMenuItem? Match(IReadOnlyList<TwitchMenuItem> items, string kind, int amount, string? title)
     {
         if (kind == TwitchOverlayKinds.Bits)

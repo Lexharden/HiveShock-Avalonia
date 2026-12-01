@@ -33,6 +33,23 @@ public sealed partial class RewardRowViewModel : ViewModelBase
     /// <summary>Nombre de la recompensa: lo que se ve en la lista y lo que se usa si el id no coincide.</summary>
     [ObservableProperty] private string _title = "";
 
+    /// <summary>Nombre en los overlays de Twitch (tabla «Bits y efectos» y alertas). Vacío = el del efecto.</summary>
+    [ObservableProperty] private string _overlayName = "";
+
+    /// <summary>Sale en la tabla «Bits y efectos» del panel de Twitch.</summary>
+    [ObservableProperty] private bool _showInOverlay = true;
+
+    public bool HasOverlayName => !string.IsNullOrWhiteSpace(OverlayName);
+
+    /// <summary>«“Zombi”» en la lista, para ver de un vistazo el nombre propio.</summary>
+    public string OverlayNameText => HasOverlayName ? $"“{OverlayName.Trim()}”" : "";
+
+    partial void OnOverlayNameChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasOverlayName));
+        OnPropertyChanged(nameof(OverlayNameText));
+    }
+
     /// <summary>Coste en puntos según la última lista del canal (0 = desconocido). Solo informativo.</summary>
     [ObservableProperty] private int _cost;
 
