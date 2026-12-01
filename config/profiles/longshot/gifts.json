@@ -1,0 +1,85 @@
+{
+  "_help": "Perfil Longshot (OoT Switch 2). Solo efectos ya implementados en el módulo HiveShock de Longshot.",
+  "gifts": [
+    {
+      "gift": "Rose",
+      "also": [
+        "Rosa"
+      ],
+      "id": "5655",
+      "effect": "impulse",
+      "what": "1 diamante. Saltito"
+    },
+    {
+      "gift": "TikTok",
+      "effect": "knockback",
+      "what": "Empujón fuerte"
+    },
+    {
+      "gift": "Finger Heart",
+      "id": "5827",
+      "effect": "bomb",
+      "what": "5 bombas"
+    },
+    {
+      "gift": "Heart Me",
+      "id": "7934",
+      "effect": "time_skip",
+      "what": "Salta la hora del día"
+    },
+    {
+      "gift": "Doughnut",
+      "effect": "dark_link",
+      "what": "Dark Link"
+    },
+    {
+      "gift": "GG",
+      "effect": "random_enemy",
+      "what": "Enemigo aleatorio"
+    },
+    {
+      "gift": "Popular Vote",
+      "id": "13651",
+      "effect": "insta_kill",
+      "what": "Instakill"
+    }
+  ],
+  "likes": {
+    "every": 0,
+    "effect": "impulse",
+    "what": ""
+  },
+  "follow": {
+    "effect": "",
+    "what": ""
+  },
+  "share": {
+    "effect": "",
+    "what": ""
+  },
+  "chat": {
+    "enabled": false,
+    "prefix": "!",
+    "cooldownSec": 30,
+    "globalGapSec": 2,
+    "commands": {}
+  },
+  "unmappedGifts": "ignore",
+  "giftsByDiamonds": [
+    {
+      "min": 1,
+      "max": 9,
+      "effect": "impulse"
+    },
+    {
+      "min": 10,
+      "max": 49,
+      "effect": "keese"
+    },
+    {
+      "min": 50,
+      "max": 99,
+      "effect": "random_enemy"
+    }
+  ]
+}

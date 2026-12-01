@@ -1,0 +1,19 @@
+{
+  "id": "hookshot-demo",
+  "displayName": "Ocarina of Time (Hookshot, prototipo)",
+  "description": "Prototipo: HookshotDemo escribe en la memoria de hookshot.exe. Solo rupias.",
+  "gameHost": "127.0.0.1",
+  "gamePort": 43000,
+  "testPort": 43001,
+  "eventPort": 43002,
+  "protocol": "json-line",
+  "supportsDeathEvents": false,
+  "supportsDeleteSave": false,
+  "supportsRescue": false,
+  "singletonEffects": [],
+  "enemyEffects": [],
+  "labels": {
+    "rupees": "Dar rupias",
+    "lose_rupees": "Quitar rupias"
+  }
+}
