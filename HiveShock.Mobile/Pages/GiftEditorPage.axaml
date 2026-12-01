@@ -1,0 +1,117 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.GiftEditorPage"
+             x:DataType="vm:GiftsMapViewModel"
+             Header="Regalo">
+    <ScrollViewer>
+        <StackPanel Margin="16,12,16,32" DataContext="{Binding Selected}" x:DataType="vm:GiftMapRow">
+            <!-- Cabecera con la imagen -->
+            <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,0,0,16">
+                <Border Width="64" Height="64" CornerRadius="14" Background="{DynamicResource CardBrush}">
+                    <Panel>
+                        <Image Source="{Binding Image}" Width="54" Height="54" IsVisible="{Binding HasImage}" />
+                        <ctl:Icon Data="{StaticResource Icon.Gift}" Size="28" Foreground="{DynamicResource GoldTextBrush}"
+                                  IsVisible="{Binding !HasImage}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Panel>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="h1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                    <TextBlock Classes="caption" Text="{Binding Diamonds, StringFormat={}{0} diamantes}"
+                               IsVisible="{Binding Diamonds, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Qué hace -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Qué hace en el juego" />
+                        <ComboBox ItemsSource="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).EffectChoices}"
+                                  SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
+                                  DisplayMemberBinding="{Binding Display}" PlaceholderText="Elige un efecto" />
+                        <Border Classes="callout warn" Margin="0,8,0,0" IsVisible="{Binding EffectMissing}">
+                            <TextBlock Classes="body" Text="{Binding EffectText, StringFormat='El efecto guardado ({0}) no está en este juego. Elige otro.'}" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="A partir de cuántos (combo de una persona)" />
+                        <TextBox Text="{Binding MinCountText}" TextInputOptions.ContentType="Digits" Width="120"
+                                 HorizontalAlignment="Left" HorizontalContentAlignment="Center" />
+                        <TextBlock Classes="caption danger" Margin="0,6,0,0" IsVisible="{Binding MinCountInvalid}"
+                                   Text="Escribe un número de 1 en adelante." />
+                    </StackPanel>
+                    <DockPanel>
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Each}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Un efecto por cada unidad" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="×10 lanza el efecto 10 veces. Apagado: una vez al acabar el combo." />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Probar -->
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,80,*" ColumnSpacing="10">
+                    <TextBlock Text="Probar ×" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    <TextBox Grid.Column="1" TextInputOptions.ContentType="Digits" HorizontalContentAlignment="Center"
+                             Text="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).TestComboText}" />
+                    <Button Grid.Column="2" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Command="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).TestCommand}">
+                        <StackPanel Classes="btn">
+                            <ctl:Icon Data="{StaticResource Icon.Play}" />
+                            <TextBlock Text="Probar en el juego" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Detalles -->
+            <TextBlock Classes="overline" Text="DETALLES" />
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Nombre en TikTok" />
+                        <TextBox Text="{Binding Name}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Otros nombres (separados por coma)" />
+                        <TextBox Text="{Binding Also}" PlaceholderText="Rosa, Rose" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Id de TikTok (opcional)" />
+                        <TextBox Text="{Binding Id}" TextInputOptions.ContentType="Digits" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Nota" />
+                        <TextBox Text="{Binding Note}" PlaceholderText="Para acordarte de qué hace" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Borrar -->
+            <StackPanel DataContext="{Binding $parent[ContentPage].DataContext}" x:DataType="vm:GiftsMapViewModel" Spacing="8">
+                <Button Classes="ghost" HorizontalAlignment="Center" Foreground="{DynamicResource DangerBrush}"
+                        Command="{Binding DeleteSelectedCommand}" IsVisible="{Binding !ConfirmingDelete}">
+                    <StackPanel Classes="btn">
+                        <ctl:Icon Data="{StaticResource Icon.Trash}" />
+                        <TextBlock Text="Quitar este regalo" />
+                    </StackPanel>
+                </Button>
+                <Border Classes="callout danger" IsVisible="{Binding ConfirmingDelete}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="body" Text="¿Quitar este regalo de la lista? Podrás deshacerlo justo después." />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    Command="{Binding CancelDeleteCommand}" />
+                            <Button Grid.Column="1" Classes="danger" Content="Quitar" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" Command="{Binding DeleteSelectedCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

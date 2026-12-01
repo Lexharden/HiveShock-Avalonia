@@ -4,11 +4,12 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using HiveShock.Logging;
+using HiveShock.Mobile;
 
 namespace HiveShock.Android;
 
 /// <summary>
-/// Servicio en primer plano: notificación fija mientras hay sesión live.
+/// Servicio en primer plano: notificación fija mientras hay sesión live, con «Pausar/Reanudar» y «Detener».
 /// Android deja de matar el proceso al cambiar de app o apagar la pantalla.
 /// </summary>
 [Service(
@@ -24,6 +25,14 @@ public sealed class BridgeKeepAliveService : Service
     private static readonly TimeSpan WakeLockTimeout = TimeSpan.FromHours(6);
     /// <summary>Renovar bastante antes de la cota para no dejar un hueco sin wake lock.</summary>
     private static readonly TimeSpan WakeLockRenewInterval = TimeSpan.FromMinutes(30);
+
+    public const string ActionPause = "dev.yafel.hiveshock.PAUSE";
+    public const string ActionResume = "dev.yafel.hiveshock.RESUME";
+    public const string ActionStop = "dev.yafel.hiveshock.STOP";
+    public const string ActionUpdate = "dev.yafel.hiveshock.UPDATE";
+
+    /// <summary>Lo último que se pidió enseñar (sobrevive a que Android recree el servicio).</summary>
+    private static LiveNotificationState _state = new(false, "Directo activo. Toca para volver.");
 
     private PowerManager.WakeLock? _wakeLock;
     private Handler? _renewHandler;
@@ -55,6 +64,17 @@ public sealed class BridgeKeepAliveService : Service
         new Handler(main).Post(Go);
     }
 
+    /// <summary>Cambia el texto y las acciones de la notificación (pausa, ensayo) sin reiniciar nada.</summary>
+    public static void Update(LiveNotificationState state)
+    {
+        _state = state;
+        var context = global::Android.App.Application.Context;
+        if (context.GetSystemService(NotificationService) is NotificationManager manager)
+        {
+            manager.Notify(NotificationId, BuildNotification(context));
+        }
+    }
+
     public static void Stop()
     {
         var context = global::Android.App.Application.Context;
@@ -65,8 +85,22 @@ public sealed class BridgeKeepAliveService : Service
 
     public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
     {
-        EnsureChannel();
-        var notification = BuildNotification();
+        // Acciones de la notificación: se pasan a la UI, que decide (pausar, reanudar, detener el puente).
+        switch (intent?.Action)
+        {
+            case ActionPause:
+                MobileHost.RaiseNotificationAction("pause");
+                return StartCommandResult.NotSticky;
+            case ActionResume:
+                MobileHost.RaiseNotificationAction("resume");
+                return StartCommandResult.NotSticky;
+            case ActionStop:
+                MobileHost.RaiseNotificationAction("stop");
+                return StartCommandResult.NotSticky;
+        }
+
+        EnsureChannel(this);
+        var notification = BuildNotification(this);
         if (OperatingSystem.IsAndroidVersionAtLeast(29))
         {
             StartForeground(NotificationId, notification, ForegroundService.TypeDataSync);
@@ -90,6 +124,9 @@ public sealed class BridgeKeepAliveService : Service
         BridgeLog.Warn("Android cortó el servicio en segundo plano por límite de tiempo (6 h). Vuelve a pulsar Conectar.");
         StopForeground(StopForegroundFlags.Remove);
         StopSelf();
+        // Sin servicio el proceso ya no está protegido: la UI da el directo por terminado en vez de seguir
+        // diciendo «conectado» hasta que Android lo mate sin avisar.
+        MobileHost.RaiseKeepAliveLost();
         base.OnTimeout(startId, fgsType);
     }
 
@@ -155,14 +192,14 @@ public sealed class BridgeKeepAliveService : Service
         _wakeLock = null;
     }
 
-    private void EnsureChannel()
+    private static void EnsureChannel(Context context)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(26))
         {
             return;
         }
 
-        var manager = (NotificationManager?)GetSystemService(NotificationService);
+        var manager = (NotificationManager?)context.GetSystemService(NotificationService);
         if (manager is null)
         {
             return;
@@ -179,9 +216,9 @@ public sealed class BridgeKeepAliveService : Service
         manager.CreateNotificationChannel(channel);
     }
 
-    private Notification BuildNotification()
+    private static Notification BuildNotification(Context context)
     {
-        var launch = new Intent(this, typeof(MainActivity));
+        var launch = new Intent(context, typeof(MainActivity));
         launch.SetFlags(ActivityFlags.SingleTop | ActivityFlags.ReorderToFront);
         var pendingFlags = PendingIntentFlags.UpdateCurrent;
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
@@ -189,17 +226,18 @@ public sealed class BridgeKeepAliveService : Service
             pendingFlags |= PendingIntentFlags.Immutable;
         }
 
-        var pending = PendingIntent.GetActivity(this, 0, launch, pendingFlags);
+        var pending = PendingIntent.GetActivity(context, 0, launch, pendingFlags);
 
         var builder = OperatingSystem.IsAndroidVersionAtLeast(26)
-            ? new Notification.Builder(this, ChannelId)
-            : new Notification.Builder(this);
+            ? new Notification.Builder(context, ChannelId)
+            : new Notification.Builder(context);
 
+        var state = _state;
         builder
-            .SetContentTitle("HiveShock en segundo plano")
-            .SetContentText("Live activo. Toca para volver.")
+            .SetContentTitle(state.Paused ? "HiveShock · en pausa" : "HiveShock · en directo")
+            .SetContentText(state.Text)
             .SetSmallIcon(Resource.Drawable.icon)
-            .SetLargeIcon(global::Android.Graphics.BitmapFactory.DecodeResource(Resources, Resource.Drawable.icon))
+            .SetLargeIcon(global::Android.Graphics.BitmapFactory.DecodeResource(context.Resources, Resource.Drawable.icon))
             .SetColor(unchecked((int)0xFFEBA00A))
             .SetOngoing(true)
             .SetOnlyAlertOnce(true)
@@ -209,11 +247,31 @@ public sealed class BridgeKeepAliveService : Service
             .SetCategory(Notification.CategoryService)
             .SetVisibility(NotificationVisibility.Public);
 
+        builder.AddAction(Action(context, state.Paused ? ActionResume : ActionPause, state.Paused ? "Reanudar" : "Pausar", 1));
+        builder.AddAction(Action(context, ActionStop, "Detener", 2));
+
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
         {
             builder.SetForegroundServiceBehavior((int)NotificationForegroundService.Immediate);
         }
 
         return builder.Build();
+    }
+
+    private static Notification.Action Action(Context context, string action, string title, int requestCode)
+    {
+        var intent = new Intent(context, typeof(BridgeKeepAliveService));
+        intent.SetAction(action);
+        var flags = PendingIntentFlags.UpdateCurrent;
+        if (OperatingSystem.IsAndroidVersionAtLeast(31))
+        {
+            flags |= PendingIntentFlags.Immutable;
+        }
+
+        // Al servicio que ya corre: no arranca otro (StartService normal; está en primer plano).
+        var pending = PendingIntent.GetService(context, requestCode, intent, flags);
+#pragma warning disable CA1422 // El constructor con Icon solo existe desde API 23; este sirve en todas.
+        return new Notification.Action.Builder(0, title, pending).Build();
+#pragma warning restore CA1422
     }
 }

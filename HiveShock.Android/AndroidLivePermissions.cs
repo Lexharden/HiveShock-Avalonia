@@ -5,27 +5,36 @@ using Android.Content.PM;
 using Android.OS;
 using Android.Provider;
 using HiveShock.Logging;
+using HiveShock.Mobile;
 
 namespace HiveShock.Android;
 
+/// <summary>
+/// Permisos del directo en segundo plano. Ya no se piden al abrir la app: la UI enseña para qué sirven y los pide
+/// cuando el usuario quiere (Ajustes) o cuando de verdad hacen falta (al conectar).
+/// </summary>
 internal static class AndroidLivePermissions
 {
     public const int NotifyRequest = 1001;
 
-    public static void Request(Activity activity)
+    public static BackgroundStatus Status(Context context)
     {
-        RequestNotifications(activity);
-        PromptBatteryExemption(activity);
+        var notifications = !OperatingSystem.IsAndroidVersionAtLeast(33) ||
+                            context.CheckSelfPermission(Manifest.Permission.PostNotifications) == Permission.Granted;
+        var battery = true;
+        if (OperatingSystem.IsAndroidVersionAtLeast(23) &&
+            context.GetSystemService(Context.PowerService) is PowerManager pm && context.PackageName is { } package)
+        {
+            battery = pm.IsIgnoringBatteryOptimizations(package);
+        }
+
+        return new BackgroundStatus(notifications, battery);
     }
 
     public static void RequestNotifications(Activity activity)
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(33))
-        {
-            return;
-        }
-
-        if (activity.CheckSelfPermission(Manifest.Permission.PostNotifications) == Permission.Granted)
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33) ||
+            activity.CheckSelfPermission(Manifest.Permission.PostNotifications) == Permission.Granted)
         {
             return;
         }
@@ -33,31 +42,12 @@ internal static class AndroidLivePermissions
         activity.RequestPermissions([Manifest.Permission.PostNotifications], NotifyRequest);
     }
 
-    public static void PromptBatteryExemption(Activity activity)
+    public static void RequestBatteryExemption(Activity activity)
     {
-        if (!OperatingSystem.IsAndroidVersionAtLeast(23))
+        if (!OperatingSystem.IsAndroidVersionAtLeast(23) || activity.PackageName is null)
         {
             return;
         }
-
-        var pm = activity.GetSystemService(Context.PowerService) as PowerManager;
-        if (pm is null || activity.PackageName is null)
-        {
-            return;
-        }
-
-        if (pm.IsIgnoringBatteryOptimizations(activity.PackageName))
-        {
-            return;
-        }
-
-        var prefs = activity.GetSharedPreferences("hiveshock.live", FileCreationMode.Private);
-        if (prefs?.GetBoolean("asked_battery", false) == true)
-        {
-            return;
-        }
-
-        prefs?.Edit()?.PutBoolean("asked_battery", true)?.Apply();
 
         try
         {
@@ -67,8 +57,16 @@ internal static class AndroidLivePermissions
         }
         catch (Exception ex)
         {
-            // el fabricante puede no exponer el diálogo
+            // Algunos fabricantes no exponen ese diálogo: se abre la lista general de optimización.
             BridgeLog.Warn($"Exención de batería: {ex.Message}");
+            try
+            {
+                activity.StartActivity(new Intent(Settings.ActionIgnoreBatteryOptimizationSettings));
+            }
+            catch (Exception inner)
+            {
+                BridgeLog.Warn($"Ajustes de batería: {inner.Message}");
+            }
         }
     }
 }

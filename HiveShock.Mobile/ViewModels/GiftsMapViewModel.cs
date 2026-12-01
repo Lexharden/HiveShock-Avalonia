@@ -1,57 +1,120 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
+using HiveShock.Mobile.Services;
 
 namespace HiveShock.Mobile.ViewModels;
 
+/// <summary>Un regalo del catálogo de TikTok en el buscador (con su miniatura).</summary>
+public sealed class CatalogPick
+{
+    private Avalonia.Media.Imaging.Bitmap? _image;
+    private bool _loaded;
+
+    public CatalogPick(CatalogGift gift) => Gift = gift;
+
+    public CatalogGift Gift { get; }
+    public string Name => Gift.DisplayName;
+    public string Price => Gift.Diamonds is > 0 ? $"{Gift.Diamonds} 💎" : "";
+
+    public Avalonia.Media.Imaging.Bitmap? Image
+    {
+        get
+        {
+            if (!_loaded)
+            {
+                _loaded = true;
+                _image = GiftImageCache.Load(Gift.ImagePath);
+            }
+
+            return _image;
+        }
+    }
+}
+
+/// <summary>Reglas → Regalos: qué hace cada regalo de TikTok. Todo cambio se guarda solo.</summary>
 public sealed partial class GiftsMapViewModel : ObservableObject
 {
-    private readonly MainViewModel _shell;
+    private const int MaxCatalogResults = 150;
 
-    public GiftsMapViewModel(MainViewModel shell) => _shell = shell;
+    private readonly MainViewModel _shell;
+    private IReadOnlyList<CatalogGift> _catalogAll = [];
+    private bool _loading;
+    private (GiftMapRow Row, int Index)? _lastDeleted;
+
+    public GiftsMapViewModel(MainViewModel shell)
+    {
+        _shell = shell;
+        Rows.CollectionChanged += OnRowsChanged;
+    }
 
     public ObservableCollection<GiftMapRow> Rows { get; } = [];
-    public ObservableCollection<CatalogGift> CatalogPicks { get; } = [];
+    public ObservableCollection<CatalogPick> CatalogPicks { get; } = [];
     public ObservableCollection<EffectItem> EffectChoices => _shell.Effects;
 
+    /// <summary>El regalo abierto en el editor.</summary>
     [ObservableProperty] private GiftMapRow? _selected;
-    [ObservableProperty] private CatalogGift? _catalogSelected;
-    [ObservableProperty] private bool _catalogOpen;
     [ObservableProperty] private string _catalogSearch = "";
+    [ObservableProperty] private string _catalogStatus = "";
+    [ObservableProperty] private string _testComboText = "1";
+    [ObservableProperty] private bool _canUndoDelete;
+    [ObservableProperty] private string _undoText = "";
+    [ObservableProperty] private bool _confirmingDelete;
 
-    private IReadOnlyList<CatalogGift> _catalogAll = [];
+    public bool IsEmpty => Rows.Count == 0;
+    public string CountText => Rows.Count == 1 ? "1 regalo" : $"{Rows.Count} regalos";
+    public int MissingCount => Rows.Count(r => r.EffectMissing);
+    public bool HasMissing => MissingCount > 0;
+
+    /// <summary>La vista abre el editor (página) cuando se pide editar un regalo.</summary>
+    public event Action? EditRequested;
+
+    /// <summary>La vista abre el buscador del catálogo.</summary>
+    public event Action? CatalogRequested;
+
+    /// <summary>La vista vuelve atrás (tras borrar o elegir del catálogo).</summary>
+    public event Action? CloseRequested;
 
     partial void OnCatalogSearchChanged(string value) => FilterCatalog();
 
-    /// <summary>Filtra la lista del catálogo por nombre o id (el catálogo completo tiene cientos de regalos).</summary>
-    private void FilterCatalog()
+    public void NotifyEffects()
     {
-        CatalogPicks.Clear();
-        foreach (var gift in _catalogAll.Where(g => g.Matches(CatalogSearch)))
+        foreach (var row in Rows)
         {
-            CatalogPicks.Add(gift);
+            Describe(row);
         }
 
-        CatalogSelected = CatalogPicks.FirstOrDefault();
+        OnPropertyChanged(nameof(MissingCount));
+        OnPropertyChanged(nameof(HasMissing));
     }
-    [ObservableProperty] private string _testComboText = "1";
-
-    public bool HasSelection => Selected != null;
-
-    partial void OnSelectedChanged(GiftMapRow? value) => OnPropertyChanged(nameof(HasSelection));
 
     public void LoadFrom(GiftFileEditor editor)
     {
-        Rows.Clear();
-        foreach (var gift in editor.Gifts)
+        _loading = true;
+        try
         {
-            Rows.Add(new GiftMapRow(gift));
+            Rows.Clear();
+            foreach (var gift in editor.Gifts)
+            {
+                Rows.Add(new GiftMapRow(gift));
+            }
+
+            Selected = null;
+            CanUndoDelete = false;
+        }
+        finally
+        {
+            _loading = false;
         }
 
-        Selected = Rows.FirstOrDefault();
+        NotifyEffects();
+        NotifyCounts();
     }
 
+    /// <summary>Pasa la lista al archivo tal cual: un efecto que no existe se conserva (y se avisa en la lista).</summary>
     public void ApplyTo(GiftFileEditor editor)
     {
         while (editor.Gifts.Count > 0)
@@ -61,11 +124,6 @@ public sealed partial class GiftsMapViewModel : ObservableObject
 
         foreach (var row in Rows)
         {
-            if (string.IsNullOrWhiteSpace(row.Effect) || !_shell.EffectExists(row.Effect))
-            {
-                row.Effect = _shell.DefaultEffectId();
-            }
-
             if (row.MinCount < 1)
             {
                 row.MinCount = 1;
@@ -76,24 +134,67 @@ public sealed partial class GiftsMapViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void NewGift()
+    private void Edit(GiftMapRow? row)
     {
-        var gift = new EditableGift { Gift = "Nuevo", Effect = _shell.DefaultEffectId() };
-        var row = new GiftMapRow(gift);
-        Rows.Add(row);
+        if (row is null)
+        {
+            return;
+        }
+
         Selected = row;
+        ConfirmingDelete = false;
+        TestComboText = "1";
+        EditRequested?.Invoke();
     }
 
     [RelayCommand]
-    private void DeleteGift()
+    private void NewGift()
+    {
+        var row = new GiftMapRow(new EditableGift { Gift = "Nuevo regalo", Effect = _shell.DefaultEffectId() });
+        Rows.Add(row);
+        Edit(row);
+    }
+
+    /// <summary>Primer toque pide confirmar; el segundo borra (con «Deshacer» un rato).</summary>
+    [RelayCommand]
+    private void DeleteSelected()
     {
         if (Selected is null)
         {
             return;
         }
 
-        Rows.Remove(Selected);
-        Selected = Rows.FirstOrDefault();
+        if (!ConfirmingDelete)
+        {
+            ConfirmingDelete = true;
+            return;
+        }
+
+        ConfirmingDelete = false;
+        var row = Selected;
+        var index = Rows.IndexOf(row);
+        Rows.Remove(row);
+        _lastDeleted = (row, index);
+        UndoText = $"Quitado «{row.Name}».";
+        CanUndoDelete = true;
+        Selected = null;
+        CloseRequested?.Invoke();
+    }
+
+    [RelayCommand]
+    private void CancelDelete() => ConfirmingDelete = false;
+
+    [RelayCommand]
+    private void UndoDelete()
+    {
+        if (_lastDeleted is not { } last)
+        {
+            return;
+        }
+
+        Rows.Insert(Math.Clamp(last.Index, 0, Rows.Count), last.Row);
+        _lastDeleted = null;
+        CanUndoDelete = false;
     }
 
     [RelayCommand]
@@ -103,47 +204,32 @@ public sealed partial class GiftsMapViewModel : ObservableObject
         _catalogAll = _shell.Runtime.Catalog.ListSorted();
         CatalogSearch = "";
         FilterCatalog();
-
-        if (CatalogPicks.Count == 0)
-        {
-            _shell.Log("El catálogo de regalos está vacío. Conecta un live de TikTok.");
-            CatalogOpen = false;
-            return;
-        }
-
-        CatalogOpen = true;
+        CatalogRequested?.Invoke();
     }
 
     [RelayCommand]
-    private void CancelCatalog() => CatalogOpen = false;
-
-    [RelayCommand]
-    private void PickCatalog()
+    private void PickCatalog(CatalogPick? pick)
     {
-        if (CatalogSelected is null)
+        if (pick is null)
         {
             return;
         }
 
-        AddFromCatalog(CatalogSelected);
-        CatalogOpen = false;
+        // La vista cambia el buscador por el editor del regalo elegido (sin pasar por la lista).
+        AddFromCatalog(pick.Gift);
     }
-
-    [RelayCommand]
-    private void Save() => _shell.SaveMappings();
 
     [RelayCommand]
     private async Task TestAsync()
     {
         if (Selected is null)
         {
-            _shell.Log("Elige un regalo.");
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(Selected.Effect))
+        if (string.IsNullOrWhiteSpace(Selected.Effect) || Selected.EffectMissing)
         {
-            _shell.Log("Ese regalo no tiene efecto.");
+            _shell.Toast("Elige qué hace este regalo antes de probarlo.", error: true);
             return;
         }
 
@@ -154,46 +240,56 @@ public sealed partial class GiftsMapViewModel : ObservableObject
 
         try
         {
+            _shell.SaveNow();
             _shell.Runtime.SaveGameHost(_shell.GameHost);
             await _shell.Runtime.TestGiftAsync(Selected.Model, combo).ConfigureAwait(true);
-            _shell.Log($"Prueba {Selected.Name} ×{combo}");
+            _shell.Feed.Add($"Prueba: {Selected.Name} ×{combo}", ActivityKind.Effect, Selected.Image);
+            _shell.Toast($"Probado {Selected.Name} ×{combo}");
         }
         catch (Exception ex)
         {
-            _shell.Log(ex.Message);
+            _shell.Toast(ex.Message, error: true);
         }
+    }
+
+    private void FilterCatalog()
+    {
+        CatalogPicks.Clear();
+        var matches = _catalogAll.Where(g => g.Matches(CatalogSearch)).ToList();
+        foreach (var gift in matches.Take(MaxCatalogResults))
+        {
+            CatalogPicks.Add(new CatalogPick(gift));
+        }
+
+        CatalogStatus = _catalogAll.Count == 0
+            ? "El catálogo está vacío. Se llena al conectar un directo de TikTok."
+            : matches.Count == 0 ? "Ningún regalo coincide."
+            : matches.Count > MaxCatalogResults ? $"{matches.Count} regalos. Escribe para afinar."
+            : $"{matches.Count} regalos";
     }
 
     private void AddFromCatalog(CatalogGift picked)
     {
-        var primary = picked.PrimaryName;
-        if (string.IsNullOrWhiteSpace(primary))
-        {
-            primary = picked.DisplayName;
-        }
-
+        var primary = string.IsNullOrWhiteSpace(picked.PrimaryName) ? picked.DisplayName : picked.PrimaryName;
         var existing = Rows.FirstOrDefault(r =>
-            (!string.IsNullOrWhiteSpace(picked.Id) &&
-             string.Equals(r.Id, picked.Id, StringComparison.OrdinalIgnoreCase)) ||
+            (!string.IsNullOrWhiteSpace(picked.Id) && string.Equals(r.Id, picked.Id, StringComparison.OrdinalIgnoreCase)) ||
             string.Equals(r.Name, primary, StringComparison.OrdinalIgnoreCase));
         if (existing != null)
         {
-            Selected = existing;
-            _shell.Log($"Ya estaba: {existing.Name}");
+            _shell.Toast($"«{existing.Name}» ya estaba en la lista.");
+            Edit(existing);
             return;
         }
 
         var also = new List<string>();
         void AddAlias(string? name)
         {
-            if (string.IsNullOrWhiteSpace(name) ||
-                string.Equals(name, primary, StringComparison.OrdinalIgnoreCase) ||
-                also.Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase)))
+            if (!string.IsNullOrWhiteSpace(name) &&
+                !string.Equals(name, primary, StringComparison.OrdinalIgnoreCase) &&
+                !also.Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase)))
             {
-                return;
+                also.Add(name);
             }
-
-            also.Add(name);
         }
 
         AddAlias(picked.NameEn);
@@ -203,17 +299,83 @@ public sealed partial class GiftsMapViewModel : ObservableObject
             AddAlias(extra);
         }
 
-        var gift = new EditableGift
+        var row = new GiftMapRow(new EditableGift
         {
             Gift = primary,
             Id = picked.Id,
             Also = also,
             Diamonds = picked.Diamonds,
             Effect = _shell.DefaultEffectId(),
-        };
-        var row = new GiftMapRow(gift);
+        });
         Rows.Add(row);
-        Selected = row;
-        _shell.Log($"Añadido {gift.Gift}. Pulsa Guardar.");
+        Edit(row);
+    }
+
+    private void Describe(GiftMapRow row)
+    {
+        row.EffectMissing = !string.IsNullOrWhiteSpace(row.Effect) && !_shell.EffectExists(row.Effect);
+        row.EffectText = _shell.EffectLabel(row.Effect);
+    }
+
+    private void NotifyCounts()
+    {
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(CountText));
+        OnPropertyChanged(nameof(MissingCount));
+        OnPropertyChanged(nameof(HasMissing));
+    }
+
+    private void OnRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        foreach (var row in e.OldItems?.OfType<GiftMapRow>() ?? [])
+        {
+            row.PropertyChanged -= OnRowChanged;
+        }
+
+        foreach (var row in e.NewItems?.OfType<GiftMapRow>() ?? [])
+        {
+            row.PropertyChanged += OnRowChanged;
+            Describe(row);
+        }
+
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            foreach (var row in Rows)
+            {
+                row.PropertyChanged -= OnRowChanged;
+                row.PropertyChanged += OnRowChanged;
+            }
+        }
+
+        NotifyCounts();
+        if (!_loading)
+        {
+            _shell.ScheduleSave();
+        }
+    }
+
+    private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not GiftMapRow row)
+        {
+            return;
+        }
+
+        switch (e.PropertyName)
+        {
+            case nameof(GiftMapRow.EffectText) or nameof(GiftMapRow.EffectMissing) or nameof(GiftMapRow.Image)
+                or nameof(GiftMapRow.HasImage) or nameof(GiftMapRow.Summary) or nameof(GiftMapRow.MinCountInvalid):
+                return;
+            case nameof(GiftMapRow.Effect):
+                Describe(row);
+                OnPropertyChanged(nameof(MissingCount));
+                OnPropertyChanged(nameof(HasMissing));
+                break;
+        }
+
+        if (!_loading)
+        {
+            _shell.ScheduleSave();
+        }
     }
 }

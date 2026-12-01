@@ -1,0 +1,172 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.SettingsPage"
+             x:DataType="vm:MainViewModel"
+             Header="Ajustes">
+    <ScrollViewer>
+        <StackPanel Margin="16,12,16,32">
+
+            <!-- TikTok -->
+            <TextBlock Classes="overline" Text="CUENTAS" />
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding TikTokEnabled}" IsEnabled="{Binding CanEdit}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ctl:Icon Data="{StaticResource Icon.TikTok}" />
+                            <TextBlock Classes="h2" Text="TikTok" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel IsVisible="{Binding TikTokEnabled}" Spacing="6">
+                        <TextBlock Classes="label" Text="Tu usuario (el del directo)" />
+                        <TextBox Text="{Binding TikTokUser}" PlaceholderText="usuario, sin @" IsEnabled="{Binding CanEdit}"
+                                 LostFocus="OnTikTokLostFocus">
+                            <TextBox.InnerLeftContent>
+                                <TextBlock Text="@" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Twitch -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding TwitchEnabled}" IsEnabled="{Binding CanEdit}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ctl:Icon Data="{StaticResource Icon.Twitch}" />
+                            <TextBlock Classes="h2" Text="Twitch" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel IsVisible="{Binding TwitchEnabled}" Spacing="10">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="ghost" Content="Cerrar sesión"
+                                    Command="{Binding DisconnectTwitchCommand}" IsVisible="{Binding HasTwitchAccount}"
+                                    IsEnabled="{Binding CanEdit}" />
+                            <TextBlock Text="{Binding TwitchAccount}" VerticalAlignment="Center" FontSize="15" />
+                        </DockPanel>
+                        <Button Classes="primary" IsVisible="{Binding !HasTwitchAccount}" IsEnabled="{Binding CanEdit}"
+                                Command="{Binding ConnectTwitchCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                            <StackPanel Classes="btn">
+                                <ctl:Icon Data="{StaticResource Icon.Link}" />
+                                <TextBlock Text="Entrar con Twitch" />
+                            </StackPanel>
+                        </Button>
+                        <Border Classes="callout" IsVisible="{Binding TwitchCodeVisible}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="body" Text="Se abrió Twitch en el navegador. Escribe este código allí:" />
+                                <TextBlock Text="{Binding TwitchDeviceCode}" FontSize="30" FontWeight="Bold" LetterSpacing="4"
+                                           HorizontalAlignment="Center" Foreground="{DynamicResource GoldTextBrush}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Button Content="Copiar código" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                            Command="{Binding CopyTwitchCodeCommand}" />
+                                    <Button Grid.Column="1" Content="Abrir Twitch" HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center" Command="{Binding OpenTwitchUrlCommand}" />
+                                </Grid>
+                                <Button Classes="ghost" Content="Cancelar" HorizontalAlignment="Center" Command="{Binding CancelTwitchCommand}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Segundo plano -->
+            <TextBlock Classes="overline" Text="DIRECTO EN SEGUNDO PLANO" />
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="caption"
+                               Text="Para que el directo siga mientras usas el juego u otra app, o con la pantalla apagada." />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Permitir" IsVisible="{Binding !Background.Notifications}"
+                                Command="{Binding RequestNotificationsCommand}" />
+                        <ctl:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource LiveTextBrush}"
+                                  IsVisible="{Binding Background.Notifications}" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Notificación del directo" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="Con ella Android no cierra HiveShock. Trae Pausar y Detener." />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Permitir" IsVisible="{Binding !Background.BatteryUnrestricted}"
+                                Command="{Binding RequestBatteryExemptionCommand}" />
+                        <ctl:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource LiveTextBrush}"
+                                  IsVisible="{Binding Background.BatteryUnrestricted}" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Sin límite de batería" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="Evita que el ahorro de batería corte la conexión." />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Más -->
+            <TextBlock Classes="overline" Text="MÁS" />
+            <Button Classes="row" Click="OnOpenModeration">
+                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                    <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource CardAltBrush}">
+                        <ctl:Icon Data="{StaticResource Icon.Shield}" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource MutedBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Moderación" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" Text="Bloquear a quien abuse de los efectos." />
+                    </StackPanel>
+                    <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
+                              Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+            <Button Classes="row" Click="OnOpenLog">
+                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                    <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource CardAltBrush}">
+                        <ctl:Icon Data="{StaticResource Icon.Bug}" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource MutedBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Registro técnico" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" Text="Todo lo que pasa, por si algo falla." />
+                    </StackPanel>
+                    <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
+                              Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+
+            <!-- Actualizaciones y acerca de -->
+            <TextBlock Classes="overline" Text="HIVESHOCK" />
+            <Border Classes="card" DataContext="{Binding About}" x:DataType="vm:AboutViewModel">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <Image Source="avares://HiveShock.Mobile/Assets/app.png" Width="56" Height="56" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="h2" Text="{Binding AppName}" />
+                            <TextBlock Classes="caption" Text="{Binding VersionLabel}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding UpdateText}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Content="Buscar versión nueva" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Command="{Binding CheckUpdateCommand}" IsEnabled="{Binding !Checking}" />
+                        <Button Grid.Column="1" Classes="primary" Content="Descargar" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center" IsVisible="{Binding UpdateAvailable}"
+                                Command="{Binding OpenUpdateCommand}" />
+                    </Grid>
+                    <Border Classes="divider" Margin="0" />
+                    <TextBlock Classes="caption" Text="Hecho por Yafel. Si HiveShock te sirve en el directo, un café en Ko-fi ayuda a seguir (no es obligatorio)." />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Content="Web" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Command="{Binding OpenWebsiteCommand}" />
+                        <Button Grid.Column="1" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Command="{Binding OpenKofiCommand}">
+                            <StackPanel Classes="btn">
+                                <ctl:Icon Data="{StaticResource Icon.Heart}" />
+                                <TextBlock Text="Invitar un café" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

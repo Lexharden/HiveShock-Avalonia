@@ -4,16 +4,18 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Hosting;
-using HiveShock.Live;
 using HiveShock.Logging;
+using HiveShock.Mobile.Services;
 
 namespace HiveShock.Mobile.ViewModels;
 
-public sealed class ProfileItem
+public sealed partial class ProfileItem : ObservableObject
 {
     public required string Id { get; init; }
     public required string Title { get; init; }
-    public bool IsSelected { get; init; }
+    public string Description { get; init; } = "";
+
+    [ObservableProperty] private bool _isSelected;
 }
 
 public sealed class EffectItem
@@ -22,455 +24,231 @@ public sealed class EffectItem
     public required string Display { get; init; }
 }
 
+/// <summary>
+/// Estado de toda la app móvil: el puente, el juego, las reglas (regalos, eventos, Twitch) y su guardado automático.
+/// El directo (conectar, pausa, contador, feed) está en <c>MainViewModel.Live.cs</c> y las cuentas en
+/// <c>MainViewModel.Accounts.cs</c>.
+/// </summary>
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
-    private const int MaxActivity = 40;
-    private readonly List<string> _activity = [];
-    private CancellationTokenSource? _twitchCts;
-    private bool _busy;
+    /// <summary>Espera tras el último cambio antes de guardar: escribir un nombre no guarda en cada tecla.</summary>
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(800);
+    private static readonly TimeSpan ToastTime = TimeSpan.FromSeconds(3.5);
+
+    private readonly DispatcherTimer _saveTimer;
+    private readonly DispatcherTimer _hostTimer;
+    private readonly DispatcherTimer _toastTimer;
+    private GiftFileEditor? _editor;
+    private bool _savePending;
+
+    /// <summary>Lo guardado (o cargado) por última vez: si las reglas en pantalla dan lo mismo, no se escribe.</summary>
+    private string _savedJson = "";
 
     public MainViewModel()
     {
         Runtime = MobileHost.Runtime;
+        Prefs = MobilePreferences.Load();
+        _saveTimer = new DispatcherTimer { Interval = SaveDelay };
+        _saveTimer.Tick += (_, _) =>
+        {
+            _saveTimer.Stop();
+            SaveNow();
+        };
+        _hostTimer = new DispatcherTimer { Interval = SaveDelay };
+        _hostTimer.Tick += (_, _) =>
+        {
+            _hostTimer.Stop();
+            SaveHost();
+        };
+        _toastTimer = new DispatcherTimer { Interval = ToastTime };
+        _toastTimer.Tick += (_, _) =>
+        {
+            _toastTimer.Stop();
+            ToastVisible = false;
+        };
+
         Gifts = new GiftsMapViewModel(this);
         Events = new EventsMapViewModel(this);
         Profile = new ProfileEditorViewModel(this);
-        About = new AboutViewModel();
-        GameHost = Runtime.Options.GameHost;
-        TikTokUser = Runtime.Options.TikTokUniqueId;
-        TikTokEnabled = Runtime.Options.TikTokEnabled;
-        TwitchEnabled = Runtime.Options.TwitchEnabled;
+        About = new AboutViewModel(Prefs);
+        Moderation = new ModerationViewModel(Runtime.Guard);
+
+        _gameHost = Runtime.Options.GameHost;
+        _tikTokUser = Runtime.Options.TikTokUniqueId;
+        _tikTokEnabled = Runtime.Options.TikTokEnabled;
+        _twitchEnabled = Runtime.Options.TwitchEnabled;
+        _isDryRun = Runtime.Options.DryRun;
+        _rulesSection = string.IsNullOrWhiteSpace(Prefs.RulesSection) ? "gifts" : Prefs.RulesSection;
+
         RefreshProfiles();
         RefreshEffects();
+        ConfigureCounter();
         ReloadMappings();
         Profile.Load();
         RefreshTwitchAccount();
-        RefreshStatus();
-        Runtime.Ports.Changed += OnPortsChanged;
-        Runtime.Goals.Changed += OnGoalsChanged;
+        RefreshBackground();
+        InitLive();
+
         BridgeLog.Logged += OnLogged;
         BridgeLog.Init();
         BridgeLog.Info($"Android · {Runtime.Profile.DisplayName}");
-        AppendActivity($"Perfil {Runtime.Profile.DisplayName}");
+        _ = About.CheckOnStartAsync();
     }
 
     public BridgeRuntime Runtime { get; }
+    public MobilePreferences Prefs { get; }
     public GiftsMapViewModel Gifts { get; }
     public EventsMapViewModel Events { get; }
     public ProfileEditorViewModel Profile { get; }
     public AboutViewModel About { get; }
+    public ModerationViewModel Moderation { get; }
 
     public ObservableCollection<ProfileItem> Profiles { get; } = [];
     public ObservableCollection<EffectItem> Effects { get; } = [];
 
-    [ObservableProperty] private string _pageKey = "home";
-
     [ObservableProperty] private string _gameHost = "";
-    [ObservableProperty] private string _tikTokUser = "";
-    [ObservableProperty] private bool _tikTokEnabled = true;
-    [ObservableProperty] private bool _twitchEnabled = true;
-    [ObservableProperty] private string _twitchAccount = "Sin cuenta";
-    [ObservableProperty] private string _statusText = "Listo";
-    [ObservableProperty] private string _connectLabel = "Conectar";
-    [ObservableProperty] private bool _isLive;
-    [ObservableProperty] private bool _isRunning;
-    [ObservableProperty] private bool _canEdit = true;
-    [ObservableProperty] private bool _canConnect = true;
-    [ObservableProperty] private string _activityText = "";
-    [ObservableProperty] private EffectItem? _selectedEffect;
-    [ObservableProperty] private bool _twitchCodeVisible;
-    [ObservableProperty] private string _twitchDeviceCode = "";
-    [ObservableProperty] private string _twitchDeviceHint = "";
+    [ObservableProperty] private string _saveState = "";
+    [ObservableProperty] private string _toastText = "";
+    [ObservableProperty] private bool _toastVisible;
+    [ObservableProperty] private bool _toastIsError;
 
-    public bool IsHomeNav => PageKey == "home";
-    public bool IsGiftsNav => PageKey == "gifts";
-    public bool IsEventsNav => PageKey == "events";
-    public bool IsProfileNav => PageKey == "profile";
-    public bool IsTwitchNav => PageKey == "twitch";
-    public bool IsAboutNav => PageKey == "about";
+    /// <summary>Sección abierta en Reglas: gifts, events, goals, chat o twitch.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGiftsSection), nameof(IsEventsSection), nameof(IsGoalsSection),
+        nameof(IsChatSection), nameof(IsTwitchSection))]
+    private string _rulesSection = "gifts";
 
-    private GiftFileEditor? _editor;
+    public bool IsGiftsSection { get => RulesSection == "gifts"; set { if (value) RulesSection = "gifts"; } }
+    public bool IsEventsSection { get => RulesSection == "events"; set { if (value) RulesSection = "events"; } }
+    public bool IsGoalsSection { get => RulesSection == "goals"; set { if (value) RulesSection = "goals"; } }
+    public bool IsChatSection { get => RulesSection == "chat"; set { if (value) RulesSection = "chat"; } }
+    public bool IsTwitchSection { get => RulesSection == "twitch"; set { if (value) RulesSection = "twitch"; } }
 
-    partial void OnPageKeyChanged(string value)
+    partial void OnRulesSectionChanged(string value)
     {
-        OnPropertyChanged(nameof(IsHomeNav));
-        OnPropertyChanged(nameof(IsGiftsNav));
-        OnPropertyChanged(nameof(IsEventsNav));
-        OnPropertyChanged(nameof(IsProfileNav));
-        OnPropertyChanged(nameof(IsTwitchNav));
-        OnPropertyChanged(nameof(IsAboutNav));
+        Prefs.RulesSection = value;
+        Prefs.Save();
     }
 
-    public void Log(string line) => AppendActivity(line);
+    public string GameName => Runtime.Profile.ShortDisplayName;
+
+    /// <summary>¿El juego está en este teléfono (127.0.0.1)?</summary>
+    public bool HostIsLocal => GameHost.Trim() is "" or "127.0.0.1" or "localhost";
+
+    partial void OnGameHostChanged(string value)
+    {
+        OnPropertyChanged(nameof(HostIsLocal));
+        OnPropertyChanged(nameof(GameChip));
+        _hostTimer.Stop();
+        _hostTimer.Start();
+    }
+
+    // ------------------------------------------------------------------ avisos
+
+    /// <summary>Aviso breve abajo de la pantalla (y en el feed).</summary>
+    public void Toast(string text, bool error = false)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        ToastText = text;
+        ToastIsError = error;
+        ToastVisible = true;
+        _toastTimer.Stop();
+        _toastTimer.Start();
+        Feed.Add(text, error ? ActivityKind.Error : ActivityKind.Info);
+    }
+
+    /// <summary>Compatibilidad con los editores: un mensaje para el usuario.</summary>
+    public void Log(string line) => Toast(line);
+
+    [RelayCommand]
+    private void HideToast() => ToastVisible = false;
+
+    // ------------------------------------------------------------------ juego y efectos
 
     /// <summary>Vuelve a leer todo lo que depende del perfil activo (tras cambiarlo, crearlo o borrarlo).</summary>
     public void OnProfileChanged()
     {
         RefreshProfiles();
         RefreshEffects();
+        ConfigureCounter();
         ReloadMappings();
         Profile.Load();
+        OnPropertyChanged(nameof(GameName));
+        OnPropertyChanged(nameof(GameChip));
+        NotifyGameCapabilities();
     }
 
     public bool EffectExists(string effectId) =>
         Effects.Any(e => string.Equals(e.Id, effectId, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Nombre para mostrar de un efecto; vacío = «Sin efecto».</summary>
+    public string EffectLabel(string? effectId)
+    {
+        if (string.IsNullOrWhiteSpace(effectId))
+        {
+            return "Sin efecto";
+        }
+
+        return Effects.FirstOrDefault(e => string.Equals(e.Id, effectId, StringComparison.OrdinalIgnoreCase))?.Display
+               ?? $"{effectId} (no existe en este juego)";
+    }
+
     public string DefaultEffectId()
     {
-        var heal = Effects.FirstOrDefault(e =>
-            string.Equals(e.Id, "heal", StringComparison.OrdinalIgnoreCase));
+        var heal = Effects.FirstOrDefault(e => string.Equals(e.Id, "heal", StringComparison.OrdinalIgnoreCase));
         if (heal != null)
         {
             return heal.Id;
         }
 
-        var impulse = Effects.FirstOrDefault(e =>
-            string.Equals(e.Id, "impulse", StringComparison.OrdinalIgnoreCase));
+        var impulse = Effects.FirstOrDefault(e => string.Equals(e.Id, "impulse", StringComparison.OrdinalIgnoreCase));
         return impulse?.Id ?? Effects.FirstOrDefault()?.Id ?? "";
-    }
-
-    public void ReloadMappings()
-    {
-        try
-        {
-            _editor = new GiftFileEditor(Runtime.GiftsPath);
-            _editor.Load();
-            Gifts.LoadFrom(_editor);
-            Events.LoadFrom(_editor);
-        }
-        catch (Exception ex)
-        {
-            AppendActivity(ex.Message);
-        }
-    }
-
-    public void SaveMappings()
-    {
-        try
-        {
-            _editor ??= new GiftFileEditor(Runtime.GiftsPath);
-            Gifts.ApplyTo(_editor);
-            Events.ApplyTo(_editor);
-            _editor.Save();
-            Runtime.ReloadGifts();
-            Events.RefreshGoalProgress();
-            AppendActivity("Mapeos guardados");
-        }
-        catch (Exception ex)
-        {
-            AppendActivity(ex.Message);
-        }
-    }
-
-    [RelayCommand]
-    private void NavHome() => PageKey = "home";
-
-    [RelayCommand]
-    private void NavGifts() => PageKey = "gifts";
-
-    [RelayCommand]
-    private void NavEvents() => PageKey = "events";
-
-    [RelayCommand]
-    private void NavProfile() => PageKey = "profile";
-
-    [RelayCommand]
-    private void NavTwitch() => PageKey = "twitch";
-
-    [RelayCommand]
-    private void NavAbout() => PageKey = "about";
-
-    partial void OnTikTokEnabledChanged(bool value)
-    {
-        if (_busy)
-        {
-            return;
-        }
-
-        try
-        {
-            Runtime.SetTikTokEnabled(value);
-        }
-        catch (Exception ex)
-        {
-            AppendActivity(ex.Message);
-        }
-    }
-
-    partial void OnTwitchEnabledChanged(bool value)
-    {
-        if (_busy)
-        {
-            return;
-        }
-
-        try
-        {
-            Runtime.SetTwitchEnabled(value);
-        }
-        catch (Exception ex)
-        {
-            AppendActivity(ex.Message);
-        }
     }
 
     [RelayCommand]
     private void SelectProfile(ProfileItem? item)
     {
-        if (item is null || Runtime.IsRunning)
+        if (item is null || item.IsSelected)
         {
+            return;
+        }
+
+        if (Runtime.IsRunning)
+        {
+            Toast("Detén el directo para cambiar de juego.", error: true);
             return;
         }
 
         try
         {
+            SaveNow();
             Runtime.SwitchProfile(item.Id);
             OnProfileChanged();
-            AppendActivity($"Juego: {Runtime.Profile.DisplayName}");
+            Toast($"Juego: {Runtime.Profile.DisplayName}");
         }
         catch (Exception ex)
         {
-            AppendActivity(ex.Message);
+            Toast(ex.Message, error: true);
         }
     }
 
     [RelayCommand]
+    private void UseThisPhone() => GameHost = "127.0.0.1";
+
     private void SaveHost()
     {
         try
         {
             Runtime.SaveGameHost(GameHost);
-            AppendActivity($"Juego {Runtime.Options.GameHost}:{Runtime.Options.GamePort}");
+            OnPropertyChanged(nameof(GameChip));
         }
         catch (Exception ex)
         {
-            AppendActivity(ex.Message);
-        }
-    }
-
-    [RelayCommand]
-    private async Task ConnectAsync()
-    {
-        if (Runtime.IsRunning)
-        {
-            await StopAsync().ConfigureAwait(true);
-            return;
-        }
-
-        _busy = true;
-        CanConnect = false;
-        StatusText = "Conectando…";
-        try
-        {
-            Runtime.SaveGameHost(GameHost);
-            if (TikTokEnabled)
-            {
-                var user = TikTokUser.Trim().TrimStart('@');
-                if (!string.IsNullOrWhiteSpace(user))
-                {
-                    Runtime.SaveChannel(user);
-                    TikTokUser = Runtime.Options.TikTokUniqueId;
-                }
-            }
-
-            Runtime.SetTikTokEnabled(TikTokEnabled);
-            Runtime.SetTwitchEnabled(TwitchEnabled);
-            await Runtime.StartAsync(BridgeRunMode.Live).ConfigureAwait(true);
-            StartKeepAlive();
-            _ = WatchAsync();
-            AppendActivity("Conectado · notificación en segundo plano");
-        }
-        catch (Exception ex)
-        {
-            AppendActivity(ex.Message);
-            StatusText = ex.Message;
-        }
-        finally
-        {
-            _busy = false;
-            RefreshStatus();
-        }
-    }
-
-    [RelayCommand]
-    private async Task SendEffectAsync()
-    {
-        if (SelectedEffect is null)
-        {
-            AppendActivity("Elige un efecto.");
-            return;
-        }
-
-        try
-        {
-            Runtime.SaveGameHost(GameHost);
-            await Runtime.SendEffectAsync(SelectedEffect.Id).ConfigureAwait(true);
-            AppendActivity($"Enviado {SelectedEffect.Display}");
-        }
-        catch (Exception ex)
-        {
-            AppendActivity(ex.Message);
-        }
-    }
-
-    [RelayCommand]
-    private async Task ConnectTwitchAsync()
-    {
-        _twitchCts?.Cancel();
-        _twitchCts = new CancellationTokenSource();
-        var ct = _twitchCts.Token;
-        try
-        {
-            var progress = new Progress<TwitchDeviceStart>(start =>
-            {
-                Dispatcher.UIThread.Post(() =>
-                {
-                    TwitchDeviceCode = start.UserCode;
-                    TwitchDeviceHint = start.VerificationUri;
-                    TwitchCodeVisible = true;
-                    try
-                    {
-                        MobileHost.OpenUrl(start.VerificationUri);
-                    }
-                    catch (Exception ex)
-                    {
-                        AppendActivity($"Navegador: {ex.Message}");
-                    }
-                });
-            });
-            await Runtime.LoginTwitchAsync(progress, ct).ConfigureAwait(true);
-            TwitchCodeVisible = false;
-            RefreshTwitchAccount();
-            AppendActivity($"Twitch {Runtime.Options.TwitchUserLogin}");
-        }
-        catch (OperationCanceledException)
-        {
-            TwitchCodeVisible = false;
-        }
-        catch (Exception ex)
-        {
-            TwitchCodeVisible = false;
-            AppendActivity(ex.Message);
-        }
-    }
-
-    [RelayCommand]
-    private void DisconnectTwitch()
-    {
-        Runtime.LogoutTwitch();
-        RefreshTwitchAccount();
-        AppendActivity("Twitch cerrado");
-    }
-
-    [RelayCommand]
-    private void OpenTwitchUrl()
-    {
-        if (string.IsNullOrWhiteSpace(TwitchDeviceHint))
-        {
-            return;
-        }
-
-        try
-        {
-            MobileHost.OpenUrl(TwitchDeviceHint);
-        }
-        catch (Exception ex)
-        {
-            AppendActivity(ex.Message);
-        }
-    }
-
-    [RelayCommand]
-    private void CopyTwitchUrl()
-    {
-        if (string.IsNullOrWhiteSpace(TwitchDeviceHint))
-        {
-            return;
-        }
-
-        MobileHost.CopyText(TwitchDeviceHint);
-        AppendActivity("URL de Twitch copiada");
-    }
-
-    [RelayCommand]
-    private void CopyTwitchCode()
-    {
-        if (string.IsNullOrWhiteSpace(TwitchDeviceCode))
-        {
-            return;
-        }
-
-        MobileHost.CopyText(TwitchDeviceCode);
-        AppendActivity("Código Twitch copiado");
-    }
-
-    [RelayCommand]
-    private void CancelTwitch()
-    {
-        _twitchCts?.Cancel();
-        TwitchCodeVisible = false;
-    }
-
-    public void Dispose()
-    {
-        Runtime.Ports.Changed -= OnPortsChanged;
-        Runtime.Goals.Changed -= OnGoalsChanged;
-        BridgeLog.Logged -= OnLogged;
-        _twitchCts?.Cancel();
-        _twitchCts?.Dispose();
-    }
-
-    private async Task StopAsync()
-    {
-        StopKeepAlive();
-        try
-        {
-            await Runtime.StopAsync().ConfigureAwait(true);
-        }
-        catch (OperationCanceledException)
-        {
-            // disconnect
-        }
-
-        RefreshStatus();
-    }
-
-    private async Task WatchAsync()
-    {
-        try
-        {
-            await Runtime.WaitUntilStoppedAsync().ConfigureAwait(true);
-        }
-        catch (Exception ex)
-        {
-            BridgeLog.Warn($"Puente detenido con error: {ex.Message}");
-        }
-
-        StopKeepAlive();
-        Dispatcher.UIThread.Post(RefreshStatus);
-    }
-
-    private void StartKeepAlive()
-    {
-        try
-        {
-            MobileHost.StartKeepAlive();
-        }
-        catch (Exception ex)
-        {
-            AppendActivity($"Segundo plano: {ex.Message}");
-        }
-    }
-
-    private static void StopKeepAlive()
-    {
-        try
-        {
-            MobileHost.StopKeepAlive();
-        }
-        catch (Exception ex)
-        {
-            BridgeLog.Warn($"Servicio en segundo plano: {ex.Message}");
+            Toast(ex.Message, error: true);
         }
     }
 
@@ -483,6 +261,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             {
                 Id = p.Id,
                 Title = p.ShortDisplayName,
+                Description = p.Info.Description,
                 IsSelected = p.Id.Equals(Runtime.Profile.Id, StringComparison.OrdinalIgnoreCase),
             });
         }
@@ -498,65 +277,96 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         SelectedEffect = Effects.FirstOrDefault(e => e.Id == "heal") ?? Effects.FirstOrDefault();
         Events.NotifyEffects();
+        Gifts.NotifyEffects();
     }
 
-    private void RefreshTwitchAccount()
-    {
-        TwitchAccount = string.IsNullOrWhiteSpace(Runtime.Options.TwitchUserLogin)
-            ? "Sin cuenta"
-            : $"@{Runtime.Options.TwitchUserLogin}";
-    }
+    // ------------------------------------------------------------------ reglas: cargar y guardar solo
 
-    private void RefreshStatus()
+    public void ReloadMappings()
     {
-        var running = Runtime.IsRunning;
-        IsRunning = running;
-        CanEdit = !running;
-        CanConnect = true;
-        Profile.RefreshCanEdit();
-        IsLive = Runtime.Ports.AnyLive();
-        ConnectLabel = running ? "Detener" : "Conectar";
-        if (!running)
+        try
         {
-            StatusText = "Listo";
+            _savePending = false;
+            _saveTimer.Stop();
+            _editor = new GiftFileEditor(Runtime.GiftsPath);
+            _editor.Load();
+            Gifts.LoadFrom(_editor);
+            Events.LoadFrom(_editor);
+            _savedJson = Snapshot(_editor);
+            SaveState = "";
+        }
+        catch (Exception ex)
+        {
+            Toast(ex.Message, error: true);
+        }
+    }
+
+    /// <summary>Un editor cambió algo: se guarda solo poco después (sin botón «Guardar»).</summary>
+    public void ScheduleSave()
+    {
+        _savePending = true;
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    /// <summary>Guarda ya lo pendiente (al cambiar de juego, conectar o salir de la app).</summary>
+    public void SaveNow()
+    {
+        _saveTimer.Stop();
+        if (!_savePending)
+        {
             return;
         }
 
-        StatusText = IsLive
-            ? "En vivo"
-            : "Conectado";
-        var ports = Runtime.Ports.StatusSummary();
-        if (!string.IsNullOrWhiteSpace(ports))
+        _savePending = false;
+        try
         {
-            StatusText = ports;
+            _editor ??= new GiftFileEditor(Runtime.GiftsPath);
+            var json = Snapshot(_editor);
+            if (json == _savedJson)
+            {
+                // Un desplegable que se redibuja también avisa de «cambios»: si el resultado es el mismo, no se
+                // toca el archivo.
+                return;
+            }
+
+            _editor.Save();
+            _savedJson = json;
+            Runtime.ReloadGifts();
+            Events.RefreshGoalProgress();
+            SaveState = $"Guardado {DateTime.Now:HH:mm}";
+        }
+        catch (Exception ex)
+        {
+            SaveState = "No se pudo guardar";
+            Toast($"No se pudo guardar: {ex.Message}", error: true);
         }
     }
 
-    private void OnGoalsChanged(object? sender, EventArgs e) =>
-        Dispatcher.UIThread.Post(Events.RefreshGoalProgress);
-
-    private void OnPortsChanged() => Dispatcher.UIThread.Post(RefreshStatus);
-
-    private void OnLogged(LogEntry entry)
+    /// <summary>Las reglas en pantalla tal como quedarían en el archivo.</summary>
+    private string Snapshot(GiftFileEditor editor)
     {
-        Dispatcher.UIThread.Post(() => AppendActivity(entry.Message));
+        Gifts.ApplyTo(editor);
+        Events.ApplyTo(editor);
+        return editor.ToJson();
     }
 
-    private void AppendActivity(string line)
-    {
-        _activity.Insert(0, $"{DateTime.Now:HH:mm:ss}  {line}");
-        while (_activity.Count > MaxActivity)
-        {
-            _activity.RemoveAt(_activity.Count - 1);
-        }
+    /// <summary>La app pasa a segundo plano: nada pendiente se puede perder.</summary>
+    public void OnPaused() => SaveNow();
 
-        ActivityText = string.Join(Environment.NewLine, _activity);
+    /// <summary>La app vuelve a primer plano: los permisos pudieron cambiar en Ajustes del sistema.</summary>
+    public void OnResumed()
+    {
+        RefreshBackground();
+        RefreshStatus();
     }
 
-    [RelayCommand]
-    private void ClearActivity()
+    public void Dispose()
     {
-        _activity.Clear();
-        ActivityText = "";
+        SaveNow();
+        DisposeLive();
+        BridgeLog.Logged -= OnLogged;
+        _twitchCts?.Cancel();
+        _twitchCts?.Dispose();
     }
 }

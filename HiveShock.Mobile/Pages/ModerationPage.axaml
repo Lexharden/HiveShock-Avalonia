@@ -1,0 +1,72 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.ModerationPage"
+             x:DataType="vm:ModerationViewModel"
+             Header="Moderación">
+    <ScrollViewer>
+        <StackPanel Margin="16,12,16,32">
+            <TextBlock Classes="caption" Margin="0,0,0,12"
+                       Text="Los bloqueados siguen viendo tu directo, pero sus regalos, comandos y canjes no hacen nada en el juego." />
+
+            <TextBlock Classes="overline" Text="ÚLTIMOS QUE ACTIVARON ALGO" />
+            <TextBlock Classes="caption" Margin="4,0,0,8" IsVisible="{Binding !HasRecent}"
+                       Text="Aquí aparecerá quién lanza efectos durante el directo." />
+            <ItemsControl ItemsSource="{Binding Recent}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RecentViewerRow">
+                        <Border Classes="card" Padding="12" Margin="0,0,0,8">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="ghost" Foreground="{DynamicResource DangerBrush}"
+                                        Content="Bloquear" IsVisible="{Binding CanBlock}"
+                                        Command="{Binding $parent[ContentPage].((vm:ModerationViewModel)DataContext).BlockCommand}"
+                                        CommandParameter="{Binding}" />
+                                <TextBlock DockPanel.Dock="Right" Text="Bloqueado" Classes="caption danger" VerticalAlignment="Center"
+                                           IsVisible="{Binding IsBlocked}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="caption" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="overline" Text="BLOQUEAR POR USUARIO" />
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Classes="seg" GroupName="BlockPlatform" Content="TikTok" IsChecked="{Binding !BlockOnTwitch}" />
+                        <RadioButton Classes="seg" GroupName="BlockPlatform" Content="Twitch" IsChecked="{Binding BlockOnTwitch}" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding HandleToBlock}" PlaceholderText="usuario, sin @" />
+                        <Button Grid.Column="1" Classes="danger" Content="Bloquear" Command="{Binding BlockHandleCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="overline" Text="{Binding BlockedTitle}" />
+            <TextBlock Classes="caption" Margin="4,0,0,8" IsVisible="{Binding !HasBlocked}" Text="Nadie bloqueado." />
+            <ItemsControl ItemsSource="{Binding Blocked}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:BlockedRow">
+                        <Border Classes="card" Padding="12" Margin="0,0,0,8">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="ghost" Content="Desbloquear"
+                                        Command="{Binding $parent[ContentPage].((vm:ModerationViewModel)DataContext).UnblockCommand}"
+                                        CommandParameter="{Binding}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="caption" Text="{Binding Detail}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</ContentPage>

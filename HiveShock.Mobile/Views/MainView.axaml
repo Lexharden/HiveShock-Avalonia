@@ -1,57 +1,68 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
-             xmlns:views="using:HiveShock.Mobile.Views"
+             xmlns:pages="using:HiveShock.Mobile.Pages"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Views.MainView"
-             x:DataType="vm:MainViewModel">
-    <DockPanel>
-        <Border DockPanel.Dock="Top" Padding="16,12" Background="#075BAA">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="HiveShock" FontSize="20" FontWeight="SemiBold" Foreground="#EBA00A" />
-                    <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="White" Margin="0,4,0,0" />
-                </StackPanel>
-                <Border Grid.Column="1" Background="#1F8A4C" CornerRadius="12" Padding="10,6"
-                        VerticalAlignment="Center" IsVisible="{Binding IsRunning}">
-                    <TextBlock Text="● EN VIVO" FontSize="12" FontWeight="SemiBold" Foreground="White" />
-                </Border>
-            </Grid>
-        </Border>
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource BgBrush}">
+    <!--
+        Navegación móvil de Avalonia 12: PageNavigationHost aplica los márgenes del sistema (borde a borde en
+        Android 15+) y lleva el botón «atrás» a la página activa. Cuatro pestañas abajo; cada una con su pila para
+        abrir detalles (editor de regalo, metas, moderación…) y volver.
+    -->
+    <Panel>
+        <PageNavigationHost>
+            <PageNavigationHost.Page>
+                <TabbedPage x:Name="Tabs" TabPlacement="Bottom" IsGestureEnabled="False">
+                    <NavigationPage x:Name="LiveNav" Header="Directo">
+                        <NavigationPage.Icon>
+                            <ctl:Icon Data="{StaticResource Icon.Activity}" Size="22" />
+                        </NavigationPage.Icon>
+                    </NavigationPage>
+                    <NavigationPage x:Name="RulesNav" Header="Reglas">
+                        <NavigationPage.Icon>
+                            <ctl:Icon Data="{StaticResource Icon.Gift}" Size="22" />
+                        </NavigationPage.Icon>
+                    </NavigationPage>
+                    <NavigationPage x:Name="GameNav" Header="Juego">
+                        <NavigationPage.Icon>
+                            <ctl:Icon Data="{StaticResource Icon.Gamepad}" Size="22" />
+                        </NavigationPage.Icon>
+                    </NavigationPage>
+                    <NavigationPage x:Name="SettingsNav" Header="Ajustes">
+                        <NavigationPage.Icon>
+                            <ctl:Icon Data="{StaticResource Icon.Sliders}" Size="22" />
+                        </NavigationPage.Icon>
+                    </NavigationPage>
+                </TabbedPage>
+            </PageNavigationHost.Page>
+        </PageNavigationHost>
 
-        <Border DockPanel.Dock="Bottom" Background="#12202E" Padding="4,6">
-            <UniformGrid Columns="6">
-                <Button Classes="navTab" Classes.active="{Binding IsHomeNav}"
-                        Content="Inicio" Command="{Binding NavHomeCommand}" />
-                <Button Classes="navTab" Classes.active="{Binding IsGiftsNav}"
-                        Content="Regalos" Command="{Binding NavGiftsCommand}" />
-                <Button Classes="navTab" Classes.active="{Binding IsEventsNav}"
-                        Content="Eventos" Command="{Binding NavEventsCommand}" />
-                <Button Classes="navTab" Classes.active="{Binding IsProfileNav}"
-                        Content="Perfil" Command="{Binding NavProfileCommand}" />
-                <Button Classes="navTab" Classes.active="{Binding IsTwitchNav}"
-                        Content="Twitch" Command="{Binding NavTwitchCommand}" />
-                <Button Classes="navTab" Classes.active="{Binding IsAboutNav}"
-                        Content="Acerca" Command="{Binding NavAboutCommand}" />
-            </UniformGrid>
+        <!-- Aviso breve (guardado, errores, acciones). Encima de las pestañas, sin bloquear el resto. -->
+        <Border VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Margin="16,0,16,96"
+                CornerRadius="14" Padding="16,12" IsVisible="{Binding ToastVisible}"
+                Background="{DynamicResource CardAltBrush}" BorderThickness="1"
+                BorderBrush="{DynamicResource StrongBorderBrush}"
+                Classes.error="{Binding ToastIsError}">
+            <Border.Styles>
+                <Style Selector="Border.error">
+                    <Setter Property="Background" Value="{DynamicResource DangerSubtleBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                </Style>
+            </Border.Styles>
+            <Border.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                </Transitions>
+            </Border.Transitions>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="icon" Width="32" Height="32" MinHeight="32"
+                        Command="{Binding HideToastCommand}" Margin="8,0,0,0">
+                    <ctl:Icon Data="{StaticResource Icon.Close}" Size="16" />
+                </Button>
+                <TextBlock Text="{Binding ToastText}" TextWrapping="Wrap" FontSize="14" VerticalAlignment="Center" />
+            </DockPanel>
         </Border>
-
-        <Panel>
-            <views:HomeView IsVisible="{Binding IsHomeNav}" />
-            <Panel IsVisible="{Binding IsGiftsNav}">
-                <views:GiftsMapView DataContext="{Binding Gifts}" />
-            </Panel>
-            <Panel IsVisible="{Binding IsEventsNav}">
-                <views:EventsMapView DataContext="{Binding Events}" />
-            </Panel>
-            <Panel IsVisible="{Binding IsProfileNav}">
-                <views:ProfileEditorView DataContext="{Binding Profile}" />
-            </Panel>
-            <Panel IsVisible="{Binding IsTwitchNav}">
-                <views:TwitchMapView DataContext="{Binding Events}" />
-            </Panel>
-            <Panel IsVisible="{Binding IsAboutNav}">
-                <views:AboutView DataContext="{Binding About}" />
-            </Panel>
-        </Panel>
-    </DockPanel>
+    </Panel>
 </UserControl>

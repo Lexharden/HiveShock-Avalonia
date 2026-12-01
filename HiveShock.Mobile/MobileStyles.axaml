@@ -1,14 +1,13 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Punto de entrada del aspecto móvil: tokens e iconos, tema Fluent y estilos propios (en ese orden). -->
     <Styles.Resources>
-        <SolidColorBrush x:Key="BrandGoldBrush" Color="#EBA00A" />
-        <SolidColorBrush x:Key="BrandBlueBrush" Color="#075BAA" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#9AA4B2" />
-        <SolidColorBrush x:Key="TextBrush" Color="#F2F4F7" />
-        <SolidColorBrush x:Key="CardBrush" Color="#1A2330" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#075BAA" />
-        <SolidColorBrush x:Key="AccentForegroundBrush" Color="White" />
-        <SolidColorBrush x:Key="LiveBrush" Color="#1F8A4C" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://HiveShock.Mobile/Theme/Tokens.axaml" />
+                <ResourceInclude Source="avares://HiveShock.Mobile/Theme/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Styles.Resources>
     <FluentTheme />
     <StyleInclude Source="avares://HiveShock.Mobile/Controls.axaml" />

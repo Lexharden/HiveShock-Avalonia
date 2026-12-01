@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.Rules.GiftsSection"
+             x:DataType="vm:GiftsMapViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="16,6,16,24">
+            <TextBlock Classes="caption" Margin="0,0,0,12"
+                       Text="Qué pasa en el juego cuando llega cada regalo de TikTok. Los cambios se guardan solos." />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,0,0,12">
+                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Command="{Binding OpenCatalogCommand}">
+                    <StackPanel Classes="btn">
+                        <ctl:Icon Data="{StaticResource Icon.Search}" />
+                        <TextBlock Text="Del catálogo" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Command="{Binding NewGiftCommand}">
+                    <StackPanel Classes="btn">
+                        <ctl:Icon Data="{StaticResource Icon.Plus}" />
+                        <TextBlock Text="Escribirlo" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <Border Classes="callout" IsVisible="{Binding CanUndoDelete}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="ghost" Content="Deshacer" Command="{Binding UndoDeleteCommand}" />
+                    <TextBlock Classes="body" VerticalAlignment="Center" Text="{Binding UndoText}" />
+                </DockPanel>
+            </Border>
+            <Border Classes="callout warn" IsVisible="{Binding HasMissing}">
+                <TextBlock Classes="body"
+                           Text="Algunos regalos apuntan a un efecto que este juego no tiene (marcados en amarillo). Ábrelos y elige otro." />
+            </Border>
+
+            <StackPanel IsVisible="{Binding IsEmpty}" Margin="0,24" Spacing="8" HorizontalAlignment="Center">
+                <ctl:Icon Data="{StaticResource Icon.Gift}" Size="40" Foreground="{DynamicResource FaintBrush}" HorizontalAlignment="Center" />
+                <TextBlock Classes="h2" Text="Aún no hay regalos" HorizontalAlignment="Center" />
+                <TextBlock Classes="caption" TextAlignment="Center" MaxWidth="280"
+                           Text="Añade uno desde el catálogo de TikTok y elige qué hace en el juego." />
+            </StackPanel>
+
+            <TextBlock Classes="overline" Text="{Binding CountText}" IsVisible="{Binding !IsEmpty}" />
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GiftMapRow">
+                        <Button Classes="row"
+                                Command="{Binding $parent[UserControl].((vm:GiftsMapViewModel)DataContext).EditCommand}"
+                                CommandParameter="{Binding}">
+                            <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
+                                <Border Width="48" Height="48" CornerRadius="10" Background="{DynamicResource CardAltBrush}">
+                                    <Panel>
+                                        <Image Source="{Binding Image}" Width="40" Height="40" IsVisible="{Binding HasImage}" />
+                                        <ctl:Icon Data="{StaticResource Icon.Gift}" Size="22" Foreground="{DynamicResource GoldTextBrush}"
+                                                  IsVisible="{Binding !HasImage}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Panel>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ctl:Icon Data="{StaticResource Icon.Warning}" Size="14" Foreground="{DynamicResource GoldTextBrush}"
+                                                  IsVisible="{Binding EffectMissing}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding EffectText}" FontSize="13" Foreground="{DynamicResource MutedBrush}"
+                                                   Classes.warn="{Binding EffectMissing}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource FaintBrush}"
+                                               IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
+                                          Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,6 +1,8 @@
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using HiveShock.Mobile.ViewModels;
 using HiveShock.Mobile.Views;
 
@@ -31,6 +33,14 @@ public partial class App : Avalonia.Application
             single.MainView = new MainView { DataContext = _main };
         }
 
+        // Al salir de la app se guarda lo pendiente; al volver se relee lo que pudo cambiar fuera (permisos).
+        if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime lifetime)
+        {
+            lifetime.Deactivated += (_, _) => _main?.OnPaused();
+            lifetime.Activated += (_, _) => _main?.OnResumed();
+        }
+
+        MainActivity.PermissionsChanged += () => Dispatcher.UIThread.Post(() => _main?.OnResumed());
         base.OnFrameworkInitializationCompleted();
     }
 }

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Logging;
+using HiveShock.Mobile.Services;
 using HiveShock.Updates;
 
 namespace HiveShock.Mobile.ViewModels;
@@ -15,12 +16,31 @@ public sealed partial class AboutViewModel : ObservableObject
     public string KoFiUrl => "https://ko-fi.com/yafel";
     public string VersionLabel => $"Versión {ReadVersion()}";
 
+    private static readonly TimeSpan AutoCheckEvery = TimeSpan.FromHours(20);
+
+    private readonly MobilePreferences _prefs;
     private UpdateService? _updates;
     private string _updateUrl = "";
+
+    public AboutViewModel(MobilePreferences prefs) => _prefs = prefs;
+
+    /// <summary>Al abrir la app, como mucho una vez al día y sin molestar: si hay versión nueva se avisa en Directo.</summary>
+    public async Task CheckOnStartAsync()
+    {
+        if (DateTime.UtcNow - _prefs.LastUpdateCheckUtc < AutoCheckEvery)
+        {
+            return;
+        }
+
+        _prefs.LastUpdateCheckUtc = DateTime.UtcNow;
+        _prefs.Save();
+        await CheckUpdateAsync().ConfigureAwait(true);
+    }
 
     [ObservableProperty] private string _updateText = "Comprueba si hay una versión nueva.";
     [ObservableProperty] private bool _updateAvailable;
     [ObservableProperty] private bool _checking;
+    [ObservableProperty] private string _newVersion = "";
 
     /// <summary>
     /// Solo avisa: en Android instalar es bajar el APK nuevo, así que se abre la página del release
@@ -46,6 +66,7 @@ public sealed partial class AboutViewModel : ObservableObject
                 _updateUrl = release.HtmlUrl;
                 UpdateAvailable = true;
                 UpdateText = $"Hay una versión nueva: {release.Version}";
+                NewVersion = release.Version;
             }
             else if (_updates.State == UpdateState.Failed)
             {

@@ -1,0 +1,45 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Pages.CatalogPage"
+             x:DataType="vm:GiftsMapViewModel"
+             Header="Catálogo de TikTok">
+    <DockPanel Margin="16,12,16,0">
+        <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+            <TextBox x:Name="Search" Text="{Binding CatalogSearch}" PlaceholderText="Buscar por nombre o id…">
+                <TextBox.InnerLeftContent>
+                    <ctl:Icon Data="{StaticResource Icon.Search}" Size="18" Margin="10,0,0,0"
+                              Foreground="{DynamicResource MutedBrush}" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+            <TextBlock Classes="caption" Text="{Binding CatalogStatus}" Margin="4,0,0,0" />
+        </StackPanel>
+        <!-- La lista es el único scroll de la página (sin listas dentro de listas). -->
+        <ListBox ItemsSource="{Binding CatalogPicks}" Background="Transparent" Padding="0,0,0,24">
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CatalogPick">
+                    <Button Classes="row"
+                            Command="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).PickCatalogCommand}"
+                            CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12">
+                            <Panel Width="44" Height="44">
+                                <Image Source="{Binding Image}" Width="40" Height="40" />
+                            </Panel>
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" FontSize="15" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding Price}" FontSize="13" Foreground="{DynamicResource GoldTextBrush}"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</ContentPage>
