@@ -5,7 +5,7 @@
           .\scripts\Bump-Version.ps1 patch
   -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'TikTokLive'">
-    <Version>3.5.0</Version>
+    <Version>3.6.0</Version>
     <InformationalVersion>$(Version)</InformationalVersion>
   </PropertyGroup>
 </Project>
