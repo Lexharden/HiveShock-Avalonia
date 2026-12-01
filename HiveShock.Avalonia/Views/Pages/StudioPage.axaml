@@ -282,7 +282,31 @@
                                                 <TextBox Text="{Binding WebOverlayPortText}" Width="90" />
                                                 <Button Classes="secondary" Margin="0" Content="Aplicar" Command="{Binding ApplyWebCommand}" />
                                             </StackPanel>
-                                            <TextBlock Classes="caption" Text="{Binding WebOverlayStatus}" />
+                                            <TextBlock Classes="caption" Text="{Binding WebOverlayStatus}" TextWrapping="Wrap" />
+                                            <!-- Dominio propio: un registro DNS (p. ej. en Cloudflare, sin la nube) que apunta a 127.0.0.1. -->
+                                            <Border Classes="callout" Padding="12,10">
+                                                <StackPanel Spacing="6">
+                                                    <DockPanel>
+                                                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding WebOverlayUseDomain}"
+                                                                      OnContent="" OffContent="" MinWidth="0"
+                                                                      IsEnabled="{Binding WebOverlayDomainClean, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                        <StackPanel Spacing="2">
+                                                            <TextBlock Text="Copiar las direcciones con mi dominio" FontWeight="SemiBold" />
+                                                            <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                                       Text="En vez de 127.0.0.1. El dominio debe apuntar a este equipo (registro A a 127.0.0.1; en Cloudflare, con la nube en gris)." />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBox Classes="mono" Text="{Binding WebOverlayDomain}" PlaceholderText="hiveshock.midominio.com" />
+                                                        <Button Grid.Column="1" Classes="secondary" Margin="6,0,0,0" Content="Comprobar"
+                                                                Command="{Binding CheckDomainCommand}" IsEnabled="{Binding !CheckingDomain}"
+                                                                ToolTip.Tip="Mira a qué IP apunta el dominio" />
+                                                    </Grid>
+                                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding WebOverlayDomainStatus}"
+                                                               IsVisible="{Binding WebOverlayDomainStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                               Classes.ok="{Binding WebOverlayDomainOk}" Classes.warn="{Binding WebOverlayDomainWarn}" />
+                                                </StackPanel>
+                                            </Border>
                                             <StackPanel IsVisible="{Binding WebOverlayRunning}" Spacing="6">
                                                 <Grid ColumnDefinitions="80,*,Auto">
                                                     <TextBlock Classes="fieldLabel" Text="Alertas" Margin="0" VerticalAlignment="Center" />

@@ -179,6 +179,13 @@
     <Style Selector="Border.pill.ok > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource StatusOkBrush}" />
     </Style>
+    <!-- Texto de estado: correcto (verde) o aviso (dorado). -->
+    <Style Selector="TextBlock.ok">
+        <Setter Property="Foreground" Value="{DynamicResource StatusOkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.warn">
+        <Setter Property="Foreground" Value="{DynamicResource GoldTextBrush}" />
+    </Style>
     <!-- Separador fino. -->
     <Style Selector="Border.divider">
         <Setter Property="Height" Value="1" />
