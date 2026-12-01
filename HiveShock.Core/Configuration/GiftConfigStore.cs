@@ -490,7 +490,12 @@ public sealed class GiftConfigStore
             var min = row.TryGetProperty("min", out var minEl) && minEl.TryGetInt32(out var minV)
                 ? Math.Max(1, minV)
                 : 1;
-            list.Add(new BitsBracket { Min = min, Effect = plan.EffectId, Plan = plan });
+            list.Add(new BitsBracket
+            {
+                Min = min, Effect = plan.EffectId, Plan = plan,
+                OverlayName = HiveShock.Overlays.OverlayNames.Clean(GetString(row, "overlayName")),
+                ShowInOverlay = ShownInOverlay(row),
+            });
         }
 
         return list;
@@ -520,7 +525,12 @@ public sealed class GiftConfigStore
                 continue;
             }
 
-            list.Add(new TwitchRewardRule { RewardId = rewardId, Title = title, Effect = plan.EffectId, Plan = plan });
+            list.Add(new TwitchRewardRule
+            {
+                RewardId = rewardId, Title = title, Effect = plan.EffectId, Plan = plan,
+                OverlayName = HiveShock.Overlays.OverlayNames.Clean(GetString(row, "overlayName")),
+                ShowInOverlay = ShownInOverlay(row),
+            });
         }
 
         return list;
@@ -731,6 +741,10 @@ public sealed class GiftConfigStore
         };
         return Math.Clamp(n, 0, 3600);
     }
+
+    /// <summary><c>"overlay": false</c> la saca de la tabla de efectos; sin el campo (o con otro valor), sale.</summary>
+    private static bool ShownInOverlay(JsonElement row) =>
+        !(row.TryGetProperty("overlay", out var v) && v.ValueKind == JsonValueKind.False);
 
     private static string? GetString(JsonElement el, string name)
     {

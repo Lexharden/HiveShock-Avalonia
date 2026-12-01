@@ -202,6 +202,8 @@ public sealed class GiftFileEditor
                         Min = Math.Max(1, ReadInt(bit, "min") ?? 1),
                         Effect = bitEffect,
                         MoreSteps = bitMore,
+                        OverlayName = HiveShock.Overlays.OverlayNames.Clean(ReadText(bit, "overlayName")),
+                        ShowInOverlay = ReadBoolOr(bit, "overlay", true),
                     });
                 }
             }
@@ -223,6 +225,8 @@ public sealed class GiftFileEditor
                         Title = ReadText(reward, "title"),
                         Effect = rewardEffect,
                         MoreSteps = rewardMore,
+                        OverlayName = HiveShock.Overlays.OverlayNames.Clean(ReadText(reward, "overlayName")),
+                        ShowInOverlay = ReadBoolOr(reward, "overlay", true),
                     });
                 }
             }
@@ -343,6 +347,7 @@ public sealed class GiftFileEditor
 
             var bitNode = new JsonObject { ["min"] = bit.Min };
             WriteEffects(bitNode, bit.Effect, bit.MoreSteps);
+            WriteOverlay(bitNode, bit.OverlayName, bit.ShowInOverlay);
             bitsArr.Add(bitNode);
         }
 
@@ -361,6 +366,7 @@ public sealed class GiftFileEditor
 
             var rewardNode = new JsonObject { ["rewardId"] = rewardId, ["title"] = title };
             WriteEffects(rewardNode, reward.Effect, reward.MoreSteps);
+            WriteOverlay(rewardNode, reward.OverlayName, reward.ShowInOverlay);
             rewardsArr.Add(rewardNode);
         }
 
@@ -557,6 +563,24 @@ public sealed class GiftFileEditor
     }
 
     private static int ClampWaitSec(int value) => Math.Clamp(value, 0, 3600);
+
+    /// <summary>
+    /// Cómo sale en los overlays de Twitch: <c>overlayName</c> solo si tiene nombre propio y <c>"overlay": false</c>
+    /// solo si está oculto (lo normal no ensucia el JSON).
+    /// </summary>
+    private static void WriteOverlay(JsonObject node, string? overlayName, bool show)
+    {
+        var name = HiveShock.Overlays.OverlayNames.Clean(overlayName);
+        if (name.Length > 0)
+        {
+            node["overlayName"] = name;
+        }
+
+        if (!show)
+        {
+            node["overlay"] = false;
+        }
+    }
 
     /// <summary>Texto de una clave; vacío si falta o no es texto (un archivo editado a mano no debe romper la carga).</summary>
     private static string ReadText(JsonObject obj, string key) =>

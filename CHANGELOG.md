@@ -4,6 +4,12 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Tú decides qué dice «Bits y efectos»
+* **Nombre propio en el overlay:** cada regla de bits y cada recompensa (página Twitch) tiene **«Nombre en el overlay»**: lo que se lee en la tabla «Bits y efectos» y en la alerta, p. ej. «500+ → Zombi sorpresa» en vez del nombre técnico del efecto. Vacío = el nombre del efecto, como hasta ahora. Hasta 40 letras.
+* **Elige qué filas salen:** el interruptor **«En el overlay de OBS»** quita una regla de la tabla sin desactivarla: sigue lanzando su efecto en el juego. En la lista se ve marcada como «Oculto en OBS».
+* Si un cheer llega a un tramo oculto, la tabla no ilumina por error el tramo de debajo.
+* También en la app Android (Reglas → Twitch), debajo de cada regla de bits y recompensa.
+
 ## [3.5.0] - 2026-12-01
 
 ### Panel de Twitch a tu medida

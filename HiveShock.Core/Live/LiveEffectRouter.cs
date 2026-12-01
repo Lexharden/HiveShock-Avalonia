@@ -301,7 +301,7 @@ public sealed class LiveEffectRouter : IDisposable
         // La alerta y el panel de bits salen siempre, tenga o no efecto en este juego (como los seguidores); si lo
         // tiene, la alerta dice cuál.
         _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Bits, viewer, bits, null, message,
-            HiveShock.Overlays.TwitchEffectMenu.Label(match?.EffectivePlan, _effects));
+            HiveShock.Overlays.TwitchEffectMenu.Name(match?.OverlayName, match?.EffectivePlan, _effects));
         if (match == null)
         {
             return;
@@ -353,7 +353,7 @@ public sealed class LiveEffectRouter : IDisposable
 
         // Alerta y panel de canjes: cualquier recompensa, también las que no tienen efecto en HiveShock.
         _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Redeem, user, redemption.Cost, title, redemption.UserInput,
-            HiveShock.Overlays.TwitchEffectMenu.Label(rule?.EffectivePlan, _effects));
+            HiveShock.Overlays.TwitchEffectMenu.Name(rule?.OverlayName, rule?.EffectivePlan, _effects));
         if (rule == null || rule.EffectivePlan.IsEmpty)
         {
             // Una recompensa sin efecto en HiveShock (p. ej. «Hidratarse») es normal: se anota una vez por recompensa.

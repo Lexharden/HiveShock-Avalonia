@@ -51,6 +51,9 @@ public sealed class TwitchBoardView : Grid
     // Rotación de la tabla de efectos (como el panel de regalos): todas las filas, la página a la vista y su temporizador.
     private readonly DispatcherTimer _menuTimer = new();
     private IReadOnlyList<TwitchMenuItem> _menuAll = [];
+
+    /// <summary>Todas las filas, también las ocultas: para saber qué tramo activa un cheer.</summary>
+    private IReadOnlyList<TwitchMenuItem> _menuRaw = [];
     private int _menuPage;
     private string _menuSig = "";
     private StackPanel? _menuList;
@@ -172,7 +175,8 @@ public sealed class TwitchBoardView : Grid
         _menuList = null;
         _menuProgress = null;
         _menuFill = null;
-        _menuAll = TwitchEffectMenu.Filtered(st.Menu ?? [], d);
+        _menuRaw = st.Menu ?? [];
+        _menuAll = TwitchEffectMenu.Filtered(_menuRaw, d);
         // Si cambian las filas o cómo se reparten, se vuelve a la primera página.
         var sig = string.Join("\n", _menuAll) + "|" + d.MenuCount + "|" + d.MenuRotate;
         if (sig != _menuSig)
@@ -577,8 +581,9 @@ public sealed class TwitchBoardView : Grid
     /// </summary>
     public void Flash(TwitchMenuHit hit)
     {
-        var match = TwitchEffectMenu.Match(_menuAll, hit.Kind, hit.Amount, hit.Title);
-        if (match == null)
+        // Se busca entre todas: si la que activa está oculta (o no entra en la tabla), no se ilumina otra.
+        var match = TwitchEffectMenu.Match(_menuRaw, hit.Kind, hit.Amount, hit.Title);
+        if (match == null || !_menuAll.Contains(match))
         {
             return;
         }

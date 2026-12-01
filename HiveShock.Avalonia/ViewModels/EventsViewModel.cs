@@ -229,6 +229,8 @@ public sealed partial class EventsViewModel : ViewModelBase
             {
                 MinText = Math.Max(1, bit.Min).ToString(),
                 Effect = bit.Effect,
+                OverlayName = bit.OverlayName,
+                ShowInOverlay = bit.ShowInOverlay,
             };
             row.AttachSteps(NewSteps(bit.MoreSteps));
             TwitchBits.Add(row);
@@ -240,6 +242,8 @@ public sealed partial class EventsViewModel : ViewModelBase
         foreach (var reward in editor.TwitchRewards)
         {
             var row = NewRewardRow(reward.RewardId, reward.Title, reward.Effect);
+            row.OverlayName = reward.OverlayName;
+            row.ShowInOverlay = reward.ShowInOverlay;
             row.AttachSteps(NewSteps(reward.MoreSteps));
             TwitchRewards.Add(row);
         }
@@ -308,6 +312,8 @@ public sealed partial class EventsViewModel : ViewModelBase
                 Min = min,
                 Effect = bit.Effect ?? "",
                 MoreSteps = bit.Steps?.Model.ToList() ?? [],
+                OverlayName = bit.OverlayName ?? "",
+                ShowInOverlay = bit.ShowInOverlay,
             });
         }
 
@@ -320,6 +326,8 @@ public sealed partial class EventsViewModel : ViewModelBase
                 Title = reward.Title ?? "",
                 Effect = reward.Effect ?? "",
                 MoreSteps = reward.Steps?.Model.ToList() ?? [],
+                OverlayName = reward.OverlayName ?? "",
+                ShowInOverlay = reward.ShowInOverlay,
             });
         }
     }

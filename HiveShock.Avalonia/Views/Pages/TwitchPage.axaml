@@ -266,11 +266,17 @@
                                                         IsVisible="{Binding HasExtraSteps}">
                                                     <TextBlock Text="{Binding StepSummary}" />
                                                 </Border>
+                                                <Border DockPanel.Dock="Right" Classes="pill" Margin="8,0,0,0" IsVisible="{Binding !ShowInOverlay}"
+                                                        ToolTip.Tip="No sale en la tabla «Bits y efectos» del panel de Twitch">
+                                                    <TextBlock Text="Oculto en OBS" />
+                                                </Border>
                                                 <StackPanel Spacing="2">
                                                     <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
                                                         <Run Text="Desde " Foreground="{DynamicResource FaintBrush}" />
                                                         <Run Text="{Binding MinText}" />
                                                         <Run Text=" bits" Foreground="{DynamicResource FaintBrush}" />
+                                                        <Run Text="  " />
+                                                        <Run Text="{Binding OverlayNameText}" Foreground="{DynamicResource AccentBrush}" FontWeight="Normal" />
                                                     </TextBlock>
                                                     <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis">
                                                         <TextBlock.Text>
@@ -322,6 +328,24 @@
                                         </StackPanel>
                                     </Grid>
                                     <ctl:StepListEditor DataContext="{Binding Steps}" Margin="0,6,0,0" />
+                                    <Border Classes="section" Padding="14,12" Margin="0,14,0,0">
+                                        <StackPanel Spacing="8">
+                                            <DockPanel>
+                                                <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="" OffContent="" MinWidth="0" />
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="En el overlay de OBS" FontWeight="SemiBold" />
+                                                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                               Text="Sale en la tabla «Bits y efectos» del panel de Twitch. Apagado, el tramo sigue funcionando pero no se enseña." />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <StackPanel Classes="field" Margin="0">
+                                                <TextBlock Classes="fieldLabel" Text="Nombre en el overlay" />
+                                                <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Vacío = el nombre del efecto" />
+                                                <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                           Text="Lo que se lee en la tabla «Bits y efectos» y en la alerta, p. ej. «Zombi sorpresa». La alerta lo usa aunque la fila esté oculta." />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
                                 </StackPanel>
                             </ScrollViewer>
                         </Panel>
@@ -448,6 +472,10 @@
                                                             ToolTip.Tip="Creada desde HiveShock: devuelve los puntos si el efecto no llega y se pausa sola.">
                                                         <TextBlock Text="HiveShock" />
                                                     </Border>
+                                                    <Border DockPanel.Dock="Right" Classes="pill" Margin="8,0,0,0" IsVisible="{Binding !ShowInOverlay}"
+                                                            ToolTip.Tip="No sale en la tabla «Bits y efectos» del panel de Twitch">
+                                                        <TextBlock Text="Oculto en OBS" />
+                                                    </Border>
                                                     <StackPanel Spacing="2">
                                                         <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
                                                             <Run Text="{Binding DisplayTitle}" />
@@ -531,6 +559,24 @@
                                                        Text="Sin elegirla de la lista se reconoce por el nombre: si la renombras en Twitch, cámbialo aquí también." />
                                         </StackPanel>
                                         <ctl:StepListEditor DataContext="{Binding Steps}" Margin="0,6,0,0" />
+                                        <Border Classes="section" Padding="14,12" Margin="0,14,0,0">
+                                            <StackPanel Spacing="8">
+                                                <DockPanel>
+                                                    <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="" OffContent="" MinWidth="0" />
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="En el overlay de OBS" FontWeight="SemiBold" />
+                                                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                                   Text="Sale en la tabla «Bits y efectos» del panel de Twitch. Apagado, la recompensa sigue funcionando pero no se enseña." />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <StackPanel Classes="field" Margin="0">
+                                                    <TextBlock Classes="fieldLabel" Text="Nombre en el overlay" />
+                                                    <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Vacío = el nombre del efecto" />
+                                                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                               Text="Lo que se lee en la tabla «Bits y efectos» y en la alerta, p. ej. «Zombi sorpresa». La alerta lo usa aunque la fila esté oculta." />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </ScrollViewer>
                             </Panel>

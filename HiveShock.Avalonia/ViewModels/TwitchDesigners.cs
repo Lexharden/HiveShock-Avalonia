@@ -460,8 +460,12 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         Preview = new TwitchBoardPreview(tally, d, Shell.Prefs, 1.5, NextVersion(), menu);
         MenuSummary = menuSample
             ? "Aún no tienes reglas de bits ni recompensas con efecto (página Twitch): la vista previa usa unas de muestra."
-            : $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Bits)} tramos de bits y " +
-              $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Redeem)} recompensas con efecto, sacados de tus reglas de Twitch.";
+            : $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Bits && !m.Hidden)} tramos de bits y " +
+              $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Redeem && !m.Hidden)} recompensas con efecto, sacados de tus reglas de Twitch" +
+              (menu.Count(m => m.Hidden) is var hidden and > 0
+                  ? $" ({hidden} oculto{(hidden == 1 ? "" : "s")} en la tabla)."
+                  : ".") +
+              " El nombre de cada fila y si sale se eligen en la página Twitch, en cada regla de bits o recompensa.";
         var real = Shell.Prefs.ResolveTwitchTally();
         Summary = (_simulated != null ? "Simulación (no cambia lo de OBS). " : sample ? "Vista previa con datos de muestra. " : "") +
                   $"Sesión: {real.BitsTotal:N0} bits de {real.Cheerers.Count} espectador{(real.Cheerers.Count == 1 ? "" : "es")}" +
