@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Avalonia.ViewModels"
+             xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
+             xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             x:Class="HiveShock.Avalonia.Views.Pages.Overlays.GoalDesigner"
+             x:DataType="vm:StudioViewModel">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="360" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="420" />
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+                <Border Classes="section" DataContext="{Binding GoalDesigner}" x:DataType="vm:GoalDesignerViewModel">
+                    <StackPanel Spacing="10">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="secondary" Margin="0" Command="{Binding TestProgressCommand}"
+                                    ToolTip.Tip="Suma uno a una meta en la vista previa (no toca las metas de verdad)">
+                                <StackPanel Classes="btnContent">
+                                    <ctl:Icon Data="{StaticResource Icon.Sparkle}" />
+                                    <TextBlock Text="Probar avance" />
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="h2" Text="Vista previa en vivo" />
+                                <TextBlock Classes="caption" Text="{Binding Summary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Classes="stage">
+                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ov:GoalBoardView Preview="{Binding Preview}" />
+                            </Viewbox>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="section" DataContext="{Binding GoalDesigner}" x:DataType="vm:GoalDesignerViewModel">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button Classes="secondary" Margin="0" Content="Tarjetas 2×2" Command="{Binding ApplyPresetCommand}" CommandParameter="tarjetas" />
+                            <Button Classes="secondary" Margin="0" Content="Lista compacta" Command="{Binding ApplyPresetCommand}" CommandParameter="lista" />
+                            <Button Classes="secondary" Margin="0" Content="Anillos" Command="{Binding ApplyPresetCommand}" CommandParameter="anillos" />
+                            <Button Classes="secondary" Margin="0" Content="Una a la vez" Command="{Binding ApplyPresetCommand}" CommandParameter="foco" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="section">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="En directo" />
+                        <CheckBox Content="Mostrar las metas en una ventana aparte (captura de ventana)" IsChecked="{Binding ShowGoalsOnStream}" />
+                        <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
+                            <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GoalsUrl}" IsReadOnly="True" />
+                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                    Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GoalsUrl}">
+                                <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                            </Button>
+                        </Grid>
+                        <Border Classes="callout">
+                            <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                                       Text="Extras en la dirección (mandan sobre estos ajustes): ?columnas=2, ?visibles=1, ?rotar=6 (segundos; 0 = sin rotar) y ?estilo=card|bar|ring." />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Column="2" Classes="panel" DataContext="{Binding GoalDesigner}" x:DataType="vm:GoalDesignerViewModel">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Classes="paneHeader">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
+                        <TextBlock Classes="h2" Text="Diseño de las metas" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,16,14,16">
+                        <TextBlock Classes="overline" Text="ESTILO" Margin="0,0,0,10" />
+                        <ctl:ChoiceChips ItemsSource="{Binding Style.Options}" Margin="0,0,0,8" />
+                        <Grid ColumnDefinitions="120,*,44" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,10">
+                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Columnas" />
+                            <Slider Grid.Column="1" Minimum="1" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Columns}" />
+                            <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Columns, StringFormat={}{0:0}}" />
+                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="A la vista" />
+                            <Slider Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MaxVisible}" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MaxVisible, StringFormat={}{0:0}}" />
+                            <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Grosor barra" />
+                            <Slider Grid.Row="2" Grid.Column="1" Minimum="3" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BarThickness}" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding BarThickness, StringFormat={}{0:0}}" />
+                        </Grid>
+
+                        <TextBlock Classes="overline" Text="CONTENIDO" Margin="0,6,0,10" />
+                        <StackPanel Spacing="6" Margin="0,0,0,10">
+                            <CheckBox Content="Iconos de los regalos" IsChecked="{Binding ShowIcons}" />
+                            <CheckBox Content="Cantidad (3/5)" IsChecked="{Binding ShowCount}" />
+                            <CheckBox Content="Porcentaje (60 %)" IsChecked="{Binding ShowPercent}" />
+                            <CheckBox Content="Brillo que recorre la barra" IsChecked="{Binding BarShine}" />
+                            <CheckBox Content="Ocultar las metas de una sola vez ya cumplidas" IsChecked="{Binding HideCompleted}" />
+                        </StackPanel>
+
+                        <TextBlock Classes="overline" Text="ROTACIÓN" Margin="0,6,0,10" />
+                        <DockPanel Margin="0,0,0,8">
+                            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Rotate}" OnContent="" OffContent="" MinWidth="0" />
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Turnar las metas que no caben" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Desactivado: solo se ven las primeras." />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid ColumnDefinitions="120,*,44" Margin="0,0,0,8" IsVisible="{Binding Rotate}">
+                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Cada" />
+                            <Slider Grid.Column="1" Minimum="2" Maximum="60" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding RotateSeconds}" />
+                            <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding RotateSeconds, StringFormat={}{0:0.#} s}" />
+                        </Grid>
+                        <TextBlock Classes="fieldLabel" Text="Transición" />
+                        <ctl:ChoiceChips ItemsSource="{Binding Transition.Options}" Margin="0,0,0,8" />
+                        <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,10" IsVisible="{Binding HasTransition}">
+                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Duración" />
+                            <Slider Grid.Column="1" Minimum="150" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True" Value="{Binding TransitionMs}" />
+                            <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding TransitionMs, StringFormat={}{0:0} ms}" />
+                        </Grid>
+
+                        <TextBlock Classes="overline" Text="AL COMPLETAR UNA META" Margin="0,6,0,10" />
+                        <ctl:ChoiceChips ItemsSource="{Binding Celebrate.Options}" Margin="0,0,0,4" />
+                        <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
+                                   Text="Si la meta está en otra página, el panel salta a ella para celebrarla." />
+
+                        <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                        <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
+                        <TextBlock Classes="caption" Margin="0,12,0,0" TextWrapping="Wrap"
+                                   Text="Colores del texto, tamaños y fondo: sección General → Aspecto (compartidos por todos los overlays)." />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

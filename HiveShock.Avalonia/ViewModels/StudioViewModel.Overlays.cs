@@ -14,6 +14,7 @@ public sealed partial class StudioViewModel
     [ObservableProperty] private bool _showCounterOnStream;
     [ObservableProperty] private bool _showGiftsOnStream;
     [ObservableProperty] private bool _showGoalsOnStream;
+    [ObservableProperty] private bool _showAlertsOnStream;
     [ObservableProperty] private double _overlayScale = 1.5;
     [ObservableProperty] private string _counterTitleText = "";
     [ObservableProperty] private string _giftsTitleText = "Regalos";
@@ -100,6 +101,7 @@ public sealed partial class StudioViewModel
         CounterDisplay = $"{title}  {c.Value}";
         _shell.Overlays.RefreshCounter(c, title, _shell.Prefs);
         NotifyPreview();
+        CounterDesigner?.SyncWithCounter();
     }
 
     private bool IsDefaultCounterTitle()
@@ -135,6 +137,10 @@ public sealed partial class StudioViewModel
         OnPropertyChanged(nameof(OverlayTitleIsDeaths));
         OnPropertyChanged(nameof(OverlayAlignLeft));
         NotifyPreview();
+        RefreshBoardPreview();
+        CounterDesigner?.RefreshPreview();
+        GoalDesigner?.RefreshPreview();
+        AlertDesigner?.RefreshPreview();
     }
 
     private void NotifyPreview()
@@ -224,6 +230,7 @@ public sealed partial class StudioViewModel
         ShowCounterOnStream = _shell.Prefs.DeathOverlayEnabled;
         ShowGiftsOnStream = _shell.Prefs.GiftOverlayEnabled;
         ShowGoalsOnStream = _shell.Prefs.GoalOverlayEnabled;
+        ShowAlertsOnStream = _shell.Prefs.AlertOverlayEnabled;
         OverlayScale = _shell.Prefs.ResolveOverlayScale();
         var resolvedTitle = _shell.Prefs.ResolveOverlayTitle();
         CounterTitleText = resolvedTitle;
@@ -369,6 +376,25 @@ public sealed partial class StudioViewModel
         else
         {
             _shell.Overlays.HideGoals(_shell.Prefs);
+        }
+    }
+
+    partial void OnShowAlertsOnStreamChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        _shell.Prefs.AlertOverlayEnabled = value;
+        _shell.Prefs.Save();
+        if (value)
+        {
+            _shell.Overlays.ShowAlerts(_shell.Prefs);
+        }
+        else
+        {
+            _shell.Overlays.HideAlerts(_shell.Prefs);
         }
     }
 

@@ -37,6 +37,19 @@ public sealed partial class StudioViewModel : ViewModelBase
         RefreshCapabilities();
         LoadDeathPrefs();
         LoadWebPrefs();
+        LoadGiftBoardPrefs();
+        CounterDesigner = new CounterDesignerViewModel(shell);
+        GoalDesigner = new GoalDesignerViewModel(shell);
+        AlertDesigner = new AlertDesignerViewModel(shell);
+        CounterDesigner.Load();
+        GoalDesigner.Load();
+        AlertDesigner.Load();
+        _shell.Overlays.GiftsChanged += () =>
+        {
+            RefreshBoardPreview();
+            GoalDesigner.RefreshPreview();
+        };
+        _shell.Overlays.GoalsChanged += GoalDesigner.SyncWithGoals;
         RefreshStats();
         RefreshPortCards();
         shell.Runtime.Ports.Changed += () =>

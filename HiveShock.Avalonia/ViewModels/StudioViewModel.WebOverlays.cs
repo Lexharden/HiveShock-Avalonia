@@ -113,7 +113,7 @@ public sealed partial class StudioViewModel
     [RelayCommand]
     private void TestAlert()
     {
-        _shell.Overlays.Feed?.Alert("gift", "Espectador", "Rosa", 3, null);
-        _shell.Overlays.Feed?.Alert("follow", "Espectador", "", 1, null);
+        _shell.Overlays.PushAlert("gift", "Espectador", "Rosa", 3, null, 1);
+        _shell.Overlays.PushAlert("follow", "Espectador", "", 1, null, null);
     }
 }

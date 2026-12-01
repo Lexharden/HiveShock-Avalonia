@@ -51,20 +51,47 @@ public sealed class OverlayFeed
 
     public void SetLook(OverlayLookData look) => _server.Publish("look", Serialize(look));
 
-    public void SetCounter(string title, int value) =>
-        _server.Publish("counter", Serialize(new { title, value }));
+    /// <param name="lives">Modo vidas (el icono automático es un corazón; con muertes, una calavera).</param>
+    public void SetCounter(string title, int value, bool lives = false) =>
+        _server.Publish("counter", Serialize(new { title, value, lives }));
+
+    public void SetCounterDesign(CounterDesign design) =>
+        _server.Publish("counterDesign", Serialize(design.Normalized()));
+
+    public void SetGoalDesign(GoalDesign design) =>
+        _server.Publish("goalDesign", Serialize(design.Normalized()));
+
+    public void SetAlertDesign(AlertDesign design) =>
+        _server.Publish("alertDesign", Serialize(design.Normalized()));
+
+    private IReadOnlyList<EditableGift> _gifts = [];
+    private GiftBoardSettings _board = GiftBoardSettings.Default;
 
     public void SetGifts(IEnumerable<EditableGift> gifts)
     {
-        var items = gifts
-            .Where(g => g.Overlay)
+        _gifts = gifts.ToList();
+        PublishGifts();
+    }
+
+    /// <summary>Distribución y animaciones del panel de regalos. Cambia el orden, así que vuelve a mandar la lista.</summary>
+    public void SetBoard(GiftBoardSettings settings)
+    {
+        _board = settings.Normalized();
+        _server.Publish("board", Serialize(_board));
+        PublishGifts();
+    }
+
+    private void PublishGifts()
+    {
+        var items = GiftBoard.Arrange(_gifts, _board)
             .Select(g => new
             {
                 id = g.Id,
-                name = g.Gift,
+                name = g.Name,
                 also = g.Also,
-                label = g.OverlayLabel,
-                image = _server.RegisterImage(g.ResolvedImagePath),
+                label = g.Label,
+                diamonds = g.Diamonds,
+                image = _server.RegisterImage(g.ImagePath),
             })
             .ToList();
         _server.Publish("gifts", Serialize(new { items }));
@@ -91,7 +118,8 @@ public sealed class OverlayFeed
         _server.Push("hit", Serialize(new { name = giftName, id = giftId ?? "" }));
 
     /// <summary>Alerta puntual: no se guarda, solo la ven las páginas que estén abiertas en ese momento.</summary>
-    public void Alert(string kind, string user, string title, int count, string? imagePath)
+    /// <param name="diamonds">Precio de un regalo, si se conoce (para los filtros y el confeti de regalos grandes).</param>
+    public void Alert(string kind, string user, string title, int count, string? imagePath, int? diamonds = null)
     {
         _server.Push("alert", Serialize(new
         {
@@ -99,6 +127,7 @@ public sealed class OverlayFeed
             user,
             title,
             count,
+            diamonds,
             image = _server.RegisterImage(imagePath),
         }));
     }
