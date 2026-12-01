@@ -243,18 +243,18 @@
   .alert.a-minimal .fx { margin-top: 0; margin-left: calc(8px * var(--scale)); }
 
   /* ---- Panel de Twitch ---- */
-  .tw { --hl-accent: #9146FF; --bar: 10px; display: inline-flex; flex-direction: column; gap: calc(14px * var(--scale));
+  .tw { --hl-accent: #9146FF; --bar: 10px; display: inline-flex; flex-direction: column; gap: calc(var(--tw-gap, 14px) * var(--scale));
     border-radius: calc(18px * var(--scale)); padding: calc(14px * var(--scale)); max-width: 100%; }
   .tw.row { flex-direction: row; align-items: stretch; }
-  .tw .blk { display: flex; flex-direction: column; gap: calc(8px * var(--scale)); min-width: calc(240px * var(--scale));
-    padding: calc(12px * var(--scale)) calc(14px * var(--scale)); border-radius: calc(14px * var(--scale)); box-sizing: border-box;
+  .tw .blk { display: flex; flex-direction: column; gap: calc(8px * var(--scale)); min-width: calc(var(--tw-w, 240px) * var(--scale));
+    padding: calc(12px * var(--scale)) calc(14px * var(--scale)); border-radius: calc(var(--tw-r, 14px) * var(--scale)); box-sizing: border-box;
     background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 50%), rgba(0, 0, 0, .18);
     border: 1px solid var(--card-border); transition: box-shadow .3s, border-color .3s; }
   .nobg .tw .blk { background: transparent; border-color: transparent; }
   .tw .bt { display: flex; align-items: center; gap: calc(8px * var(--scale)); color: var(--title); font-size: var(--title-size);
     font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
   .tw .bt .ico { width: 1.15em; height: 1.15em; color: var(--hl-accent); }
-  .tw .gnum { color: var(--number); font-size: calc(var(--number-size) * .42); font-weight: 900; line-height: 1.05;
+  .tw .gnum { color: var(--number); font-size: var(--tw-num, calc(var(--number-size) * .42)); font-weight: 900; line-height: 1.05;
     font-variant-numeric: tabular-nums; text-shadow: 0 2px 8px rgba(0, 0, 0, .45); display: flex; align-items: baseline; gap: calc(10px * var(--scale)); }
   .tw .gnum .pct { color: var(--hl-accent); font-size: calc(var(--title-size) * 1.05); font-weight: 800; }
   .tw .bar { position: relative; height: var(--bar); border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
@@ -289,6 +289,8 @@
   .tw .fxl .it .e { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gift); }
   .tw .fxl .it .k.rw .ico { color: var(--hl-accent); }
   .tw .fxl .it.hit { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--tier, var(--hl-accent)); animation: fxHit .6s ease-in-out 3; }
+  .tw .fxl { perspective: 600px; }
+  .tw .fxl .it.slot.out { pointer-events: none; }
   @keyframes fxHit { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.035); } }
   .tw .none { color: var(--title); font-size: calc(var(--title-size) * .85); opacity: .8; }
   .tw .blk.celebrate { border-color: var(--hl-accent); box-shadow: 0 0 0 2px var(--hl-accent), 0 0 calc(34px * var(--scale)) var(--accent-glow); }
@@ -748,13 +750,20 @@
   // ---- Panel de Twitch: meta de bits, top y últimos canjes ----
   var twitchPanel = (function () {
     var lastTotal = null, seenTop = null, seenRedeems = null, menuRows = [];
+    // Rotación de la tabla de efectos: página actual, filas filtradas, temporizador y lo que se pinta.
+    var menu = { page: 0, all: [], timer: null, list: null, prog: null, d: null, busy: false, sig: '' };
     function design() {
       var d = Object.assign({ layout: 'column', showGoal: true, goalTitle: 'Meta de bits', goalTarget: 1000, goalOverflow: true,
         showTop: true, topTitle: 'Top bits', topCount: 3, showRedeems: true, redeemTitle: 'Últimos canjes', redeemCount: 3,
         showCost: true, barThickness: 10, barShine: true, tierColors: false, celebrate: 'confetti', accentColor: '',
-        showMenu: true, menuTitle: 'Bits y efectos', menuCount: 6, menuBits: true, menuRewards: true },
+        showMenu: true, menuTitle: 'Bits y efectos', menuCount: 6, menuBits: true, menuRewards: true, menuRotate: true,
+        menuRotateSeconds: 6, menuTransition: 'fade', menuTransitionMs: 600, menuShowProgress: true, menuJumpToHit: true,
+        titleSize: 0, textSize: 0, numberSize: 0, titleColor: '', textColor: '', numberColor: '', blockWidth: 240, gap: 14, cornerRadius: 14 },
         state.twitchBoardDesign || {});
       var m = num('meta', 1, 10000000); if (m !== null) d.goalTarget = Math.round(m);
+      if (q.has('rotar')) { var rs = num('rotar', 0, 60) || 0; d.menuRotate = rs > 0; if (rs > 0) d.menuRotateSeconds = Math.max(2, rs); }
+      if (q.get('transicion')) d.menuTransition = q.get('transicion');
+      var fl = num('filas', 1, 12); if (fl !== null) d.menuCount = Math.round(fl);
       if (q.get('disposicion') === 'fila') d.layout = 'row';
       if (q.get('disposicion') === 'columna') d.layout = 'column';
       if (q.get('bloques')) {
@@ -785,6 +794,17 @@
       paintAccent(box, accent);
       paintBg(box, d);
       box.style.setProperty('--bar', d.barThickness + 'px');
+      // Letra, colores y medidas propias del panel (0 o vacío = lo general de los overlays).
+      var px = function (n) { return 'calc(' + n + 'px * var(--scale))'; };
+      if (d.titleSize > 0) box.style.setProperty('--title-size', px(d.titleSize));
+      if (d.textSize > 0) box.style.setProperty('--gift-size', px(d.textSize));
+      if (d.numberSize > 0) box.style.setProperty('--tw-num', px(d.numberSize));
+      if (d.titleColor) box.style.setProperty('--title', d.titleColor);
+      if (d.textColor) box.style.setProperty('--gift', d.textColor);
+      if (d.numberColor) box.style.setProperty('--number', d.numberColor);
+      box.style.setProperty('--tw-w', (d.blockWidth > 0 ? d.blockWidth : 240) + 'px');
+      box.style.setProperty('--tw-gap', (d.gap >= 0 ? d.gap : 14) + 'px');
+      box.style.setProperty('--tw-r', (d.cornerRadius >= 0 ? d.cornerRadius : 14) + 'px');
       if (boxed()) box.classList.add('boxed');
       var total = t.bitsTotal || 0, goalBlock = null;
       if (d.showGoal) {
@@ -852,35 +872,38 @@
         box.appendChild(rb);
       }
       menuRows = [];
-      var menu = (state.twitchMenu && state.twitchMenu.items) || [];
-      if (d.showMenu && menu.length) {
+      if (menu.timer) { clearTimeout(menu.timer); menu.timer = null; }
+      menu.list = null; menu.prog = null; menu.busy = false;
+      var items = (state.twitchMenu && state.twitchMenu.items) || [];
+      menu.all = items.filter(function (m) { return m.kind === 'bits' ? d.menuBits : d.menuRewards; });
+      menu.d = d;
+      // Si cambian las filas o cómo se reparten, se vuelve a la primera página.
+      var sig = JSON.stringify(menu.all) + '|' + d.menuCount + '|' + d.menuRotate;
+      if (sig !== menu.sig) { menu.sig = sig; menu.page = 0; }
+      if (menu.page >= menuPages()) menu.page = 0;
+      if (d.showMenu && menu.all.length) {
         var mb = el('div', 'blk');
         mb.appendChild(title(d.menuTitle, 'bolt'));
-        var ml = el('div', 'list fxl');
-        menu.filter(function (m) { return m.kind === 'bits' ? d.menuBits : d.menuRewards; }).slice(0, d.menuCount).forEach(function (m) {
-          var it = el('div', 'it');
-          var k = el('span', 'k' + (m.kind === 'redeem' ? ' rw' : ''));
-          if (m.kind === 'bits') {
-            k.style.setProperty('--tier', tierColor(m.amount));
-            k.appendChild(icon('gem'));
-            k.appendChild(document.createTextNode(fmt(m.amount) + '+'));
-          } else {
-            k.appendChild(icon('points'));
-            k.appendChild(document.createTextNode(m.title));
-          }
-          if (m.kind === 'bits') it.style.setProperty('--tier', tierColor(m.amount));
-          it.appendChild(k);
-          it.appendChild(el('span', 'arr', '→'));
-          it.appendChild(el('span', 'e', m.effect));
-          menuRows.push({ item: m, node: it });
-          ml.appendChild(it);
-        });
+        var ml = el('div', 'list fxl t-' + (d.menuTransition || 'fade'));
+        ml.style.setProperty('--t', (d.menuTransitionMs || 600) + 'ms');
+        menu.list = ml;
+        fillMenu(false);
         mb.appendChild(ml);
+        if (menuPages() > 1 && d.menuShowProgress) {
+          menu.prog = el('div', 'progress');
+          mb.appendChild(menu.prog);
+        }
         // Lo primero del panel: qué hace cada cosa.
         box.insertBefore(mb, box.firstChild);
       }
       if (!box.childNodes.length) box.appendChild(el('div', 'none', 'Activa algún bloque del panel de Twitch.'));
       root.appendChild(box);
+      if (menu.list && menuPages() > 1) {
+        // Alto fijo de una página llena: la última (con menos filas) no encoge el bloque.
+        var full = menu.list;
+        requestAnimationFrame(function () { if (menu.list === full) full.style.minHeight = full.offsetHeight + 'px'; });
+        schedule();
+      }
       // Sin datos aún (al abrir llega antes el diseño que los bits) no se compara: recargar la fuente no celebra.
       if (!state.twitchTally) return;
       if (goalBlock && lastTotal !== null && lastTotal < d.goalTarget && total >= d.goalTarget && d.celebrate !== 'none') {
@@ -890,21 +913,100 @@
       }
       lastTotal = total;
     }
-    // Ilumina la fila de la tabla que acaba de activar alguien (el tramo de bits más alto alcanzado o la recompensa).
-    function flash(a) {
-      var best = null;
-      menuRows.forEach(function (r) {
-        var m = r.item;
-        if (a.kind === 'bits' && m.kind === 'bits' && a.amount >= m.amount && (!best || m.amount > best.item.amount)) best = r;
-        if (a.kind === 'redeem' && m.kind === 'redeem' && !best &&
-          String(m.title).toLowerCase() === String(a.title || '').trim().toLowerCase()) best = r;
+    function menuPages() {
+      var d = menu.d;
+      return d && d.menuRotate && menu.all.length > d.menuCount ? Math.ceil(menu.all.length / d.menuCount) : 1;
+    }
+    function menuRow(m) {
+      var it = el('div', 'it');
+      var k = el('span', 'k' + (m.kind === 'redeem' ? ' rw' : ''));
+      if (m.kind === 'bits') {
+        k.style.setProperty('--tier', tierColor(m.amount));
+        k.appendChild(icon('gem'));
+        k.appendChild(document.createTextNode(fmt(m.amount) + '+'));
+        it.style.setProperty('--tier', tierColor(m.amount));
+      } else {
+        k.appendChild(icon('points'));
+        k.appendChild(document.createTextNode(m.title));
+      }
+      it.appendChild(k);
+      it.appendChild(el('span', 'arr', '→'));
+      it.appendChild(el('span', 'e', m.effect));
+      return it;
+    }
+    // Pinta la página actual; con animate, cada fila entra con la transición (en cascada).
+    function fillMenu(animate) {
+      var d = menu.d, ml = menu.list;
+      if (!ml) return;
+      ml.textContent = '';
+      menuRows = [];
+      var start = menuPages() > 1 ? menu.page * d.menuCount : 0;
+      menu.all.slice(start, start + d.menuCount).forEach(function (m, i) {
+        var it = menuRow(m);
+        if (animate && d.menuTransition !== 'none') {
+          it.classList.add('slot', 'in');
+          it.style.setProperty('--d', i * 60 + 'ms');
+        }
+        menuRows.push({ item: m, node: it });
+        ml.appendChild(it);
       });
-      if (!best) return;
-      var node = best.node;
+    }
+    function runProgress() {
+      if (!menu.prog) return;
+      menu.prog.textContent = '';
+      var bar = el('i', 'run');
+      bar.style.animationDuration = menu.d.menuRotateSeconds + 's';
+      menu.prog.appendChild(bar);
+    }
+    function schedule() {
+      if (menu.timer) clearTimeout(menu.timer);
+      menu.timer = null;
+      if (menuPages() < 2) return;
+      runProgress();
+      menu.timer = setTimeout(function () { showPage(menu.page + 1); }, menu.d.menuRotateSeconds * 1000);
+    }
+    // Cambia de página: las filas salen con la transición y entran las siguientes.
+    function showPage(page, then) {
+      var d = menu.d, ml = menu.list;
+      if (!ml || menu.busy) return;
+      if (menu.timer) { clearTimeout(menu.timer); menu.timer = null; }
+      var n = menuPages();
+      menu.page = ((page % n) + n) % n;
+      var swap = function () {
+        if (menu.list !== ml) return;
+        menu.busy = false;
+        fillMenu(true);
+        schedule();
+        if (then) then();
+      };
+      if (d.menuTransition === 'none') { swap(); return; }
+      menu.busy = true;
+      menuRows.forEach(function (r) { r.node.classList.add('slot', 'out'); });
+      setTimeout(swap, d.menuTransitionMs || 600);
+    }
+    function highlight(r) {
+      var node = r.node;
       node.classList.remove('hit');
       void node.offsetWidth;
       node.classList.add('hit');
       setTimeout(function () { node.classList.remove('hit'); }, 3500);
+    }
+    // Ilumina la fila de la tabla que acaba de activar alguien (el tramo de bits más alto alcanzado o la recompensa).
+    // Si está en otra página, salta a ella (cuando así se pide).
+    function flash(a) {
+      var best = null;
+      menu.all.forEach(function (m) {
+        if (a.kind === 'bits' && m.kind === 'bits' && a.amount >= m.amount && (!best || m.amount > best.amount)) best = m;
+        if (a.kind === 'redeem' && m.kind === 'redeem' && !best &&
+          String(m.title).toLowerCase() === String(a.title || '').trim().toLowerCase()) best = m;
+      });
+      if (!best) return;
+      var find = function () { return menuRows.filter(function (r) { return r.item === best; })[0]; };
+      var row = find();
+      if (row) { highlight(row); return; }
+      if (!menu.d || !menu.d.menuJumpToHit || menuPages() < 2) return;
+      var at = Math.floor(menu.all.indexOf(best) / menu.d.menuCount);
+      showPage(at, function () { var r = find(); if (r) setTimeout(function () { highlight(r); }, 120); });
     }
     return { render: render, flash: flash };
   })();

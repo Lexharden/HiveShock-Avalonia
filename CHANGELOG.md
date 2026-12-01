@@ -4,6 +4,12 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Panel de Twitch a tu medida
+* **«Bits y efectos» rota como el panel de regalos:** si hay más tramos o recompensas que filas a la vista, se van turnando por páginas. Eliges cada cuántos segundos cambia, la transición (desvanecer, deslizar, zoom, girar o sin efecto) y cuánto dura, con barra de progreso opcional. Si alguien activa una fila que no está a la vista, el panel salta a su página y la ilumina. En la URL: `?filas=4`, `?rotar=5` (0 = sin rotar) y `?transicion=slide`.
+* **Letra y colores propios del panel:** tamaño de los títulos, de las filas (efectos, top y canjes) y del número de la meta, y color de cada uno. Si no los cambias, se usan los generales de los overlays.
+* **Bloques:** ancho, separación entre bloques y redondeo de las esquinas.
+* Todo está en el escritorio (Inicio → Overlays → Twitch → Panel) y en la app Android.
+
 ## [3.4.0] - 2026-12-01
 
 ### El juego en otro equipo

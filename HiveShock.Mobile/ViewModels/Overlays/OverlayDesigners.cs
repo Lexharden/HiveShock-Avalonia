@@ -372,9 +372,22 @@ internal static class OverlayDesigners
                         "Sale de Reglas → Twitch y se ilumina la fila que alguien activa."),
                     new TextField(nameof(TwitchBoardDesign.MenuTitle), "Título", TwitchBoardDesign.DefaultMenuTitle, maxLength: 40)
                         { ShowIf = nameof(TwitchBoardDesign.ShowMenu) },
-                    new NumberField(nameof(TwitchBoardDesign.MenuCount), "Filas", 1, 12, 1) { Integer = true, ShowIf = nameof(TwitchBoardDesign.ShowMenu) },
+                    new NumberField(nameof(TwitchBoardDesign.MenuCount), "Filas a la vista", 1, 12, 1) { Integer = true, ShowIf = nameof(TwitchBoardDesign.ShowMenu) },
                     new ToggleField(nameof(TwitchBoardDesign.MenuBits), "Tramos de bits") { ShowIf = nameof(TwitchBoardDesign.ShowMenu) },
                     new ToggleField(nameof(TwitchBoardDesign.MenuRewards), "Recompensas de puntos") { ShowIf = nameof(TwitchBoardDesign.ShowMenu) },
+                    new ToggleField(nameof(TwitchBoardDesign.MenuRotate), "Turnar las filas que no caben",
+                        "Si hay más tramos o recompensas que filas, se cambian por páginas (como los regalos).")
+                        { ShowIf = nameof(TwitchBoardDesign.ShowMenu) },
+                    new NumberField(nameof(TwitchBoardDesign.MenuRotateSeconds), "Cada", 2, 60, 1)
+                        { Unit = "s", ShowIf = nameof(TwitchBoardDesign.MenuRotate) },
+                    new ChoiceField(nameof(TwitchBoardDesign.MenuTransition), "Transición", Transitions)
+                        { ShowIf = nameof(TwitchBoardDesign.MenuRotate) },
+                    new NumberField(nameof(TwitchBoardDesign.MenuTransitionMs), "Duración de la transición", 150, 2000, 50)
+                        { Integer = true, Unit = "ms", ShowIf = nameof(TwitchBoardDesign.MenuRotate) },
+                    new ToggleField(nameof(TwitchBoardDesign.MenuShowProgress), "Barra hasta el siguiente cambio")
+                        { ShowIf = nameof(TwitchBoardDesign.MenuRotate) },
+                    new ToggleField(nameof(TwitchBoardDesign.MenuJumpToHit), "Mostrar al momento la fila que alguien activa")
+                        { ShowIf = nameof(TwitchBoardDesign.MenuRotate) },
                 ]),
                 new DesignSection("Meta de bits",
                 [
@@ -403,6 +416,22 @@ internal static class OverlayDesigners
                         { ShowIf = nameof(TwitchBoardDesign.ShowRedeems) },
                     new NumberField(nameof(TwitchBoardDesign.RedeemCount), "Cuántos", 1, 10, 1) { Integer = true, ShowIf = nameof(TwitchBoardDesign.ShowRedeems) },
                     new ToggleField(nameof(TwitchBoardDesign.ShowCost), "Enseñar el coste") { ShowIf = nameof(TwitchBoardDesign.ShowRedeems) },
+                ]),
+                new DesignSection("Letra y colores",
+                [
+                    // Un paso por debajo del mínimo es «la general» (0).
+                    new NumberField(nameof(TwitchBoardDesign.TitleSize), "Letra de los títulos", 9, 36, 1) { Unit = "px", ZeroText = "La general" },
+                    new NumberField(nameof(TwitchBoardDesign.TextSize), "Letra de las filas", 9, 32, 1) { Unit = "px", ZeroText = "La general" },
+                    new NumberField(nameof(TwitchBoardDesign.NumberSize), "Número de la meta", 13, 80, 1) { Unit = "px", ZeroText = "Automática" },
+                    new ColorField(nameof(TwitchBoardDesign.TitleColor), "Color de los títulos", "El general"),
+                    new ColorField(nameof(TwitchBoardDesign.TextColor), "Color de nombres y efectos", "El general"),
+                    new ColorField(nameof(TwitchBoardDesign.NumberColor), "Color del número de la meta", "El general"),
+                ]),
+                new DesignSection("Bloques",
+                [
+                    new NumberField(nameof(TwitchBoardDesign.BlockWidth), "Ancho", 160, 600, 10) { Unit = "px" },
+                    new NumberField(nameof(TwitchBoardDesign.Gap), "Separación", 0, 40, 1) { Unit = "px" },
+                    new NumberField(nameof(TwitchBoardDesign.CornerRadius), "Esquinas", 0, 40, 1) { Unit = "px" },
                 ]),
                 Transparency(),
             ],
