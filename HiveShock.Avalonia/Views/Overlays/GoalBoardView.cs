@@ -202,7 +202,8 @@ public sealed class GoalBoardView : Grid
         var look = st.Look;
         var u = Unit;
         var boxed = look.OverlayShowBackground;
-        var opacity = OverlayLook.BackgroundOpacity(look);
+        var opacity = OverlayLook.BackgroundOpacity(look, d.BackgroundOpacity);
+        Opacity = d.Opacity;
         var align = OverlayLook.AlignCenter(look) ? HorizontalAlignment.Center : HorizontalAlignment.Left;
 
         _box.Margin = new Thickness(8 * u);
@@ -370,7 +371,7 @@ public sealed class GoalBoardView : Grid
                 ? OverlayKit.CardBrush(Colors.Black, 0.2, 0.3)
                 : Brushes.Transparent,
             BorderBrush = look.OverlayShowBackground
-                ? new SolidColorBrush(OverlayLook.Border(look), OverlayLook.BackgroundOpacity(look))
+                ? new SolidColorBrush(OverlayLook.Border(look), OverlayLook.BackgroundOpacity(look, d.BackgroundOpacity))
                 : Brushes.Transparent,
             RenderTransformOrigin = RelativePoint.Center,
             RenderTransform = OverlayKit.AnimatableTransform(),

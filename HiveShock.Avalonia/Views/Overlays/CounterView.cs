@@ -89,8 +89,9 @@ public sealed class CounterView : Grid
         var warn = d.IsWarning(st.Value);
         var numberColor = warn ? OverlayKit.Danger : OverlayLook.Number(look);
         var boxed = look.OverlayShowBackground && d.Style != CounterDesign.StyleMinimal;
-        var opacity = OverlayLook.BackgroundOpacity(look);
+        var opacity = OverlayLook.BackgroundOpacity(look, d.BackgroundOpacity);
         var badge = d.Style == CounterDesign.StyleBadge;
+        Opacity = d.Opacity;
         var numberSize = OverlayLook.NumberSize(look) * u * (badge ? 0.6 : 1);
         var iconSize = OverlayLook.NumberSize(look) * u * (badge ? 0.5 : 0.62);
         var align = OverlayLook.AlignCenter(look) ? HorizontalAlignment.Center : HorizontalAlignment.Left;

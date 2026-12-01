@@ -246,6 +246,10 @@
                                      IsVisible="{Binding SupportsDeath}">
                             <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Heart}" /><TextBlock Text="Contador" /></StackPanel>
                         </RadioButton>
+                        <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionTwitch}"
+                                     ToolTip.Tip="Alertas de bits y puntos del canal, meta de bits, top y últimos canjes">
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Twitch}" /><TextBlock Text="Twitch" /></StackPanel>
+                        </RadioButton>
                     </StackPanel>
                     <Panel>
                     <Grid ctl:Tour.Key="studio.overlays" IsVisible="{Binding OverlaySectionGeneral}">
@@ -312,6 +316,24 @@
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
                                                 </Grid>
+                                                <Grid ColumnDefinitions="80,*,Auto">
+                                                    <TextBlock Classes="fieldLabel" Text="Twitch" Margin="0" VerticalAlignment="Center"
+                                                               ToolTip.Tip="Alertas de bits y puntos del canal" />
+                                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchAlertsUrl}" IsReadOnly="True" />
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchAlertsUrl}">
+                                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                                    </Button>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="80,*,Auto">
+                                                    <TextBlock Classes="fieldLabel" Text="Panel Twitch" Margin="0" VerticalAlignment="Center"
+                                                               TextWrapping="Wrap" ToolTip.Tip="Meta de bits, top y últimos canjes" />
+                                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchBoardUrl}" IsReadOnly="True" />
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchBoardUrl}">
+                                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                                    </Button>
+                                                </Grid>
                                                 <Button Classes="secondary" Margin="0,4,0,0" HorizontalAlignment="Left"
                                                         Command="{Binding TestAlertCommand}">
                                                     <StackPanel Classes="btnContent">
@@ -321,7 +343,7 @@
                                                 </Button>
                                                 <Border Classes="callout" Margin="0,4,0,0">
                                                     <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
-                                                               Text="Extras en la dirección de alertas: ?sonido=1 (aviso sonoro), ?duracion=8 (segundos), ?tipos=gift o ?tipos=follow. En cualquiera: ?escala=1.2 y ?fondo=0 (sin tarjeta)." />
+                                                               Text="Extras en la dirección de alertas: ?sonido=1 (aviso sonoro), ?duracion=8 (segundos), ?tipos=gift o ?tipos=follow. En cualquiera: ?escala=1.2, ?fondo=0 (sin tarjeta) y ?opacidad=0.8 (transparencia de todo el overlay)." />
                                                 </Border>
                                             </StackPanel>
                                         </StackPanel>
@@ -339,7 +361,9 @@
                                         <StackPanel Spacing="6">
                                             <CheckBox Content="Mostrar panel de regalos en pantalla" IsChecked="{Binding ShowGiftsOnStream}" />
                                             <CheckBox Content="Mostrar metas en pantalla" IsChecked="{Binding ShowGoalsOnStream}" />
-                                                <CheckBox Content="Mostrar alertas en pantalla" IsChecked="{Binding ShowAlertsOnStream}" />
+                                            <CheckBox Content="Mostrar alertas en pantalla" IsChecked="{Binding ShowAlertsOnStream}" />
+                                            <CheckBox Content="Mostrar alertas de Twitch (bits y puntos) en pantalla" IsChecked="{Binding ShowTwitchAlertsOnStream}" />
+                                            <CheckBox Content="Mostrar panel de Twitch (meta de bits, top y canjes) en pantalla" IsChecked="{Binding ShowTwitchBoardOnStream}" />
                                             <CheckBox Content="Mostrar contador en pantalla" IsChecked="{Binding ShowCounterOnStream}"
                                                       IsVisible="{Binding SupportsDeath}" />
                                         </StackPanel>
@@ -514,7 +538,8 @@
                                         <CheckBox Content="Mostrar fondo (apágalo si usas chroma key)"
                                                   IsChecked="{Binding OverlayShowBackground}" Margin="0,0,0,8" />
                                         <Grid ColumnDefinitions="110,*,48" IsVisible="{Binding OverlayShowBackground}">
-                                            <TextBlock Classes="fieldLabel" Text="Opacidad" Margin="0" VerticalAlignment="Center" />
+                                            <TextBlock Classes="fieldLabel" Text="Opacidad fondo" Margin="0" VerticalAlignment="Center"
+                                                       ToolTip.Tip="La de todos los overlays. Cada overlay puede tener la suya en su sección (Opacidad)." />
                                             <Slider Grid.Column="1" Minimum="0.2" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"
                                                     Value="{Binding OverlayBackgroundOpacity}" />
                                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
@@ -529,6 +554,7 @@
                         <ovp:GoalDesigner IsVisible="{Binding OverlaySectionGoals}" />
                         <ovp:AlertDesigner IsVisible="{Binding OverlaySectionAlerts}" />
                         <ovp:CounterDesigner IsVisible="{Binding OverlaySectionCounter}" />
+                        <ovp:TwitchDesigner IsVisible="{Binding OverlaySectionTwitch}" />
                     </Panel>
                 </DockPanel>
             </TabItem>

@@ -3,6 +3,7 @@
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
              xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             xmlns:ovp="using:HiveShock.Avalonia.Views.Pages.Overlays"
              x:Class="HiveShock.Avalonia.Views.Pages.Overlays.AlertDesigner"
              x:DataType="vm:StudioViewModel">
     <Grid>
@@ -132,6 +133,8 @@
                             <Slider Grid.Column="1" Minimum="0.05" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Volume}" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Volume, StringFormat={}{0:P0}}" />
                         </Grid>
+
+                        <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
                         <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
                         <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />

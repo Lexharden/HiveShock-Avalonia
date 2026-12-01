@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Avalonia.ViewModels"
+             x:Class="HiveShock.Avalonia.Views.Pages.Overlays.OpacityEditor"
+             x:DataType="vm:OpacitySettings">
+    <!-- Mismo bloque en todos los diseñadores: opacidad del overlay entero y del fondo. -->
+    <StackPanel>
+        <TextBlock Classes="overline" Text="OPACIDAD" Margin="0,6,0,10" />
+        <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,6">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Classes="fieldLabel" Margin="0" Text="Overlay" />
+            </StackPanel>
+            <Slider Grid.Column="1" Minimum="0.1" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                    Value="{Binding Opacity}" ToolTip.Tip="Todo el overlay: fondo, textos e imágenes" />
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                       Text="{Binding Opacity, StringFormat={}{0:P0}}" />
+        </Grid>
+        <WrapPanel ItemSpacing="6" LineSpacing="6" Margin="0,0,0,10">
+            <Button Classes="ghost" Margin="0" Content="100 %" Command="{Binding PresetCommand}" CommandParameter="1" />
+            <Button Classes="ghost" Margin="0" Content="85 %" Command="{Binding PresetCommand}" CommandParameter="0.85" />
+            <Button Classes="ghost" Margin="0" Content="70 %" Command="{Binding PresetCommand}" CommandParameter="0.7" />
+            <Button Classes="ghost" Margin="0" Content="50 %" Command="{Binding PresetCommand}" CommandParameter="0.5" />
+        </WrapPanel>
+        <CheckBox Content="Fondo con opacidad propia" IsChecked="{Binding OwnBackground}" Margin="0,0,0,4"
+                  ToolTip.Tip="Si no, el fondo usa la opacidad de Overlays → General" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="Solo el fondo de las tarjetas: los textos e imágenes no pierden nitidez." />
+        <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,12" IsVisible="{Binding OwnBackground}">
+            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Fondo" />
+            <Slider Grid.Column="1" Minimum="0.05" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                    Value="{Binding BackgroundOpacity}" />
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                       Text="{Binding BackgroundOpacity, StringFormat={}{0:P0}}" />
+        </Grid>
+    </StackPanel>
+</UserControl>

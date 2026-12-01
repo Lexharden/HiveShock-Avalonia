@@ -33,19 +33,33 @@ public sealed partial class StudioViewModel
     /// <summary>Sección visible en Inicio → Overlays: general, gifts, goals, alerts o counter.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(OverlaySectionGeneral), nameof(OverlaySectionGifts), nameof(OverlaySectionGoals),
-        nameof(OverlaySectionAlerts), nameof(OverlaySectionCounter))]
+        nameof(OverlaySectionAlerts), nameof(OverlaySectionCounter), nameof(OverlaySectionTwitch))]
     private string _overlaySection = "general";
+
+    /// <summary>Dentro de Twitch: el diseñador de alertas («alerts») o el del panel («board»).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TwitchPaneAlerts), nameof(TwitchPaneBoard))]
+    private string _twitchPane = "alerts";
+
+    public bool TwitchPaneAlerts { get => TwitchPane == "alerts"; set { if (value) TwitchPane = "alerts"; } }
+    public bool TwitchPaneBoard { get => TwitchPane == "board"; set { if (value) TwitchPane = "board"; } }
 
     public bool OverlaySectionGeneral { get => OverlaySection == "general"; set { if (value) OverlaySection = "general"; } }
     public bool OverlaySectionGifts { get => OverlaySection == "gifts"; set { if (value) OverlaySection = "gifts"; } }
     public bool OverlaySectionGoals { get => OverlaySection == "goals"; set { if (value) OverlaySection = "goals"; } }
     public bool OverlaySectionAlerts { get => OverlaySection == "alerts"; set { if (value) OverlaySection = "alerts"; } }
     public bool OverlaySectionCounter { get => OverlaySection == "counter"; set { if (value) OverlaySection = "counter"; } }
+    public bool OverlaySectionTwitch { get => OverlaySection == "twitch"; set { if (value) OverlaySection = "twitch"; } }
 
     /// <summary>Diseñadores de los demás overlays (Inicio → Overlays).</summary>
     public CounterDesignerViewModel CounterDesigner { get; }
     public GoalDesignerViewModel GoalDesigner { get; }
     public AlertDesignerViewModel AlertDesigner { get; }
+    public TwitchAlertDesignerViewModel TwitchAlertDesigner { get; }
+    public TwitchBoardDesignerViewModel TwitchBoardDesigner { get; }
+
+    /// <summary>Opacidad del panel de regalos y de su fondo.</summary>
+    public OpacitySettings BoardTransparency { get; } = new();
     private int _previewVersion;
 
     [ObservableProperty] private double _boardColumns = 3;
@@ -132,6 +146,7 @@ public sealed partial class StudioViewModel
         BoardJumpToHit = b.JumpToHit;
         BoardShowProgress = b.ShowProgress;
         BoardAccentColor = b.AccentColor;
+        BoardTransparency.Load(b.Opacity, b.BackgroundOpacity, OverlayLook.BackgroundOpacity(_shell.Prefs));
         _loadingBoard = false;
         NotifyBoardChoices();
         RefreshBoardPreview();
@@ -159,6 +174,8 @@ public sealed partial class StudioViewModel
         JumpToHit = BoardJumpToHit,
         ShowProgress = BoardShowProgress,
         AccentColor = BoardAccentColor,
+        Opacity = BoardTransparency.OpacityValue,
+        BackgroundOpacity = BoardTransparency.BackgroundValue,
     }.Normalized();
 
     private void PersistBoard()
@@ -182,6 +199,8 @@ public sealed partial class StudioViewModel
         GoalDesigner.RefreshPreview();
         AlertDesigner.RefreshPreview();
         CounterDesigner.RefreshPreview();
+        TwitchAlertDesigner.RefreshPreview();
+        TwitchBoardDesigner.RefreshPreview();
     }
 
     /// <summary>Vuelve a dibujar la vista previa (regalos, distribución o aspecto cambiaron).</summary>

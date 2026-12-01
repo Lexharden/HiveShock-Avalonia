@@ -40,6 +40,28 @@ internal static class DesignRules
 
     public static string Transition(string? value) => Pick(value, GiftBoard.TransitionFade, GiftBoard.TransitionSlide,
         GiftBoard.TransitionZoom, GiftBoard.TransitionFlip, GiftBoard.TransitionNone);
+
+    /// <summary>Opacidad del overlay entero: 10–100 %. Fuera de rango o sin valor, opaco.</summary>
+    public static double Opacity(double value) =>
+        double.IsNaN(value) || double.IsInfinity(value) || value <= 0 ? 1 : Math.Clamp(value, OverlayOpacity.Min, 1);
+
+    /// <summary>Opacidad propia del fondo: 0 = usar la general; si no, 5–100 %.</summary>
+    public static double BackgroundOpacity(double value) =>
+        double.IsNaN(value) || double.IsInfinity(value) || value <= 0 ? 0 : Math.Clamp(value, OverlayOpacity.MinBackground, 1);
+}
+
+/// <summary>
+/// Transparencia de los overlays. Cada diseño lleva dos valores: <c>Opacity</c> (todo el overlay, texto incluido) y
+/// <c>BackgroundOpacity</c> (solo el fondo de las tarjetas; 0 = la opacidad general de Overlays → General).
+/// </summary>
+public static class OverlayOpacity
+{
+    public const double Min = 0.1;
+    public const double MinBackground = 0.05;
+
+    /// <summary>La opacidad del fondo que se usa de verdad: la propia del overlay o, si no tiene, la general.</summary>
+    public static double Background(double own, double general) =>
+        own > 0 ? Math.Clamp(own, MinBackground, 1) : Math.Clamp(general, MinBackground, 1);
 }
 
 /// <summary>
@@ -91,6 +113,12 @@ public sealed record CounterDesign
     /// <summary>Color de acento (icono, detalles). Vacío = el del tema.</summary>
     public string AccentColor { get; init; } = "";
 
+    /// <summary>Opacidad de todo el contador (0.1–1).</summary>
+    public double Opacity { get; init; } = 1;
+
+    /// <summary>Opacidad propia del fondo (0 = la general).</summary>
+    public double BackgroundOpacity { get; init; }
+
     public static CounterDesign Default { get; } = new();
 
     public CounterDesign Normalized() => this with
@@ -101,6 +129,8 @@ public sealed record CounterDesign
         ChangeAnimation = DesignRules.Pick(ChangeAnimation, ChangePop, ChangeBounce, ChangeRoll, ChangeNone),
         WarnAt = Math.Clamp(WarnAt, 0, 100_000),
         AccentColor = DesignRules.Color(AccentColor),
+        Opacity = DesignRules.Opacity(Opacity),
+        BackgroundOpacity = DesignRules.BackgroundOpacity(BackgroundOpacity),
     };
 
     /// <summary>El icono que se dibuja de verdad (resuelve <c>auto</c> según el modo del contador).</summary>
@@ -160,6 +190,12 @@ public sealed record GoalDesign
 
     public string AccentColor { get; init; } = "";
 
+    /// <summary>Opacidad de todo el panel de metas (0.1–1).</summary>
+    public double Opacity { get; init; } = 1;
+
+    /// <summary>Opacidad propia del fondo (0 = la general).</summary>
+    public double BackgroundOpacity { get; init; }
+
     public static GoalDesign Default { get; } = new();
 
     public GoalDesign Normalized() => this with
@@ -173,6 +209,8 @@ public sealed record GoalDesign
         BarThickness = DesignRules.Clamp(BarThickness, 3, 24, 8),
         Celebrate = DesignRules.Pick(Celebrate, CelebrateConfetti, CelebrateGlow, CelebrateNone),
         AccentColor = DesignRules.Color(AccentColor),
+        Opacity = DesignRules.Opacity(Opacity),
+        BackgroundOpacity = DesignRules.BackgroundOpacity(BackgroundOpacity),
     };
 
     /// <summary>Metas que se enseñan (sin las cumplidas si así se pide).</summary>
@@ -285,6 +323,12 @@ public sealed record AlertDesign
 
     public string AccentColor { get; init; } = "";
 
+    /// <summary>Opacidad de toda la alerta (0.1–1).</summary>
+    public double Opacity { get; init; } = 1;
+
+    /// <summary>Opacidad propia del fondo de la alerta (0 = la general, con un mínimo del 85 % para que se lea).</summary>
+    public double BackgroundOpacity { get; init; }
+
     public const string DefaultGiftText = "envió {gift}";
     public const string DefaultFollowText = "ahora te sigue";
 
@@ -303,7 +347,16 @@ public sealed record AlertDesign
         FollowText = DesignRules.Text(FollowText, DefaultFollowText),
         Volume = DesignRules.Clamp(Volume, 0.05, 1, 0.5),
         AccentColor = DesignRules.Color(AccentColor),
+        Opacity = DesignRules.Opacity(Opacity),
+        BackgroundOpacity = DesignRules.BackgroundOpacity(BackgroundOpacity),
     };
+
+    /// <summary>
+    /// Fondo de la alerta: el propio si se eligió (se respeta aunque sea muy transparente); con el general, al menos
+    /// un 85 % para que el texto se lea sobre el juego.
+    /// </summary>
+    public double ResolveBackground(double general) =>
+        BackgroundOpacity > 0 ? OverlayOpacity.Background(BackgroundOpacity, general) : Math.Max(general, 0.85);
 
     /// <summary>¿Se enseña esta alerta? Filtra por tipo y por valor mínimo (un regalo sin precio conocido pasa).</summary>
     public bool Accepts(string kind, int? diamonds, int count)

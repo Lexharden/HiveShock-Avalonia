@@ -17,7 +17,18 @@ public abstract partial class OverlayDesignerBase : ObservableObject
     protected bool Loading;
     private int _version;
 
-    protected OverlayDesignerBase(MainViewModel shell) => Shell = shell;
+    protected OverlayDesignerBase(MainViewModel shell)
+    {
+        Shell = shell;
+        Transparency.Changed += Persist;
+    }
+
+    /// <summary>Opacidad del overlay y de su fondo (mismo bloque en todos los diseñadores).</summary>
+    public OpacitySettings Transparency { get; } = new();
+
+    /// <summary>Carga la opacidad guardada; el fondo propio parte de la opacidad general.</summary>
+    protected void LoadTransparency(double opacity, double background) =>
+        Transparency.Load(opacity, background, OverlayLook.BackgroundOpacity(Shell.Prefs));
 
     protected int NextVersion() => ++_version;
 
@@ -130,6 +141,8 @@ public sealed partial class CounterDesignerViewModel : OverlayDesignerBase
         ShowDelta = ShowDelta,
         WarnAt = (int)Math.Clamp(WarnAt ?? 0, 0, 100_000),
         AccentColor = Accent.Value,
+        Opacity = Transparency.OpacityValue,
+        BackgroundOpacity = Transparency.BackgroundValue,
     }.Normalized();
 
     protected override void Save() => Shell.Prefs.CounterDesign = Current();
@@ -148,6 +161,7 @@ public sealed partial class CounterDesignerViewModel : OverlayDesignerBase
         FlashOnChange = d.FlashOnChange;
         ShowDelta = d.ShowDelta;
         WarnAt = d.WarnAt;
+        LoadTransparency(d.Opacity, d.BackgroundOpacity);
         Loading = false;
         RefreshPreview();
     }
@@ -276,6 +290,8 @@ public sealed partial class GoalDesignerViewModel : OverlayDesignerBase
         HideCompleted = HideCompleted,
         Celebrate = Celebrate.Value,
         AccentColor = Accent.Value,
+        Opacity = Transparency.OpacityValue,
+        BackgroundOpacity = Transparency.BackgroundValue,
     }.Normalized();
 
     protected override void Save() => Shell.Prefs.GoalDesign = Current();
@@ -301,6 +317,7 @@ public sealed partial class GoalDesignerViewModel : OverlayDesignerBase
         ShowCount = d.ShowCount;
         ShowPercent = d.ShowPercent;
         HideCompleted = d.HideCompleted;
+        LoadTransparency(d.Opacity, d.BackgroundOpacity);
         Loading = false;
         OnPropertyChanged(nameof(HasTransition));
         RefreshPreview();
@@ -465,6 +482,8 @@ public sealed partial class AlertDesignerViewModel : OverlayDesignerBase
         Sound = Sound,
         Volume = Volume,
         AccentColor = Accent.Value,
+        Opacity = Transparency.OpacityValue,
+        BackgroundOpacity = Transparency.BackgroundValue,
     }.Normalized();
 
     protected override void Save() => Shell.Prefs.AlertDesign = Current();
@@ -489,6 +508,7 @@ public sealed partial class AlertDesignerViewModel : OverlayDesignerBase
         FollowText = d.FollowText;
         Sound = d.Sound;
         Volume = d.Volume;
+        LoadTransparency(d.Opacity, d.BackgroundOpacity);
         Loading = false;
         RefreshPreview();
     }

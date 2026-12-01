@@ -55,7 +55,7 @@ public sealed class WebOverlayServerTests : IDisposable
     {
         Assert.True(_server.Start(0, allowLan: false, token: null));
 
-        foreach (var name in new[] { "contador", "regalos", "metas", "alertas" })
+        foreach (var name in new[] { "contador", "regalos", "metas", "alertas", "twitch", "twitch-panel" })
         {
             var response = await _http.GetAsync(Url("/overlay/" + name));
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);

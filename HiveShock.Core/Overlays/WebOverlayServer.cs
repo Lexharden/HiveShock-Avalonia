@@ -10,7 +10,7 @@ namespace HiveShock.Overlays;
 
 /// <summary>
 /// Servidor HTTP mínimo para los overlays de OBS («Fuente de navegador»). Sirve las páginas de
-/// <c>/overlay/{contador|regalos|metas|alertas}</c>, un flujo SSE en <c>/events</c> con el estado y los avisos, y las
+/// <c>/overlay/{contador|regalos|metas|alertas|twitch|twitch-panel}</c>, un flujo SSE en <c>/events</c> con el estado y los avisos, y las
 /// imágenes de regalos registradas en <c>/img/…</c>. Va sobre <see cref="TcpListener"/> a propósito: así puede escuchar
 /// en la red local sin permisos de administrador (HttpListener los pide para direcciones que no sean localhost).
 /// </summary>
@@ -304,7 +304,7 @@ public sealed class WebOverlayServer : IDisposable
             return;
         }
 
-        if (path is "/overlay/contador" or "/overlay/regalos" or "/overlay/metas" or "/overlay/alertas")
+        if (path.StartsWith("/overlay/", StringComparison.Ordinal) && Pages.Contains(path[9..]))
         {
             await WriteSimpleAsync(stream, 200, "text/html; charset=utf-8", PageBytes.Value, head, ct).ConfigureAwait(false);
             return;
@@ -319,6 +319,9 @@ public sealed class WebOverlayServer : IDisposable
 
         await WriteSimpleAsync(stream, 404, "text/plain", "No encontrado"u8.ToArray(), head, ct).ConfigureAwait(false);
     }
+
+    /// <summary>Overlays que sirve la página: todos son la misma, que mira su nombre para saber qué pintar.</summary>
+    public static IReadOnlyList<string> Pages { get; } = ["contador", "regalos", "metas", "alertas", "twitch", "twitch-panel"];
 
     private bool TokenMatches(string query)
     {
@@ -341,7 +344,7 @@ public sealed class WebOverlayServer : IDisposable
         var sb = new StringBuilder("<!doctype html><meta charset=utf-8><title>HiveShock</title>")
             .Append("<body style=\"font:16px system-ui;background:#0E1520;color:#F7F7F7;padding:24px\">")
             .Append("<h2>HiveShock · overlays para OBS</h2><p>Copia la dirección en una «Fuente de navegador».</p><ul>");
-        foreach (var name in new[] { "contador", "regalos", "metas", "alertas" })
+        foreach (var name in Pages)
         {
             sb.Append($"<li><a style=\"color:#EBA00A\" href=\"/overlay/{name}{suffix}\">/overlay/{name}</a></li>");
         }

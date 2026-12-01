@@ -277,14 +277,15 @@ public sealed class LiveEffectRouter : IDisposable
         BridgeLog.Info($"Follow repetido ignorado (ya disparó antes) · {count} en total");
     }
 
-    public void HandleCheer(ViewerIdentity viewerId, int bits, CancellationToken ct)
+    /// <param name="message">Lo que escribió con el cheer (para la alerta; sin uso en los efectos).</param>
+    public void HandleCheer(ViewerIdentity viewerId, int bits, CancellationToken ct, string message = "")
     {
         if (_options.CaptureOnly || bits <= 0)
         {
             return;
         }
 
-        // Bloqueado: nada de lo suyo cuenta (ni efecto, ni meta).
+        // Bloqueado: nada de lo suyo cuenta (ni efecto, ni meta, ni alerta).
         if (_guard.IsBlocked(viewerId))
         {
             NoteDenied(ViewerVerdict.Blocked, viewerId, $"Bits x{bits}");
@@ -292,6 +293,9 @@ public sealed class LiveEffectRouter : IDisposable
         }
 
         var viewer = viewerId.IsIdentified || viewerId.Name.Length > 0 ? Viewer(viewerId.Label) : "Anónimo";
+
+        // La alerta y el panel de bits salen siempre, tenga o no efecto en este juego (como los seguidores).
+        _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Bits, viewer, bits, null, message);
 
         var match = _gifts.Snapshot.TwitchBits
             .Where(b => bits >= b.Min && !string.IsNullOrWhiteSpace(b.Effect))
@@ -342,6 +346,9 @@ public sealed class LiveEffectRouter : IDisposable
             Refund("espectador bloqueado");
             return;
         }
+
+        // Alerta y panel de canjes: cualquier recompensa, también las que no tienen efecto en HiveShock.
+        _overlay.Twitch(HiveShock.Overlays.TwitchOverlayKinds.Redeem, user, redemption.Cost, title, redemption.UserInput);
 
         var rule = _gifts.Snapshot.MatchReward(redemption.RewardId, redemption.RewardTitle);
         if (rule == null || rule.EffectivePlan.IsEmpty)

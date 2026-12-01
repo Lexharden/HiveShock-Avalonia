@@ -1,0 +1,353 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Avalonia.ViewModels"
+             xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
+             xmlns:ov="using:HiveShock.Avalonia.Views.Overlays"
+             xmlns:ovp="using:HiveShock.Avalonia.Views.Pages.Overlays"
+             x:Class="HiveShock.Avalonia.Views.Pages.Overlays.TwitchDesigner"
+             x:DataType="vm:StudioViewModel">
+    <DockPanel>
+        <!-- Dos overlays: alertas (bits y puntos) y el panel fijo (meta de bits, top y canjes). -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+            <RadioButton Classes="chip" GroupName="TwitchPane" IsChecked="{Binding TwitchPaneAlerts}"
+                         Content="Alertas · bits y puntos" />
+            <RadioButton Classes="chip" GroupName="TwitchPane" IsChecked="{Binding TwitchPaneBoard}"
+                         Content="Panel · meta, top y canjes" />
+        </StackPanel>
+
+        <Panel>
+            <!-- ============================================ Alertas de Twitch -->
+            <Grid IsVisible="{Binding TwitchPaneAlerts}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="360" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="420" />
+                </Grid.ColumnDefinitions>
+
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12">
+                        <Border Classes="section" DataContext="{Binding TwitchAlertDesigner}" x:DataType="vm:TwitchAlertDesignerViewModel">
+                            <StackPanel Spacing="10">
+                                <DockPanel>
+                                    <WrapPanel DockPanel.Dock="Right" ItemSpacing="6" LineSpacing="6" MaxWidth="360" HorizontalAlignment="Right">
+                                        <Button Classes="secondary" Margin="0" Content="1 bit" Command="{Binding TestAlertCommand}" CommandParameter="small"
+                                                ToolTip.Tip="Gema gris" />
+                                        <Button Classes="secondary" Margin="0" Content="100 bits" Command="{Binding TestAlertCommand}" CommandParameter="bits"
+                                                ToolTip.Tip="Gema morada, con mensaje" />
+                                        <Button Classes="secondary" Margin="0" Content="Bits grandes" Command="{Binding TestAlertCommand}" CommandParameter="big"
+                                                ToolTip.Tip="Con confeti (supera el umbral de bits grandes)" />
+                                        <Button Classes="secondary" Margin="0" Content="Canje" Command="{Binding TestAlertCommand}" CommandParameter="redeem"
+                                                ToolTip.Tip="Canje de puntos del canal con mensaje" />
+                                    </WrapPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="h2" Text="Vista previa en vivo" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                   Text="Prueba una alerta: sale aquí, en OBS y en la ventana. No suma al panel." />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Classes="stage" Height="300" Padding="0">
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                                        <ov:TwitchAlertView Width="760" Height="340" Look="{Binding Look}" Alert="{Binding Test}" />
+                                    </Viewbox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="section" DataContext="{Binding TwitchAlertDesigner}" x:DataType="vm:TwitchAlertDesignerViewModel">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                    <Button Classes="secondary" Margin="0" Content="Gemas" Command="{Binding ApplyPresetCommand}" CommandParameter="gemas" />
+                                    <Button Classes="secondary" Margin="0" Content="Impacto (centro)" Command="{Binding ApplyPresetCommand}" CommandParameter="impacto" />
+                                    <Button Classes="secondary" Margin="0" Content="Discreta" Command="{Binding ApplyPresetCommand}" CommandParameter="discreta" />
+                                    <Button Classes="secondary" Margin="0" Content="Todo morado" Command="{Binding ApplyPresetCommand}" CommandParameter="morado" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="section">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="h2" Text="En directo" />
+                                <CheckBox Content="Mostrar las alertas de Twitch en una ventana aparte (captura de ventana, sin sonido)"
+                                          IsChecked="{Binding ShowTwitchAlertsOnStream}" />
+                                <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
+                                    <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchAlertsUrl}" IsReadOnly="True" />
+                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchAlertsUrl}">
+                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                    </Button>
+                                </Grid>
+                                <Border Classes="callout">
+                                    <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                                               Text="Salen con cualquier cheer o canje, tenga o no efecto en el juego. Los canjes necesitan haber entrado con Twitch después de activar las recompensas. Extras: ?tipos=bits o ?tipos=redeem, ?sonido=1, ?duracion=8, ?posicion=top|center|bottom, ?estilo=banner|card|minimal, ?opacidad=0.8." />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Column="2" Classes="panel" DataContext="{Binding TwitchAlertDesigner}" x:DataType="vm:TwitchAlertDesignerViewModel">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Classes="paneHeader">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
+                                <TextBlock Classes="h2" Text="Diseño de las alertas de Twitch" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="14,16,14,16">
+                                <TextBlock Classes="overline" Text="ASPECTO" Margin="0,0,0,10" />
+                                <TextBlock Classes="fieldLabel" Text="Estilo" />
+                                <ctl:ChoiceChips ItemsSource="{Binding Style.Options}" Margin="0,0,0,8" />
+                                <TextBlock Classes="fieldLabel" Text="Posición" />
+                                <ctl:ChoiceChips ItemsSource="{Binding Position.Options}" Margin="0,0,0,8" />
+                                <TextBlock Classes="fieldLabel" Text="Entrada" />
+                                <ctl:ChoiceChips ItemsSource="{Binding Enter.Options}" Margin="0,0,0,8" />
+                                <Grid ColumnDefinitions="120,*,48" RowDefinitions="Auto,Auto" Margin="0,0,0,10">
+                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Duración" />
+                                    <Slider Grid.Column="1" Minimum="2" Maximum="30" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding DurationSeconds}" />
+                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding DurationSeconds, StringFormat={}{0:0.#} s}" />
+                                    <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Tamaño icono" />
+                                    <Slider Grid.Row="1" Grid.Column="1" Minimum="40" Maximum="220" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding IconSize}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding IconSize, StringFormat={}{0:0}}" />
+                                </Grid>
+
+                                <TextBlock Classes="overline" Text="BITS" Margin="0,6,0,10" />
+                                <CheckBox Content="Avisar de los bits" IsChecked="{Binding ShowBits}" Margin="0,0,0,8" />
+                                <StackPanel IsVisible="{Binding ShowBits}">
+                                    <StackPanel Classes="field">
+                                        <TextBlock Classes="fieldLabel" Text="Texto (bajo el nombre)" />
+                                        <TextBox Text="{Binding BitsText}" PlaceholderText="envió {bits} bits" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{}{bits} = cuántos bits." />
+                                    </StackPanel>
+                                    <CheckBox Content="Color según la gema (gris, morado, verde, azul, rojo)" IsChecked="{Binding TierColors}" Margin="0,0,0,6" />
+                                    <ItemsControl ItemsSource="{Binding Tiers}" Margin="0,0,0,10" IsVisible="{Binding TierColors}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel ItemSpacing="10" LineSpacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:TierLegend">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Brush}" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="caption" Text="{Binding Label}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <StackPanel IsVisible="{Binding !TierColors}" Margin="0,0,0,10">
+                                        <TextBlock Classes="fieldLabel" Text="Color de los bits" />
+                                        <ctl:ChoiceSwatches ItemsSource="{Binding BitsColor.Options}" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,130" RowDefinitions="Auto,Auto" RowSpacing="8" Margin="0,0,0,12">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Mínimo de bits" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="0 = todos." />
+                                        </StackPanel>
+                                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="1000000" Increment="10" FormatString="0" Value="{Binding MinBits}" />
+                                        <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Bits grandes desde" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Confeti y +50 % de tiempo. 0 = nunca." />
+                                        </StackPanel>
+                                        <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1000000" Increment="100" FormatString="0" Value="{Binding BigBits}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <TextBlock Classes="overline" Text="PUNTOS DEL CANAL" Margin="0,6,0,10" />
+                                <CheckBox Content="Avisar de los canjes de recompensas" IsChecked="{Binding ShowRedemptions}" Margin="0,0,0,8" />
+                                <StackPanel IsVisible="{Binding ShowRedemptions}">
+                                    <StackPanel Classes="field">
+                                        <TextBlock Classes="fieldLabel" Text="Texto (bajo el nombre)" />
+                                        <TextBox Text="{Binding RedeemText}" PlaceholderText="canjeó {reward}" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                   Text="{}{reward} = la recompensa, {cost} = sus puntos. Sin {cost}, el coste sale aparte en una píldora." />
+                                    </StackPanel>
+                                    <CheckBox Content="Enseñar el coste en puntos" IsChecked="{Binding ShowCost}" Margin="0,0,0,8" />
+                                    <TextBlock Classes="fieldLabel" Text="Color de los canjes" />
+                                    <ctl:ChoiceSwatches ItemsSource="{Binding RedeemColor.Options}" Margin="0,0,0,10" />
+                                    <Grid ColumnDefinitions="*,130" Margin="0,0,0,12">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Coste mínimo" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Puntos. 0 = todas las recompensas." />
+                                        </StackPanel>
+                                        <NumericUpDown Grid.Column="1" Minimum="0" Maximum="10000000" Increment="100" FormatString="0" Value="{Binding MinCost}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <TextBlock Classes="overline" Text="MENSAJE" Margin="0,6,0,10" />
+                                <CheckBox Content="Enseñar el mensaje del cheer o lo que escribió al canjear" IsChecked="{Binding ShowMessage}" Margin="0,0,0,4" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
+                                           Text="Los «Cheer100» del mensaje se quitan (ya se cuentan en los bits). El estilo mínimo no lo enseña." />
+
+                                <TextBlock Classes="overline" Text="SONIDO (PÁGINA WEB)" Margin="0,6,0,10" />
+                                <CheckBox Content="Aviso sonoro en la fuente de navegador" IsChecked="{Binding Sound}" Margin="0,0,0,8" />
+                                <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,12" IsVisible="{Binding Sound}">
+                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Volumen" />
+                                    <Slider Grid.Column="1" Minimum="0.05" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Volume}" />
+                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Volume, StringFormat={}{0:P0}}" />
+                                </Grid>
+
+                                <ovp:OpacityEditor DataContext="{Binding Transparency}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ============================================ Panel de Twitch -->
+            <Grid IsVisible="{Binding TwitchPaneBoard}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="360" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="420" />
+                </Grid.ColumnDefinitions>
+
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12">
+                        <Border Classes="section" DataContext="{Binding TwitchBoardDesigner}" x:DataType="vm:TwitchBoardDesignerViewModel">
+                            <StackPanel Spacing="10">
+                                <DockPanel>
+                                    <WrapPanel DockPanel.Dock="Right" ItemSpacing="6" LineSpacing="6" MaxWidth="380" HorizontalAlignment="Right">
+                                        <Button Classes="secondary" Margin="0" Content="+100 bits" Command="{Binding SimulateCommand}" CommandParameter="bits"
+                                                ToolTip.Tip="Solo en la vista previa" />
+                                        <Button Classes="secondary" Margin="0" Content="Completar meta" Command="{Binding SimulateCommand}" CommandParameter="goal"
+                                                ToolTip.Tip="Llena la barra para ver la celebración (solo en la vista previa)" />
+                                        <Button Classes="secondary" Margin="0" Content="Canje" Command="{Binding SimulateCommand}" CommandParameter="redeem"
+                                                ToolTip.Tip="Solo en la vista previa" />
+                                        <Button Classes="ghost" Margin="0" Content="Ver lo real" Command="{Binding StopSimulationCommand}" />
+                                    </WrapPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="h2" Text="Vista previa en vivo" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Summary}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Classes="stage" Height="380" Padding="12">
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                                        <ov:TwitchBoardView Preview="{Binding Preview}" />
+                                    </Viewbox>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="section" DataContext="{Binding TwitchBoardDesigner}" x:DataType="vm:TwitchBoardDesignerViewModel">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                    <Button Classes="secondary" Margin="0" Content="Completo" Command="{Binding ApplyPresetCommand}" CommandParameter="completo" />
+                                    <Button Classes="secondary" Margin="0" Content="Solo meta" Command="{Binding ApplyPresetCommand}" CommandParameter="meta" />
+                                    <Button Classes="secondary" Margin="0" Content="Barra inferior" Command="{Binding ApplyPresetCommand}" CommandParameter="barra" />
+                                    <Button Classes="secondary" Margin="0" Content="Ranking" Command="{Binding ApplyPresetCommand}" CommandParameter="ranking" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="section">
+                            <StackPanel Spacing="8">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="secondary" Margin="0" Content="Reiniciar sesión"
+                                            DataContext="{Binding TwitchBoardDesigner}" x:DataType="vm:TwitchBoardDesignerViewModel"
+                                            Command="{Binding ResetSessionCommand}"
+                                            ToolTip.Tip="Pone a cero la meta de bits, el top y los canjes (p. ej. al empezar otro directo)" />
+                                    <TextBlock Classes="h2" Text="En directo" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <CheckBox Content="Mostrar el panel de Twitch en una ventana aparte (captura de ventana)"
+                                          IsChecked="{Binding ShowTwitchBoardOnStream}" />
+                                <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
+                                    <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchBoardUrl}" IsReadOnly="True" />
+                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                            Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchBoardUrl}">
+                                        <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
+                                    </Button>
+                                </Grid>
+                                <Border Classes="callout">
+                                    <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                                               Text="Los bits y canjes se guardan: cerrar HiveShock no pierde la meta. Extras: ?bloques=meta,top,canjes (los que quieras), ?meta=2000, ?disposicion=fila|columna, ?opacidad=0.8, ?fondo=0." />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Column="2" Classes="panel" DataContext="{Binding TwitchBoardDesigner}" x:DataType="vm:TwitchBoardDesignerViewModel">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Classes="paneHeader">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
+                                <TextBlock Classes="h2" Text="Diseño del panel de Twitch" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="14,16,14,16">
+                                <TextBlock Classes="overline" Text="DISPOSICIÓN" Margin="0,0,0,10" />
+                                <ctl:ChoiceChips ItemsSource="{Binding Layout.Options}" Margin="0,0,0,12" />
+
+                                <TextBlock Classes="overline" Text="META DE BITS" Margin="0,6,0,10" />
+                                <CheckBox Content="Mostrar la meta de bits" IsChecked="{Binding ShowGoal}" Margin="0,0,0,8" />
+                                <StackPanel IsVisible="{Binding ShowGoal}">
+                                    <StackPanel Classes="field">
+                                        <TextBlock Classes="fieldLabel" Text="Título" />
+                                        <TextBox Text="{Binding GoalTitle}" PlaceholderText="Meta de bits" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,130" Margin="0,0,0,8">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Objetivo" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" Text="Bits para llenar la barra." />
+                                        </StackPanel>
+                                        <NumericUpDown Grid.Column="1" Minimum="1" Maximum="10000000" Increment="100" FormatString="0" Value="{Binding GoalTarget}" />
+                                    </Grid>
+                                    <CheckBox Content="Seguir contando al pasar la meta (120 %…)" IsChecked="{Binding GoalOverflow}" Margin="0,0,0,6" />
+                                    <CheckBox Content="Barra del color de la gema del total" IsChecked="{Binding TierColors}" Margin="0,0,0,6" />
+                                    <CheckBox Content="Brillo que recorre la barra" IsChecked="{Binding BarShine}" Margin="0,0,0,8" />
+                                    <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Grosor barra" />
+                                        <Slider Grid.Column="1" Minimum="3" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BarThickness}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding BarThickness, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                    <TextBlock Classes="fieldLabel" Text="Al completarla" />
+                                    <ctl:ChoiceChips ItemsSource="{Binding Celebrate.Options}" Margin="0,0,0,12" />
+                                </StackPanel>
+
+                                <TextBlock Classes="overline" Text="TOP DE BITS" Margin="0,6,0,10" />
+                                <CheckBox Content="Mostrar el top de bits" IsChecked="{Binding ShowTop}" Margin="0,0,0,8" />
+                                <StackPanel IsVisible="{Binding ShowTop}">
+                                    <StackPanel Classes="field">
+                                        <TextBlock Classes="fieldLabel" Text="Título" />
+                                        <TextBox Text="{Binding TopTitle}" PlaceholderText="Top bits" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,12">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Puestos" />
+                                        <Slider Grid.Column="1" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TopCount}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding TopCount, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <TextBlock Classes="overline" Text="ÚLTIMOS CANJES" Margin="0,6,0,10" />
+                                <CheckBox Content="Mostrar los últimos canjes de puntos" IsChecked="{Binding ShowRedeems}" Margin="0,0,0,8" />
+                                <StackPanel IsVisible="{Binding ShowRedeems}">
+                                    <StackPanel Classes="field">
+                                        <TextBlock Classes="fieldLabel" Text="Título" />
+                                        <TextBox Text="{Binding RedeemTitle}" PlaceholderText="Últimos canjes" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,8">
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="A la vista" />
+                                        <Slider Grid.Column="1" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding RedeemCount}" />
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding RedeemCount, StringFormat={}{0:0}}" />
+                                    </Grid>
+                                    <CheckBox Content="Enseñar el coste en puntos" IsChecked="{Binding ShowCost}" Margin="0,0,0,12" />
+                                </StackPanel>
+
+                                <ovp:OpacityEditor DataContext="{Binding Transparency}" />
+
+                                <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                                <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Panel>
+    </DockPanel>
+</UserControl>

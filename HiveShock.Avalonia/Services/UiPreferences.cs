@@ -96,6 +96,30 @@ public sealed class UiPreferences
     public HiveShock.Overlays.AlertDesign ResolveAlertDesign() =>
         (AlertDesign ?? HiveShock.Overlays.AlertDesign.Default).Normalized();
 
+    /// <summary>Overlays de Twitch: alertas de bits y puntos del canal, y el panel (meta de bits, top y canjes).</summary>
+    public HiveShock.Overlays.TwitchAlertDesign TwitchAlertDesign { get; set; } = new();
+    public HiveShock.Overlays.TwitchBoardDesign TwitchBoardDesign { get; set; } = new();
+
+    /// <summary>Bits de la sesión, top y últimos canjes: se guardan para que un reinicio no pierda la meta.</summary>
+    public HiveShock.Overlays.TwitchTally TwitchTally { get; set; } = new();
+
+    public HiveShock.Overlays.TwitchAlertDesign ResolveTwitchAlertDesign() =>
+        (TwitchAlertDesign ?? HiveShock.Overlays.TwitchAlertDesign.Default).Normalized();
+
+    public HiveShock.Overlays.TwitchBoardDesign ResolveTwitchBoardDesign() =>
+        (TwitchBoardDesign ?? HiveShock.Overlays.TwitchBoardDesign.Default).Normalized();
+
+    public HiveShock.Overlays.TwitchTally ResolveTwitchTally() =>
+        (TwitchTally ?? HiveShock.Overlays.TwitchTally.Empty).Normalized();
+
+    /// <summary>Ventanas nativas de los overlays de Twitch.</summary>
+    public bool TwitchAlertOverlayEnabled { get; set; }
+    public double TwitchAlertOverlayLeft { get; set; } = double.NaN;
+    public double TwitchAlertOverlayTop { get; set; } = double.NaN;
+    public bool TwitchBoardOverlayEnabled { get; set; }
+    public double TwitchBoardOverlayLeft { get; set; } = double.NaN;
+    public double TwitchBoardOverlayTop { get; set; } = double.NaN;
+
     /// <summary>Ventana de alertas para capturar en OBS (la alternativa a la página web).</summary>
     public bool AlertOverlayEnabled { get; set; }
     public double AlertOverlayLeft { get; set; } = double.NaN;

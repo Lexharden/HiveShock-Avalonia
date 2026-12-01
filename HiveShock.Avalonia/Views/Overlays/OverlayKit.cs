@@ -33,6 +33,25 @@ public static class OverlayKit
 
     public static readonly Geometry Diamond = Geometry.Parse("M6,3 L18,3 L22,9 L12,21 L2,9 Z");
 
+    /// <summary>Gema de bits (los mismos trazos que la página web).</summary>
+    public static readonly Geometry Gem = Geometry.Parse("M12,2 L20.5,8.5 L12,22 L3.5,8.5 Z");
+
+    /// <summary>Cara iluminada de la gema (se pinta encima en blanco translúcido).</summary>
+    public static readonly Geometry GemShine = Geometry.Parse("M12,2 L12,9 L3.5,8.5 Z M12,9 L12,22 L3.5,8.5 Z");
+
+    /// <summary>Cara en sombra de la gema.</summary>
+    public static readonly Geometry GemShade = Geometry.Parse("M12,9 L20.5,8.5 L12,22 Z");
+
+    /// <summary>Puntos del canal: un aro con un destello dentro.</summary>
+    public static readonly Geometry Points = Geometry.Parse(
+        "F0 M12,2 A10,10 0 1,1 11.99,2 Z M12,5.5 A6.5,6.5 0 1,0 12.01,5.5 Z " +
+        "M12,8.2 L13.1,10.9 L15.8,12 L13.1,13.1 L12,15.8 L10.9,13.1 L8.2,12 L10.9,10.9 Z");
+
+    public static readonly Geometry Trophy = Geometry.Parse(
+        "F0 M7,3 L17,3 L17,5 L21,5 L21,8 C21,10.5 19.2,12.4 16.6,12.9 C15.9,14.6 14.4,15.8 13,16.1 L13,19 L17,19 L17,21 " +
+        "L7,21 L7,19 L11,19 L11,16.1 C9.6,15.8 8.1,14.6 7.4,12.9 C4.8,12.4 3,10.5 3,8 L3,5 L7,5 Z M5,7 L5,8 C5,9.3 5.8,10.4 7,10.8 " +
+        "L7,7 Z M17,7 L17,10.8 C18.2,10.4 19,9.3 19,8 L19,7 Z");
+
     public static readonly Color Danger = Color.Parse("#FF5A4F");
     public static readonly Color Success = Color.Parse("#7BE35A");
     public static readonly Color DiamondBlue = Color.Parse("#7FE3FF");
@@ -295,6 +314,23 @@ public static class OverlayKit
     {
         await RunAsync(animation, piece, token);
         layer.Children.Remove(piece);
+    }
+
+    /// <summary>Gema de bits con sus caras de luz y sombra, del color del nivel (como la de la página web).</summary>
+    public static Control GemIcon(double size, Color color)
+    {
+        var canvas = new Canvas { Width = 24, Height = 24 };
+        canvas.Children.Add(new global::Avalonia.Controls.Shapes.Path { Data = Gem, Fill = new SolidColorBrush(color) });
+        canvas.Children.Add(new global::Avalonia.Controls.Shapes.Path { Data = GemShine, Fill = new SolidColorBrush(Colors.White, 0.42) });
+        canvas.Children.Add(new global::Avalonia.Controls.Shapes.Path { Data = GemShade, Fill = new SolidColorBrush(Colors.Black, 0.18) });
+        return new Viewbox
+        {
+            Width = size,
+            Height = size,
+            Stretch = Stretch.Uniform,
+            Child = canvas,
+            Effect = new DropShadowEffect { OffsetY = 3, BlurRadius = 6, Color = Color.FromArgb(115, 0, 0, 0) },
+        };
     }
 
     /// <summary>Capa encima del contenido donde vuela el confeti (no recibe ratón ni recorta).</summary>

@@ -18,6 +18,8 @@ public sealed class OverlayService
     private GiftAlertOverlayWindow? _gifts;
     private GoalOverlayWindow? _goals;
     private AlertOverlayWindow? _alerts;
+    private TwitchAlertOverlayWindow? _twitchAlerts;
+    private TwitchBoardOverlayWindow? _twitchBoard;
     private bool _suppressClose;
 
     private OverlayFeed? _feed;
@@ -60,6 +62,9 @@ public sealed class OverlayService
         _feed.SetBoard(prefs.ResolveGiftBoard());
         _feed.SetGifts(gifts);
         _feed.SetGoals(goals);
+        _feed.SetTwitchAlertDesign(prefs.ResolveTwitchAlertDesign());
+        _feed.SetTwitchBoardDesign(prefs.ResolveTwitchBoardDesign());
+        _feed.SetTwitchTally(prefs.ResolveTwitchTally());
     }
 
     public async Task CopyAsync(string text)
@@ -222,6 +227,8 @@ public sealed class OverlayService
         RefreshGiftsScale(prefs);
         RefreshGoalsScale(prefs);
         _alerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchAlerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchBoard?.ApplyLook(prefs, prefs.ResolveOverlayScale());
     }
 
     public void RefreshLook(UiPreferences prefs, DeathCounter counter, IEnumerable<EditableGift> gifts)
@@ -234,19 +241,135 @@ public sealed class OverlayService
         _gifts?.ApplyLook(prefs, prefs.ResolveOverlayScale(), gifts);
         _goals?.ApplyLook(prefs, prefs.ResolveOverlayScale());
         _alerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchAlerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchBoard?.ApplyLook(prefs, prefs.ResolveOverlayScale());
     }
 
     private static bool IsLives(DeathCounter counter) => counter.Mode == DeathCounterMode.Lives;
 
-    /// <summary>Cambió el diseño del contador, las metas o las alertas: web y ventanas a la vez.</summary>
+    /// <summary>Cambió el diseño del contador, las metas, las alertas o los de Twitch: web y ventanas a la vez.</summary>
     public void RefreshDesigns(UiPreferences prefs)
     {
         _feed?.SetCounterDesign(prefs.ResolveCounterDesign());
         _feed?.SetGoalDesign(prefs.ResolveGoalDesign());
         _feed?.SetAlertDesign(prefs.ResolveAlertDesign());
+        _feed?.SetTwitchAlertDesign(prefs.ResolveTwitchAlertDesign());
+        _feed?.SetTwitchBoardDesign(prefs.ResolveTwitchBoardDesign());
         _counter?.ApplyLook(prefs, prefs.ResolveOverlayScale());
         _goals?.ApplyLook(prefs, prefs.ResolveOverlayScale());
         _alerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchAlerts?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchBoard?.ApplyLook(prefs, prefs.ResolveOverlayScale());
+    }
+
+    // ------------------------------------------------------------------ Twitch
+
+    public event Action? TwitchAlertsClosedByUser;
+    public event Action? TwitchBoardClosedByUser;
+
+    /// <summary>Cambiaron los bits o los canjes del panel de Twitch: la vista previa se redibuja.</summary>
+    public event Action? TwitchTallyChanged;
+
+    public void ShowTwitchAlerts(UiPreferences prefs)
+    {
+        if (_twitchAlerts == null)
+        {
+            _twitchAlerts = new TwitchAlertOverlayWindow();
+            _twitchAlerts.Closed += (_, _) =>
+            {
+                if (_twitchAlerts != null)
+                {
+                    prefs.TwitchAlertOverlayLeft = _twitchAlerts.Position.X;
+                    prefs.TwitchAlertOverlayTop = _twitchAlerts.Position.Y;
+                    prefs.Save();
+                }
+
+                _twitchAlerts = null;
+                if (!_suppressClose)
+                {
+                    TwitchAlertsClosedByUser?.Invoke();
+                }
+            };
+        }
+
+        Place(_twitchAlerts, prefs.TwitchAlertOverlayLeft, prefs.TwitchAlertOverlayTop);
+        _twitchAlerts.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchAlerts.Show();
+    }
+
+    public void HideTwitchAlerts(UiPreferences prefs)
+    {
+        if (_twitchAlerts == null)
+        {
+            return;
+        }
+
+        prefs.TwitchAlertOverlayLeft = _twitchAlerts.Position.X;
+        prefs.TwitchAlertOverlayTop = _twitchAlerts.Position.Y;
+        prefs.Save();
+        _suppressClose = true;
+        _twitchAlerts.Close();
+        _suppressClose = false;
+        _twitchAlerts = null;
+    }
+
+    public void ShowTwitchBoard(UiPreferences prefs)
+    {
+        if (_twitchBoard == null)
+        {
+            _twitchBoard = new TwitchBoardOverlayWindow();
+            _twitchBoard.Closed += (_, _) =>
+            {
+                if (_twitchBoard != null)
+                {
+                    prefs.TwitchBoardOverlayLeft = _twitchBoard.Position.X;
+                    prefs.TwitchBoardOverlayTop = _twitchBoard.Position.Y;
+                    prefs.Save();
+                }
+
+                _twitchBoard = null;
+                if (!_suppressClose)
+                {
+                    TwitchBoardClosedByUser?.Invoke();
+                }
+            };
+        }
+
+        Place(_twitchBoard, prefs.TwitchBoardOverlayLeft, prefs.TwitchBoardOverlayTop);
+        _twitchBoard.ApplyLook(prefs, prefs.ResolveOverlayScale());
+        _twitchBoard.Apply(prefs.ResolveTwitchTally());
+        _twitchBoard.Show();
+    }
+
+    public void HideTwitchBoard(UiPreferences prefs)
+    {
+        if (_twitchBoard == null)
+        {
+            return;
+        }
+
+        prefs.TwitchBoardOverlayLeft = _twitchBoard.Position.X;
+        prefs.TwitchBoardOverlayTop = _twitchBoard.Position.Y;
+        prefs.Save();
+        _suppressClose = true;
+        _twitchBoard.Close();
+        _suppressClose = false;
+        _twitchBoard = null;
+    }
+
+    /// <summary>Alerta de Twitch (bits o canje): a las páginas web y a la ventana si está abierta.</summary>
+    public void PushTwitch(string kind, string user, int amount, string title, string message)
+    {
+        _feed?.TwitchAlert(kind, user, amount, title, message);
+        _twitchAlerts?.Push(TwitchAlertRequest.Create(kind, user, amount, title, message));
+    }
+
+    /// <summary>Publica los bits y canjes del panel de Twitch (web, ventana y vista previa).</summary>
+    public void RefreshTwitchTally(TwitchTally tally)
+    {
+        _feed?.SetTwitchTally(tally);
+        _twitchBoard?.Apply(tally);
+        TwitchTallyChanged?.Invoke();
     }
 
     public event Action? AlertsClosedByUser;
@@ -382,6 +505,8 @@ public sealed class OverlayService
         HideGifts(prefs);
         HideGoals(prefs);
         HideAlerts(prefs);
+        HideTwitchAlerts(prefs);
+        HideTwitchBoard(prefs);
         _suppressClose = false;
     }
 
