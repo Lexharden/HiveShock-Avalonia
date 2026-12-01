@@ -4,6 +4,16 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-11-30
+
+### Overlays para OBS rediseñados
+* **Inicio → Overlays para OBS** ahora tiene secciones (General, Regalos, Metas, Alertas y Contador). Cada overlay tiene su diseñador con **vista previa en vivo**, plantillas rápidas y botones para probarlo. Lo que ves ahí es lo que sale en OBS, tanto en la fuente de navegador como en la ventana.
+* **Panel de regalos en rejilla:** eliges filas y columnas. Si hay más regalos que huecos, se turnan por páginas o tarjeta a tarjeta, con transición (desvanecer, deslizar, zoom o girar) y en cascada. También tiene estilos de tarjeta, precio en diamantes, orden, imágenes que flotan y un efecto cuando llega ese regalo (si no está a la vista, aparece al momento).
+* **Metas:** en tarjeta, barra o anillo de progreso, con varias columnas. Si no caben, se turnan. Las barras se llenan animadas y al completar una meta sale confeti o un brillo.
+* **Alertas:** posición (arriba, centro o abajo), estilo, animación de entrada, duración, tamaño de imagen y textos propios ({gift} y {count}). Se pueden filtrar por valor mínimo y los regalos grandes sacan confeti. El sonido tiene volumen (en la página web). Nueva **ventana de alertas** para capturar en OBS.
+* **Contador:** tarjeta, píldora o solo el número, con icono (corazón con vidas, calavera con muertes). Al cambiar, el número late, rebota o rueda, se tiñe y sale un «+1 / −1». Con el **aviso de pocas vidas** late en rojo al llegar al número que elijas.
+* Todos los overlays tienen color de acento propio. Las direcciones web admiten extras para tener varias versiones en la misma escena (por ejemplo `?columnas=6&filas=1`, `?estilo=ring`, `?posicion=bottom`).
+
 ### Recompensas de Twitch que devuelven los puntos
 * **«Crear en Twitch»** (Twitch → Recompensas) crea la recompensa en tu canal desde HiveShock, con su coste, descripción, espera entre canjes y límites por directo y por espectador. Se pueden editar y borrar desde ahí.
 * **Si el efecto no llega al juego, se devuelven los puntos:** con los efectos en pausa, el espectador bloqueado, la recompensa sin efecto en el juego activo o el juego cerrado. Cuando llega, el canje se marca como completado solo.
