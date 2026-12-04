@@ -9,9 +9,9 @@ public sealed partial class AboutViewModel : ViewModelBase
 {
     public string AppName => ProductInfo.Name;
     public string Developer => ProductInfo.Vendor;
-    public string WebsiteDisplay => ProductInfo.Website.Replace("https://", "");
     public string WebsiteUrl => ProductInfo.Website;
-    public string KoFiUrl => "https://ko-fi.com/yafel";
+    public string KoFiUrl => ProductInfo.KoFiUrl;
+    public string SupportUrl => ProductInfo.SupportUrl;
     public string DiscordUrl => "https://discord.gg/QTdQffuZF3";
     public string YouTubeUrl => "https://www.youtube.com/@HiveShock";
     public string InstagramUrl => "https://www.instagram.com/yaafel/";
@@ -45,6 +45,9 @@ public sealed partial class AboutViewModel : ViewModelBase
 
     [RelayCommand]
     private void OpenKofi() => Open(KoFiUrl);
+
+    [RelayCommand]
+    private void OpenSupport() => Open(SupportUrl);
 
     [RelayCommand]
     private void OpenDiscord() => Open(DiscordUrl);

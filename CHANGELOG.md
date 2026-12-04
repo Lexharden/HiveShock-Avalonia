@@ -4,6 +4,12 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Arreglos
+* **«Abrir la web» (Acerca de) abre ya la web de HiveShock**, [hive.yafel.dev](https://hive.yafel.dev/hiveshock/). Antes abría una dirección que solo usan los overlays y no cargaba nada.
+
+### Apoyar el proyecto
+* En **Acerca de**, junto a Ko-fi, **otras formas de apoyar** (PayPal y SPEI). En **Novedades**, un enlace discreto para apoyar HiveShock. Sigue siendo gratis y se usa igual.
+
 ## [3.6.1] - 2026-12-03
 
 ### Actualizaciones

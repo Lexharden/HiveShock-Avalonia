@@ -210,6 +210,9 @@
                         <TextBlock Classes="h2" Text="Apoyar el proyecto" />
                         <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
                                    Text="Si HiveShock te sirve en el stream, un café en Ko-fi ayuda a seguir mejorándolo. No es obligatorio: el programa se usa igual." />
+                        <Button Classes="ghost" HorizontalAlignment="Left" Padding="0,2" MinHeight="24"
+                                Content="Otras formas de apoyar (PayPal, SPEI) →" Command="{Binding OpenSupportCommand}"
+                                ToolTip.Tip="{Binding SupportUrl}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
