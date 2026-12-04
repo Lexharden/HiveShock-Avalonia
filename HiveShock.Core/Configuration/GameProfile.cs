@@ -11,7 +11,16 @@ public static class ProductInfo
     public const string Name = "HiveShock";
     public const string Tagline = "Lo que pasa en tu live llega al juego";
     public const string Vendor = "Yafel";
-    public const string Website = "https://hiveshock.yafel.dev";
+    /// <summary>
+    /// Web pública. Ojo: no es <see cref="Overlays.OverlayHost.Domain"/> (hiveshock.yafel.dev), que apunta a
+    /// 127.0.0.1 a propósito para los overlays de OBS.
+    /// </summary>
+    public const string Website = "https://hive.yafel.dev/hiveshock/";
+
+    /// <summary>Página con todas las formas de apoyar el proyecto (Ko-fi, PayPal, SPEI) y quién ya lo apoya.</summary>
+    public const string SupportUrl = "https://hive.yafel.dev/apoyar/";
+
+    public const string KoFiUrl = "https://ko-fi.com/yafel";
 
     public static string ExecutableFileName =>
         OperatingSystem.IsWindows() ? $"{Name}.exe" : Name;
