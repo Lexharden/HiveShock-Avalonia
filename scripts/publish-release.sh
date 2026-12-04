@@ -21,7 +21,13 @@ if [[ ${#files[@]} -eq 0 ]]; then
   exit 1
 fi
 
-if gh release view "v${VER}" --repo "${REPO}" >/dev/null 2>&1; then
+if existing=$(gh release view "v${VER}" --repo "${REPO}" --json isDraft --jq .isDraft 2>/dev/null); then
+  # Una ejecución manual (borrador de prueba) nunca toca una release ya publicada: sus archivos son los que
+  # descarga la gente. Solo se sube encima en un borrador o al relanzar el workflow del propio tag.
+  if [[ "${existing}" != "true" && "${GITHUB_REF_TYPE:-}" != "tag" ]]; then
+    echo "::warning::v${VER} ya está publicada en ${REPO}; una ejecución manual no la modifica."
+    exit 0
+  fi
   echo "La release v${VER} ya existe en ${REPO}: se suben los archivos encima."
   gh release upload "v${VER}" "${files[@]}" --repo "${REPO}" --clobber
   exit 0
