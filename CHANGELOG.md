@@ -4,6 +4,8 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.6.1] - 2026-12-03
+
 ### Actualizaciones
 * **Las versiones nuevas se descargan desde [github.com/Lexharden/HiveShock](https://github.com/Lexharden/HiveShock/releases)**, la página oficial de descargas. El aviso de actualización de la app ya mira ahí; no tienes que hacer nada.
 
