@@ -244,27 +244,27 @@ jobs:
           sha256sum * | grep -v SHA256SUMS.txt > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      - name: Crear release
+      # Las descargas viven en un repo público sin código (DOWNLOADS_REPO): es el que lee el actualizador de la app.
+      # Necesita el secreto RELEASES_TOKEN (token fine-grained, Contents: Read and write, solo ese repo).
+      # El tag se crea allí sobre su rama principal: el commit de este repo no existe en el de descargas.
+      - name: Crear release (repo de descargas)
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          REPO: ${{ vars.DOWNLOADS_REPO || 'Lexharden/HiveShock' }}
           VER: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          files=(artifacts/*)
-          if [[ ${#files[@]} -eq 0 ]]; then
-            echo "ERROR: no hay artefactos"
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "ERROR: falta el secreto RELEASES_TOKEN para publicar en ${REPO}."
             exit 1
           fi
-          extra=()
-          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
-            extra+=(--draft --target "${GITHUB_SHA}")
-          fi
-          # 2.0.0-alpha.1 / -beta.2 / -rc.1: pre-release, no se ofrece como la última estable.
-          if [[ "${VER}" == *-* ]]; then
-            extra+=(--prerelease)
-          fi
-          gh release create "v${VER}" "${files[@]}" \
-            --title "HiveShock ${VER}" \
-            --notes-file release-notes.md \
-            "${extra[@]}"
+          ./scripts/publish-release.sh "${REPO}" "${VER}" ""
+
+      # Transición: las versiones antiguas de la app buscan actualizaciones en este repo. Mientras quede gente con
+      # ellas, también se publica aquí. Para dejar de hacerlo: variable de Actions PUBLISH_TO_CODE_REPO = false.
+      - name: Crear release (repo del código, versiones antiguas)
+        if: ${{ vars.PUBLISH_TO_CODE_REPO != 'false' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VER: ${{ needs.version.outputs.version }}
+        run: ./scripts/publish-release.sh "${GITHUB_REPOSITORY}" "${VER}" "${GITHUB_SHA}"

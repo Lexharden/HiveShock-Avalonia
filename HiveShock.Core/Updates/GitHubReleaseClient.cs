@@ -10,7 +10,11 @@ public sealed record ReleaseFetchResult(IReadOnlyList<ReleaseInfo> Releases, str
 /// <summary>Lee los Releases de GitHub. El HttpClient se inyecta para poder probarlo sin red.</summary>
 public sealed class GitHubReleaseClient
 {
-    public const string DefaultRepo = "Lexharden/HiveShock-Avalonia";
+    /// <summary>
+    /// Repositorio público solo de descargas (sin código). El del código fuente es privado: la API de GitHub
+    /// no deja leer sus releases sin autenticarse.
+    /// </summary>
+    public const string DefaultRepo = "Lexharden/HiveShock";
     public const string DefaultApiBase = "https://api.github.com";
 
     private readonly HttpClient _http;
