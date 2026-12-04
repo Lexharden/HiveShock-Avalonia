@@ -77,7 +77,7 @@ La app guarda sus datos en la carpeta privada de la app y **no entra en las copi
 
 Android corta los servicios en segundo plano de tipo *datos* a las ~6 h (Android 15+). HiveShock lo avisa en el log; vuelve a pulsar **Conectar**.
 
-**Instalar:** baja `HiveShock-<ver>-android.apk` del [Release](https://github.com/Lexharden/HiveShock-Avalonia/releases) de la versión, permite instalar de orígenes desconocidos y ábrelo. Para actualizar, instala el APK nuevo encima (misma firma; no hace falta desinstalar). Comprueba la integridad con `SHA256SUMS.txt` del release.
+**Instalar:** baja `HiveShock-<ver>-android.apk` del [Release](https://github.com/Lexharden/HiveShock/releases) de la versión, permite instalar de orígenes desconocidos y ábrelo. Para actualizar, instala el APK nuevo encima (misma firma; no hace falta desinstalar). Comprueba la integridad con `SHA256SUMS.txt` del release.
 
 Pack local (APK desde la carpeta `publish/`, no intermedios de `bin/`):
 
@@ -161,6 +161,8 @@ Eso actualiza `Directory.Build.props` y **mueve lo apuntado en `[Unreleased]` de
 ```
 
 `Release.ps1` se para si la sección del CHANGELOG falta o está vacía, si hay otros cambios sin commit, si el tag ya existe o si la rama va por detrás del remoto. Las versiones estables solo salen de `main`; las preliminares (alpha/beta/rc) pueden salir de su rama para que `main` siga libre para arreglos. La misma comprobación (`python scripts/check_release.py`) corre en el workflow antes de compilar.
+
+**Dónde se publican las descargas.** Este repo (el código) es privado; las releases salen en el repo **público solo de descargas** [`Lexharden/HiveShock`](https://github.com/Lexharden/HiveShock), que es el que lee el actualizador de la app (`GitHubReleaseClient.DefaultRepo`). El workflow publica allí con el secreto `RELEASES_TOKEN` (token fine-grained, *Contents: Read and write*, solo ese repo; caduca, hay que renovarlo). Se puede cambiar el destino con la variable de Actions `DOWNLOADS_REPO`. Mientras queden usuarios con versiones anteriores a la 3.6.1, también se publica en este repo; para dejar de hacerlo, variable `PUBLISH_TO_CODE_REPO` = `false`.
 
 El tag `vX.Y.Z` tiene que coincidir con `Directory.Build.props`. GitHub Actions empaqueta Windows, macOS, Linux y Android y crea el Release con las notas de esa sección del CHANGELOG. Una pre-release solo la ofrece el actualizador a quien tenga activadas las versiones beta.
 
