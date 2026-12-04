@@ -82,6 +82,18 @@ public sealed class GitHubReleaseClientTests
         Assert.Equal("\"abc\"", handler.Requests[0].Headers.IfNoneMatch.ToString());
     }
 
+    [Fact]
+    public async Task Fetch_reads_the_public_downloads_repo()
+    {
+        // El repo del código es privado: las releases tienen que leerse del repo público de descargas.
+        var handler = new FakeHandler(_ => Ok("[]"));
+        var client = new GitHubReleaseClient(new HttpClient(handler));
+        await client.FetchAsync(null, CancellationToken.None);
+        Assert.Equal(
+            "https://api.github.com/repos/Lexharden/HiveShock/releases?per_page=30",
+            handler.Requests[0].RequestUri!.ToString());
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.Forbidden)]
     [InlineData(HttpStatusCode.TooManyRequests)]
