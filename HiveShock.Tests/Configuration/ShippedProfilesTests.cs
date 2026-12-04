@@ -123,4 +123,40 @@ public class ShippedProfilesTests
             Assert.True(action != null && SpaghettiKartActions.Contains(action), $"«{id}» envía «{action}», que SpaghettiKart no conoce.");
         }
     }
+
+    // Acciones que acepta el port de Resident Evil (src/game/hiveshock/HiveShockEffects.cpp, hs_apply, y HiveShockPlayer.cpp).
+    // El juego ignora cualquier otra.
+    private static readonly HashSet<string> ResidentEvilActions =
+    [
+        "spawn_zombie_tank", "spawn_dog_elite", "spawn_hunter_elite",
+        "spawn_chimera", "spawn_giant_spider", "spawn_tyrant", "show_score",
+        "test", "heal", "heal_full", "damage", "danger", "kill", "poison", "poison_lethal", "cure",
+        "shake", "message", "restart", "delete_save",
+        "auto_walk", "blackout", "clear_enemies", "disarm", "empty_clip", "fake_death",
+        "give_ammo", "give_herb", "give_ink", "give_magnum", "give_rocket", "give_serum",
+        "give_spray", "infinite_ammo", "invert_controls", "invincible", "knife_only", "scare_sound",
+        "shuffle_items", "spawn_crow", "spawn_dog", "spawn_hunter", "spawn_spider", "spawn_wasp",
+        "spawn_zombie", "steal_item", "stun", "turn_around",
+    ];
+
+    [Fact]
+    public void Resident_evil_1_profile_only_sends_actions_that_the_port_knows()
+    {
+        var profile = ProfileStore.LoadFromDirectory(Path.Combine(ProfilesDirectory(), "resident-evil-1"));
+        Assert.Equal(43000, profile.Info.GamePort);
+        Assert.Equal(43002, profile.Info.EventPort);
+        Assert.True(profile.Info.SupportsDeathEvents);
+
+        var effects = EffectCatalog.Load(profile.EffectsPath, profile.Info);
+        foreach (var id in effects.Ids)
+        {
+            var action = effects.Resolve(id, "tester")!["action"]?.ToString();
+            Assert.True(action != null && ResidentEvilActions.Contains(action), $"«{id}» envía «{action}», que el port de Resident Evil no conoce.");
+            // Describe mira primero la etiqueta de la acción: varios efectos comparten acción (sonidos, carteles).
+            Assert.Equal(profile.Info.Labels[id], effects.Describe(id));
+        }
+
+        var names = effects.Ids.Select(effects.Describe).ToList();
+        Assert.Equal(names.Count, names.Distinct().Count());
+    }
 }

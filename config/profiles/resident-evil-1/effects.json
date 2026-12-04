@@ -1,0 +1,416 @@
+{
+  "heal": {
+    "action": "heal",
+    "value": 40,
+    "_params": {
+      "value": {
+        "label": "Vida",
+        "unit": "raw",
+        "scale": 1,
+        "min": 5,
+        "max": 200,
+        "step": 5
+      }
+    }
+  },
+  "heal_full": {
+    "action": "heal_full"
+  },
+  "damage": {
+    "action": "damage",
+    "value": 20,
+    "_params": {
+      "value": {
+        "label": "Vida",
+        "unit": "raw",
+        "scale": 1,
+        "min": 5,
+        "max": 200,
+        "step": 5
+      }
+    }
+  },
+  "danger": {
+    "action": "danger"
+  },
+  "kill": {
+    "action": "kill"
+  },
+  "poison": {
+    "action": "poison"
+  },
+  "poison_lethal": {
+    "action": "poison_lethal"
+  },
+  "cure": {
+    "action": "cure"
+  },
+  "shake": {
+    "action": "shake",
+    "duration": 5,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 30,
+        "step": 1
+      }
+    }
+  },
+  "msg_behind_you": {
+    "action": "message",
+    "value": 0
+  },
+  "msg_itchy_tasty": {
+    "action": "message",
+    "value": 1
+  },
+  "msg_jill_sandwich": {
+    "action": "message",
+    "value": 2
+  },
+  "msg_ammo": {
+    "action": "message",
+    "value": 3
+  },
+  "msg_save": {
+    "action": "message",
+    "value": 4
+  },
+  "msg_run": {
+    "action": "message",
+    "value": 5
+  },
+  "msg_trap": {
+    "action": "message",
+    "value": 6
+  },
+  "msg_good_luck": {
+    "action": "message",
+    "value": 7
+  },
+  "msg_door": {
+    "action": "message",
+    "value": 8
+  },
+  "msg_what": {
+    "action": "message",
+    "value": 9
+  },
+  "restart": {
+    "action": "restart"
+  },
+  "delete_save": {
+    "action": "delete_save"
+  },
+  "spawn_zombie": {
+    "action": "spawn_zombie",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 5,
+        "step": 1
+      }
+    }
+  },
+  "spawn_dog": {
+    "action": "spawn_dog",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 3,
+        "step": 1
+      }
+    }
+  },
+  "spawn_crow": {
+    "action": "spawn_crow",
+    "value": 2,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 5,
+        "step": 1
+      }
+    }
+  },
+  "spawn_wasp": {
+    "action": "spawn_wasp",
+    "value": 2,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 5,
+        "step": 1
+      }
+    }
+  },
+  "spawn_spider": {
+    "action": "spawn_spider",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 3,
+        "step": 1
+      }
+    }
+  },
+  "spawn_hunter": {
+    "action": "spawn_hunter",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 3,
+        "step": 1
+      }
+    }
+  },
+  "clear_enemies": {
+    "action": "clear_enemies"
+  },
+  "give_ammo": {
+    "action": "give_ammo"
+  },
+  "give_spray": {
+    "action": "give_spray"
+  },
+  "give_herb": {
+    "action": "give_herb"
+  },
+  "give_serum": {
+    "action": "give_serum"
+  },
+  "give_ink": {
+    "action": "give_ink"
+  },
+  "give_magnum": {
+    "action": "give_magnum"
+  },
+  "give_rocket": {
+    "action": "give_rocket"
+  },
+  "invincible": {
+    "action": "invincible",
+    "duration": 30,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 90,
+        "step": 1
+      }
+    }
+  },
+  "infinite_ammo": {
+    "action": "infinite_ammo",
+    "duration": 30,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 90,
+        "step": 1
+      }
+    }
+  },
+  "empty_clip": {
+    "action": "empty_clip"
+  },
+  "disarm": {
+    "action": "disarm"
+  },
+  "knife_only": {
+    "action": "knife_only"
+  },
+  "steal_item": {
+    "action": "steal_item"
+  },
+  "shuffle_items": {
+    "action": "shuffle_items"
+  },
+  "turn_around": {
+    "action": "turn_around"
+  },
+  "invert_controls": {
+    "action": "invert_controls",
+    "duration": 20,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 90,
+        "step": 1
+      }
+    }
+  },
+  "auto_walk": {
+    "action": "auto_walk",
+    "duration": 5,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 15,
+        "step": 1
+      }
+    }
+  },
+  "stun": {
+    "action": "stun",
+    "duration": 3,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 10,
+        "step": 1
+      }
+    }
+  },
+  "blackout": {
+    "action": "blackout",
+    "duration": 15,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 3,
+        "max": 60,
+        "step": 1
+      }
+    }
+  },
+  "fake_death": {
+    "action": "fake_death"
+  },
+  "spawn_zombie_tank": {
+    "action": "spawn_zombie_tank",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 3,
+        "step": 1
+      }
+    }
+  },
+  "spawn_dog_elite": {
+    "action": "spawn_dog_elite",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 3,
+        "step": 1
+      }
+    }
+  },
+  "spawn_hunter_elite": {
+    "action": "spawn_hunter_elite",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 2,
+        "step": 1
+      }
+    }
+  },
+  "spawn_chimera": {
+    "action": "spawn_chimera",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 2,
+        "step": 1
+      }
+    }
+  },
+  "spawn_giant_spider": {
+    "action": "spawn_giant_spider",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 1,
+        "step": 1
+      }
+    }
+  },
+  "spawn_tyrant": {
+    "action": "spawn_tyrant",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 1,
+        "step": 1
+      }
+    }
+  },
+  "show_score": {
+    "action": "show_score"
+  },
+  "sound_zombie_moan": {
+    "action": "scare_sound",
+    "value": 0
+  },
+  "sound_window": {
+    "action": "scare_sound",
+    "value": 15
+  }
+}
