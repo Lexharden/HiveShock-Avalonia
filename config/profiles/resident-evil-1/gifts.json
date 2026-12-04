@@ -7,69 +7,80 @@
         "Rosa"
       ],
       "id": "5655",
-      "effect": "msg_behind_you",
-      "what": "Cartel BEHIND YOU!"
+      "effect": "spawn_zombie",
+      "what": "Zombie"
     },
     {
       "gift": "Heart Me",
       "id": "7934",
       "effect": "heal",
-      "what": "Cura 40 de vida"
+      "what": "Curar"
     },
     {
       "gift": "TikTok",
-      "effect": "msg_itchy_tasty",
-      "what": "Cartel ITCHY. TASTY."
+      "effect": "sound_zombie_moan",
+      "what": "Susto"
     },
     {
       "gift": "Finger Heart",
       "id": "5827",
-      "effect": "damage",
-      "what": "Golpe de 20"
+      "effect": "give_ammo",
+      "what": "Munición"
     },
     {
       "gift": "GG",
-      "effect": "shake",
-      "what": "Terremoto 5 s"
+      "effect": "turn_around",
+      "what": "Media vuelta"
     },
     {
       "gift": "Doughnut",
-      "effect": "poison",
-      "what": "Envenenado"
+      "effect": "invert_controls",
+      "what": "Controles al revés"
     },
     {
       "gift": "Capybara",
       "id": "14488",
-      "effect": "cure",
-      "what": "Cura el veneno"
+      "effect": "spawn_zombie",
+      "what": "Zombie x4",
+      "params": {
+        "value": 4
+      }
     },
     {
       "gift": "Popular Vote",
       "id": "13651",
-      "effect": "danger",
-      "what": "Te deja en DANGER"
+      "effect": "spawn_dog",
+      "what": "Perro x3",
+      "params": {
+        "value": 3
+      }
     },
     {
       "gift": "Guardian Wings",
       "id": "15104",
-      "effect": "heal_full",
-      "what": "Curación completa"
+      "effect": "invincible",
+      "what": "Invencible"
     },
     {
       "gift": "Super Popular",
       "id": "16690",
-      "effect": "poison_lethal",
-      "what": "Veneno letal: ¡busca una puerta!"
+      "effect": "spawn_hunter",
+      "what": "Hunter"
     },
     {
       "gift": "Money Gun",
-      "effect": "kill",
-      "what": "Muerte instantánea"
+      "effect": "give_magnum",
+      "what": "Magnum"
     },
     {
       "gift": "Galaxy",
-      "effect": "restart",
-      "what": "Reinicio al título (pierdes lo no guardado)"
+      "effect": "spawn_tyrant",
+      "what": "Jefe: Tyrant"
+    },
+    {
+      "gift": "Lion",
+      "effect": "kill",
+      "what": "Muerte"
     }
   ],
   "likes": {
@@ -78,11 +89,11 @@
     "what": ""
   },
   "follow": {
-    "effect": "msg_good_luck",
+    "effect": "give_herb",
     "what": ""
   },
   "share": {
-    "effect": "shake",
+    "effect": "blackout",
     "what": ""
   },
   "chat": {
@@ -97,31 +108,31 @@
     {
       "min": 1,
       "max": 9,
-      "effect": "msg_behind_you"
+      "effect": "spawn_zombie"
     },
     {
       "min": 10,
       "max": 49,
-      "effect": "damage"
+      "effect": "invert_controls"
     },
     {
       "min": 50,
       "max": 99,
-      "effect": "poison"
+      "effect": "spawn_zombie_tank"
     },
     {
       "min": 100,
       "max": 199,
-      "effect": "danger"
+      "effect": "spawn_dog_elite"
     },
     {
       "min": 200,
       "max": 499,
-      "effect": "poison_lethal"
+      "effect": "spawn_hunter"
     },
     {
       "min": 500,
-      "effect": "kill"
+      "effect": "spawn_tyrant"
     }
   ]
 }
