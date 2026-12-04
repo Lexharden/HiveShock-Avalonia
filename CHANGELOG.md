@@ -4,6 +4,10 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Resident Evil
+* **Nuevo perfil «Resident Evil (PC decomp)».** 57 efectos: enemigos (zombie, perro, cuervo, avispa, araña, hunter y sus versiones élite) y jefes (Chimera, araña gigante y Tyrant) con el nombre del donador, vida (curar, daño, casi muerto, muerte), veneno y antídoto, munición, armas y objetos, invencible y balas infinitas, desarmar o solo cuchillo, controles al revés, apagón, terremoto, sustos, carteles y reiniciar o borrar la partida. Incluye regalos de ejemplo y las etiquetas en español.
+* Se activa en el port desde **OPTIONS > HIVESHOCK > ON** (para el móvil u otro PC, también **ALLOW LAN**). Los efectos esperan en cola mientras no controlas al personaje.
+
 ## [3.6.1] - 2026-12-03
 
 ### Actualizaciones
