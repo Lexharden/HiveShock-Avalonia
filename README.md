@@ -230,7 +230,7 @@ Opcional: `-IncludeCli` / `--cli` añade la consola.
 ## Marca
 
 - Producto: HiveShock · Yafel
-- Web: https://hiveshock.yafel.dev
+- Web: https://hive.yafel.dev/hiveshock/ (no `hiveshock.yafel.dev`: ese dominio apunta a 127.0.0.1 para los overlays)
 - Ko-fi: https://ko-fi.com/yafel
 - Discord: https://discord.gg/QTdQffuZF3
 - YouTube: https://www.youtube.com/@HiveShock

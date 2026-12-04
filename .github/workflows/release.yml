@@ -260,6 +260,16 @@ jobs:
           fi
           ./scripts/publish-release.sh "${REPO}" "${VER}" ""
 
+      # La web (hive-web) cuenta los efectos de cada juego con estos archivos; no puede leerlos de este repo (privado).
+      # Solo al publicar un tag: los borradores de prueba no los tocan.
+      - name: Perfiles públicos (repo de descargas)
+        if: ${{ github.ref_type == 'tag' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          REPO: ${{ vars.DOWNLOADS_REPO || 'Lexharden/HiveShock' }}
+          VER: ${{ needs.version.outputs.version }}
+        run: ./scripts/sync-public-profiles.sh "${REPO}" "${VER}"
+
       # Transición: las versiones antiguas de la app buscan actualizaciones en este repo. Mientras quede gente con
       # ellas, también se publica aquí. Para dejar de hacerlo: variable de Actions PUBLISH_TO_CODE_REPO = false.
       - name: Crear release (repo del código, versiones antiguas)

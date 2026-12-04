@@ -13,7 +13,7 @@ public sealed partial class AboutViewModel : ObservableObject
     public string AppName => ProductInfo.Name;
     public string Developer => ProductInfo.Vendor;
     public string WebsiteUrl => ProductInfo.Website;
-    public string KoFiUrl => "https://ko-fi.com/yafel";
+    public string KoFiUrl => ProductInfo.KoFiUrl;
     public string VersionLabel => $"Versión {ReadVersion()}";
 
     private static readonly TimeSpan AutoCheckEvery = TimeSpan.FromHours(20);

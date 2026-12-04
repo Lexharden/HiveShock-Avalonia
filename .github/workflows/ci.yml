@@ -16,8 +16,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # En un repo privado los minutos de Actions cuentan (Windows x2, macOS x10). Un push a develop compila solo en
+      # Linux; los PR y main (antes de cada release) siguen probando en los tres sistemas.
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/develop' && '["ubuntu-latest"]' || '["windows-latest", "macos-latest", "ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@v6
 

@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using HiveShock.Avalonia.Views.Controls;
+using HiveShock.Configuration;
+using HiveShock.Platform;
 using HiveShock.Updates;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
@@ -68,16 +70,27 @@ public sealed class WhatsNewDialog : Window
             MinWidth = 110,
         };
         ok.Click += (_, _) => Close(true);
+
+        // Discreto, a la izquierda: es cuando se ve el trabajo nuevo. Nunca un aviso aparte.
+        var support = new Button
+        {
+            Content = "♥ Apoyar el proyecto",
+            Classes = { "ghost" },
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        ToolTip.SetTip(support, "HiveShock es gratis. Si te sirve, puedes apoyarlo en Ko-fi, PayPal o SPEI.");
+        support.Click += (_, _) => PlatformShell.OpenUrl(ProductInfo.SupportUrl);
+
+        var buttons = new DockPanel();
+        DockPanel.SetDock(ok, Dock.Right);
+        buttons.Children.Add(ok);
+        buttons.Children.Add(support);
+        support.HorizontalAlignment = HorizontalAlignment.Left;
         var footer = new Border
         {
             Padding = new Thickness(26, 14),
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Child = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Children = { ok },
-            },
+            Child = buttons,
         };
         footer.Bind(Border.BorderBrushProperty, footer.GetResourceObservable("BorderBrush"));
 
