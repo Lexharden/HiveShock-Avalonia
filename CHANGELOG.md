@@ -4,6 +4,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Borrar y ocultar perfiles
+* **Clic derecho en la tarjeta de un juego** (Inicio → Juego): los perfiles propios se pueden **borrar** sin tener que activarlos antes (se guardan en `profiles-deleted` por si fue un error).
+* Los juegos del catálogo que no usas se pueden **ocultar de la lista**. No se borran: vuelven con **«Ver ocultos»** y clic derecho → **«Volver a mostrar»**. Se recuerda entre actualizaciones.
+* Si quitas el juego activo, la app pasa sola a otro de la lista. El último que queda a la vista no se puede ocultar.
+
 ## [3.6.2] - 2026-12-03
 
 ### Resident Evil
