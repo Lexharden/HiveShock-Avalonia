@@ -9,7 +9,7 @@ using HiveShock.Logging;
 
 namespace HiveShock.Avalonia.ViewModels;
 
-public sealed partial class StudioViewModel : ViewModelBase
+public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
 {
     private readonly MainViewModel _shell;
     private bool _loading;
@@ -174,9 +174,17 @@ public sealed partial class StudioViewModel : ViewModelBase
         try
         {
             var order = _shell.Prefs.ProfileOrder;
+            var hidden = _shell.Runtime.ListHiddenProfiles();
+            HiddenCount = hidden.Count;
+            var cards = _shell.Runtime.ListProfiles().Select(p => (Profile: p, Hidden: false));
+            if (ShowHidden)
+            {
+                cards = cards.Concat(hidden.Select(p => (Profile: p, Hidden: true)));
+            }
+
             Profiles.Clear();
-            foreach (var card in _shell.Runtime.ListProfiles()
-                         .Select((p, i) => (Card: new ProfileCardViewModel(p, p.Id == _shell.Runtime.Profile.Id), Index: i))
+            foreach (var card in cards
+                         .Select((x, i) => (Card: new ProfileCardViewModel(x.Profile, x.Profile.Id == _shell.Runtime.Profile.Id, x.Hidden, this), Index: i))
                          .OrderBy(x => order.IndexOf(x.Card.Id) is var at and >= 0 ? at : order.Count + x.Index)
                          .Select(x => x.Card))
             {
@@ -355,15 +363,19 @@ public sealed partial class StudioViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Botón «Borrar este perfil»: el activo, si es propio.</summary>
     [RelayCommand]
-    private async Task DeleteProfileAsync()
+    private Task DeleteProfileAsync()
     {
         var profile = _shell.Runtime.Profile;
-        if (!profile.IsCustom)
-        {
-            return;
-        }
+        return profile.IsCustom ? DeleteAsync(profile.Id, profile.DisplayName) : Task.CompletedTask;
+    }
 
+    Task IProfileCardActions.DeleteCardAsync(ProfileCardViewModel card) =>
+        card.CanDelete ? DeleteAsync(card.Id, card.DisplayName) : Task.CompletedTask;
+
+    private async Task DeleteAsync(string profileId, string displayName)
+    {
         if (_shell.IsRunning)
         {
             _shell.Dialogs.Info("Borrar perfil", "Primero desconecta para borrar un perfil.");
@@ -372,27 +384,116 @@ public sealed partial class StudioViewModel : ViewModelBase
 
         if (!await _shell.Dialogs.ConfirmAsync(
                 "Borrar perfil",
-                $"¿Borrar el perfil «{profile.DisplayName}»? Sus comandos y regalos dejarán de estar disponibles. " +
+                $"¿Borrar el perfil «{displayName}»? Sus comandos y regalos dejarán de estar disponibles. " +
                 "Las macros de teclas no se tocan (son de todos los perfiles)."))
         {
             return;
         }
 
-        if (!_shell.FlushPendingEdits("Borrar perfil"))
+        var wasActive = IsActive(profileId);
+        // Borrar el activo cambia a otro: lo pendiente se guarda antes en el que se va (como al cambiar de juego).
+        if (wasActive && !_shell.FlushPendingEdits("Borrar perfil"))
         {
             return;
         }
 
         try
         {
-            _shell.Runtime.DeleteProfile(profile.Id);
-            _shell.OnProfileChanged();
+            _shell.Runtime.DeleteProfile(profileId);
         }
         catch (Exception ex)
         {
             _shell.Dialogs.Error("Borrar perfil", ex.Message);
-            RefreshProfiles();
         }
+
+        AfterListChanged(wasActive);
+    }
+
+    /// <summary>Quita de la lista un perfil del catálogo. Reversible, así que sin confirmación.</summary>
+    void IProfileCardActions.HideCard(ProfileCardViewModel card)
+    {
+        if (!card.CanHide)
+        {
+            return;
+        }
+
+        if (_shell.IsRunning)
+        {
+            _shell.Dialogs.Info("Ocultar perfil", "Primero desconecta para ocultar un perfil.");
+            return;
+        }
+
+        var wasActive = IsActive(card.Id);
+        if (wasActive && !_shell.FlushPendingEdits("Ocultar perfil"))
+        {
+            return;
+        }
+
+        try
+        {
+            _shell.Runtime.HideProfile(card.Id);
+        }
+        catch (Exception ex)
+        {
+            _shell.Dialogs.Error("Ocultar perfil", ex.Message);
+        }
+
+        AfterListChanged(wasActive);
+    }
+
+    void IProfileCardActions.ShowCard(ProfileCardViewModel card)
+    {
+        if (!card.CanShow)
+        {
+            return;
+        }
+
+        _shell.Runtime.ShowProfile(card.Id);
+        if (HiddenCount <= 1)
+        {
+            ShowHidden = false; // era el último oculto: la vista normal ya lo incluye
+        }
+
+        RefreshProfiles();
+    }
+
+    /// <summary>Muestra también los perfiles del catálogo ocultos (atenuados), para poder recuperarlos.</summary>
+    [ObservableProperty] private bool _showHidden;
+
+    /// <summary>Cuántos perfiles del catálogo están ocultos.</summary>
+    [ObservableProperty] private int _hiddenCount;
+
+    public bool HasHiddenProfiles => HiddenCount > 0;
+
+    public string ShowHiddenLabel => ShowHidden ? "Esconder ocultos" : $"Ver ocultos ({HiddenCount})";
+
+    partial void OnShowHiddenChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowHiddenLabel));
+        RefreshProfiles();
+    }
+
+    partial void OnHiddenCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasHiddenProfiles));
+        OnPropertyChanged(nameof(ShowHiddenLabel));
+    }
+
+    [RelayCommand]
+    private void ToggleShowHidden() => ShowHidden = !ShowHidden;
+
+    private bool IsActive(string profileId) =>
+        string.Equals(profileId, _shell.Runtime.Profile.Id, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Si el activo se fue de la lista el runtime ya cambió a otro: se avisa a toda la app; si no, basta la lista.</summary>
+    private void AfterListChanged(bool activeChanged)
+    {
+        if (activeChanged && !IsActive(_shell.Runtime.Profile.Id))
+        {
+            _shell.OnProfileChanged();
+        }
+
+        RefreshProfiles();
     }
 
     [RelayCommand]

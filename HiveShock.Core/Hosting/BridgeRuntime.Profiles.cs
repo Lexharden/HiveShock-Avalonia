@@ -5,7 +5,7 @@ using HiveShock.Platform;
 
 namespace HiveShock.Hosting;
 
-/// <summary>Perfiles: cambiar, crear, borrar y recargar efectos y regalos del activo.</summary>
+/// <summary>Perfiles: cambiar, crear, borrar, ocultar y recargar efectos y regalos del activo.</summary>
 public sealed partial class BridgeRuntime
 {
     /// <summary>Cambia de perfil. Debe estar detenido el host.</summary>
@@ -36,7 +36,13 @@ public sealed partial class BridgeRuntime
         ProfileChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public IReadOnlyList<LoadedGameProfile> ListProfiles() => ProfileStore.ListProfiles();
+    /// <summary>Los perfiles de la lista: todos menos los del catálogo que el usuario ocultó (el activo siempre está).</summary>
+    public IReadOnlyList<LoadedGameProfile> ListProfiles() =>
+        HiddenProfileStore.Visible(ProfileStore.ListProfiles(), HiddenProfileStore.Load(), _profile.Id);
+
+    /// <summary>Perfiles del catálogo ocultos por el usuario.</summary>
+    public IReadOnlyList<LoadedGameProfile> ListHiddenProfiles() =>
+        HiddenProfileStore.Hidden(ProfileStore.ListProfiles(), HiddenProfileStore.Load());
 
     /// <summary>Crea un perfil propio (sin cambiar al actual). «Copia» parte del perfil activo.</summary>
     public LoadedGameProfile CreateProfile(string name, ProfileTemplate template)
@@ -59,15 +65,56 @@ public sealed partial class BridgeRuntime
             throw new InvalidOperationException("Solo se pueden borrar los perfiles propios.");
         }
 
-        if (string.Equals(target.Id, _profile.Id, StringComparison.OrdinalIgnoreCase))
-        {
-            var fallback = ProfileStore.ListProfiles().FirstOrDefault(p => !p.IsCustom)
-                           ?? throw new InvalidOperationException("No hay otro perfil al que cambiar.");
-            SwitchProfile(fallback.Id);
-        }
-
+        LeaveIfActive(target);
         CustomProfileStore.Delete(target);
         BridgeLog.Info($"Perfil propio quitado: {target.DisplayName} (queda en profiles-deleted por si fue un error)");
+    }
+
+    /// <summary>
+    /// Quita de la lista un perfil del catálogo (no se borra: vuelve con <see cref="ShowProfile"/>). Si es el activo
+    /// pasa antes a otro. Con el puente detenido.
+    /// </summary>
+    public void HideProfile(string profileId)
+    {
+        if (IsRunning)
+        {
+            throw new InvalidOperationException("Detén el bridge antes de ocultar un perfil.");
+        }
+
+        var target = ProfileStore.LoadById(profileId);
+        var hidden = HiddenProfileStore.Load();
+        HiddenProfileStore.EnsureCanHide(target, HiddenProfileStore.Visible(ProfileStore.ListProfiles(), hidden));
+
+        LeaveIfActive(target);
+        HiddenProfileStore.Save(hidden.Append(target.Id));
+        BridgeLog.Info($"Perfil oculto: {target.DisplayName} (se puede volver a mostrar)");
+    }
+
+    /// <summary>Vuelve a mostrar un perfil del catálogo que estaba oculto.</summary>
+    public void ShowProfile(string profileId)
+    {
+        var hidden = HiddenProfileStore.Load();
+        if (!hidden.Contains(profileId))
+        {
+            return;
+        }
+
+        HiddenProfileStore.Save(hidden.Where(id => !string.Equals(id, profileId, StringComparison.OrdinalIgnoreCase)));
+        BridgeLog.Info($"Perfil visible de nuevo: {profileId}");
+    }
+
+    /// <summary>El perfil activo se va de la lista: antes se cambia a otro que siga a la vista.</summary>
+    private void LeaveIfActive(LoadedGameProfile target)
+    {
+        if (!string.Equals(target.Id, _profile.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var visible = HiddenProfileStore.Visible(ProfileStore.ListProfiles(), HiddenProfileStore.Load());
+        var fallback = HiddenProfileStore.Fallback(visible, target.Id)
+                       ?? throw new InvalidOperationException("No hay otro perfil al que cambiar.");
+        SwitchProfile(fallback.Id);
     }
 
     /// <summary>Macro de ejemplo para la plantilla básica: reutiliza la primera que exista o crea una.</summary>
