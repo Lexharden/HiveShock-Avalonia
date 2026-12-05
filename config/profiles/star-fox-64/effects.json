@@ -1,0 +1,438 @@
+{
+  "heal": {
+    "action": "heal",
+    "value": 64,
+    "_params": {
+      "value": {
+        "label": "Escudo",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 255,
+        "step": 8
+      }
+    }
+  },
+  "full_heal": {
+    "action": "full_heal"
+  },
+  "bombs": {
+    "action": "bombs",
+    "value": 2,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 9,
+        "step": 1
+      }
+    }
+  },
+  "extra_life": {
+    "action": "extra_life",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Vidas",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 5,
+        "step": 1
+      }
+    }
+  },
+  "laser_up": {
+    "action": "laser_up"
+  },
+  "repair_wings": {
+    "action": "repair_wings"
+  },
+  "heal_team": {
+    "action": "heal_team",
+    "value": 64,
+    "_params": {
+      "value": {
+        "label": "Escudo",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 255,
+        "step": 8
+      }
+    }
+  },
+  "score_bonus": {
+    "action": "score_bonus",
+    "value": 10,
+    "_params": {
+      "value": {
+        "label": "Derribos",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 100,
+        "step": 1
+      }
+    }
+  },
+  "invincible": {
+    "action": "invincible",
+    "duration": 15,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "infinite_boost": {
+    "action": "infinite_boost",
+    "duration": 20,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "rapid_fire": {
+    "action": "rapid_fire",
+    "duration": 20,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "damage": {
+    "action": "damage",
+    "value": 20,
+    "_params": {
+      "value": {
+        "label": "Daño",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    }
+  },
+  "break_wing": {
+    "action": "break_wing"
+  },
+  "laser_down": {
+    "action": "laser_down"
+  },
+  "steal_bombs": {
+    "action": "steal_bombs",
+    "value": 1,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 9,
+        "step": 1
+      }
+    }
+  },
+  "drain_boost": {
+    "action": "drain_boost"
+  },
+  "steal_score": {
+    "action": "steal_score",
+    "value": 10,
+    "_params": {
+      "value": {
+        "label": "Derribos",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 100,
+        "step": 1
+      }
+    }
+  },
+  "invert": {
+    "action": "invert",
+    "duration": 12,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "drunk": {
+    "action": "drunk",
+    "duration": 12,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "no_fire": {
+    "action": "no_fire",
+    "duration": 6,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "no_boost": {
+    "action": "no_boost",
+    "duration": 10,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "no_bombs": {
+    "action": "no_bombs",
+    "duration": 15,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "turbo": {
+    "action": "turbo",
+    "duration": 6,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "brakes": {
+    "action": "brakes",
+    "duration": 6,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "shake": {
+    "action": "shake",
+    "duration": 8,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "hide_hud": {
+    "action": "hide_hud",
+    "duration": 15,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "cockpit": {
+    "action": "cockpit",
+    "duration": 15,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "blackout": {
+    "action": "blackout",
+    "duration": 5,
+    "_params": {
+      "duration": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "missiles": {
+    "action": "missiles",
+    "value": 2,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 6,
+        "step": 1
+      }
+    }
+  },
+  "silver_rings": {
+    "action": "silver_rings",
+    "value": 3,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 8,
+        "step": 1
+      }
+    }
+  },
+  "gold_rings": {
+    "action": "gold_rings",
+    "value": 3,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 6,
+        "step": 1
+      }
+    }
+  },
+  "bomb_items": {
+    "action": "bomb_items",
+    "value": 2,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 5,
+        "step": 1
+      }
+    }
+  },
+  "supplies": {
+    "action": "supplies",
+    "value": 4,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 8,
+        "step": 1
+      }
+    }
+  },
+  "fighters": {
+    "action": "fighters",
+    "value": 2,
+    "_params": {
+      "value": {
+        "label": "Cantidad",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 4,
+        "step": 1
+      }
+    }
+  },
+  "clear_enemies": {
+    "action": "clear_enemies"
+  },
+  "hurt_team": {
+    "action": "hurt_team",
+    "value": 40,
+    "_params": {
+      "value": {
+        "label": "Daño",
+        "unit": "raw",
+        "scale": 1,
+        "min": 1,
+        "max": 128,
+        "step": 8
+      }
+    }
+  },
+  "down_teammate": {
+    "action": "down_teammate"
+  },
+  "insta_kill": {
+    "action": "insta_kill"
+  },
+  "clear_queue": {
+    "action": "clear_queue"
+  }
+}

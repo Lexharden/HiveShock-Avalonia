@@ -1,0 +1,102 @@
+{
+  "_help": "Perfil Star Fox 64 (Starship). Combos: minCount, each. overlay=true muestra chip OBS.",
+  "gifts": [
+    {
+      "gift": "Rose",
+      "id": "5655",
+      "effect": "heal",
+      "what": "Reparar escudo",
+      "also": [
+        "Rosa"
+      ]
+    },
+    {
+      "gift": "Heart Me",
+      "id": "7934",
+      "effect": "bombs",
+      "what": "Bombas extra"
+    },
+    {
+      "gift": "GG",
+      "effect": "damage",
+      "what": "Impacto"
+    },
+    {
+      "gift": "Finger Heart",
+      "id": "5827",
+      "effect": "damage",
+      "what": "Impacto"
+    },
+    {
+      "gift": "Popular Vote",
+      "id": "13651",
+      "effect": "invert",
+      "what": "Controles invertidos 12 s"
+    },
+    {
+      "gift": "Super Popular",
+      "id": "16690",
+      "effect": "invincible",
+      "what": "Invencible 15 s"
+    },
+    {
+      "gift": "Capybara",
+      "id": "14488",
+      "effect": "missiles",
+      "what": "Misiles teledirigidos"
+    },
+    {
+      "gift": "Guardian Wings",
+      "id": "15104",
+      "effect": "repair_wings",
+      "what": "Reparar alas"
+    }
+  ],
+  "likes": {
+    "every": 0,
+    "effect": "heal",
+    "what": ""
+  },
+  "follow": {
+    "effect": "bombs",
+    "what": "Bombas extra"
+  },
+  "share": {
+    "effect": "heal",
+    "what": "Reparar escudo"
+  },
+  "chat": {
+    "enabled": false,
+    "prefix": "!",
+    "cooldownSec": 30,
+    "globalGapSec": 2,
+    "commands": {}
+  },
+  "unmappedGifts": "ignore",
+  "giftsByDiamonds": [
+    {
+      "min": 1,
+      "max": 9,
+      "effect": "heal"
+    },
+    {
+      "min": 10,
+      "max": 29,
+      "effect": "damage"
+    },
+    {
+      "min": 30,
+      "max": 99,
+      "effect": "drunk"
+    },
+    {
+      "min": 100,
+      "max": 299,
+      "effect": "missiles"
+    },
+    {
+      "min": 300,
+      "effect": "invincible"
+    }
+  ]
+}
