@@ -8,6 +8,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 * **Nuevo perfil «Star Fox 64 (Starship)».** 39 efectos para el port Starship: escudo, bombas, vidas, láser y alas (ayuda y ataque), invencible, turbo infinito y disparo rápido, caos (controles invertidos, mando loco, sin disparos, turbo o freno forzados, terremoto, HUD apagado, vista de cabina, apagón), misiles teledirigidos y cazas enemigos con el nombre del donador, lluvia de anillos y suministros, dañar o derribar a los compañeros y autodestrucción. Incluye regalos de ejemplo y las etiquetas en español.
 * Se activa en el juego desde el menú **HiveShock** (F1) → **Enable HiveShock**. Los efectos esperan en cola mientras no pilotas (intros, cinemáticas, pausa) y el contador de muertes cuenta cada vez que cae la nave.
 
+### Borrar y ocultar perfiles
+* **Clic derecho en la tarjeta de un juego** (Inicio → Juego): los perfiles propios se pueden **borrar** sin tener que activarlos antes (se guardan en `profiles-deleted` por si fue un error).
+* Los juegos del catálogo que no usas se pueden **ocultar de la lista**. No se borran: vuelven con **«Ver ocultos»** y clic derecho → **«Volver a mostrar»**. Se recuerda entre actualizaciones.
+* Si quitas el juego activo, la app pasa sola a otro de la lista. El último que queda a la vista no se puede ocultar.
+
 ## [3.6.2] - 2026-12-03
 
 ### Resident Evil

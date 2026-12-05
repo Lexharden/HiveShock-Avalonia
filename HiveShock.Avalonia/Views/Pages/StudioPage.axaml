@@ -62,6 +62,11 @@
                             <Border DockPanel.Dock="Top" Classes="paneHeader">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Classes="bar">
+                                        <Button Classes="ghost" Command="{Binding ToggleShowHiddenCommand}"
+                                                IsVisible="{Binding HasHiddenProfiles}"
+                                                ToolTip.Tip="Juegos del catálogo que quitaste de la lista. Clic derecho en uno para volver a mostrarlo.">
+                                            <TextBlock Text="{Binding ShowHiddenLabel}" />
+                                        </Button>
                                         <Button Classes="ghost dangerText" Command="{Binding DeleteProfileCommand}"
                                                 IsVisible="{Binding ActiveIsCustom}" IsEnabled="{Binding CanEditSetup}">
                                             <StackPanel Classes="btnContent">
@@ -80,7 +85,7 @@
                                     </StackPanel>
                                     <StackPanel VerticalAlignment="Center" Spacing="2">
                                         <TextBlock Classes="h2" Text="Juego" />
-                                        <TextBlock Classes="caption" FontSize="11" Text="El juego marcado define qué efectos puedes usar." />
+                                        <TextBlock Classes="caption" FontSize="11" Text="El juego marcado define qué efectos puedes usar. Clic derecho en uno para borrarlo u ocultarlo." />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
@@ -96,10 +101,27 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ProfileCardViewModel">
                                             <Button Classes="gamecard" Classes.active="{Binding IsSelected}"
+                                                    Opacity="{Binding CardOpacity}"
                                                     IsEnabled="{Binding $parent[UserControl].((vm:StudioViewModel)DataContext).CanEditSetup}"
                                                     Command="{Binding $parent[UserControl].((vm:StudioViewModel)DataContext).SelectProfileCommand}"
                                                     CommandParameter="{Binding}"
                                                     ToolTip.Tip="{Binding Subtitle}">
+                                                <!-- Los comandos viven en la tarjeta: el menú es un popup, fuera del árbol de la página. -->
+                                                <Button.ContextFlyout>
+                                                    <MenuFlyout>
+                                                        <MenuItem Header="Borrar perfil" Command="{Binding DeleteCommand}"
+                                                                  IsVisible="{Binding CanDelete}">
+                                                            <MenuItem.Icon>
+                                                                <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
+                                                            </MenuItem.Icon>
+                                                        </MenuItem>
+                                                        <MenuItem Header="Ocultar de la lista" Command="{Binding HideCommand}"
+                                                                  IsVisible="{Binding CanHide}"
+                                                                  ToolTip.Tip="Es del catálogo: no se borra, se esconde. Vuelve con «Ver ocultos»." />
+                                                        <MenuItem Header="Volver a mostrar" Command="{Binding ShowCommand}"
+                                                                  IsVisible="{Binding CanShow}" />
+                                                    </MenuFlyout>
+                                                </Button.ContextFlyout>
                                                 <DockPanel>
                                                     <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="8"
                                                             Margin="0,0,12,0" VerticalAlignment="Top"
@@ -115,6 +137,9 @@
                                                                        TextTrimming="CharacterEllipsis" MaxWidth="150" />
                                                             <Border Classes="pill" Padding="6,1" IsVisible="{Binding IsCustom}">
                                                                 <TextBlock Text="PROPIO" FontSize="9" />
+                                                            </Border>
+                                                            <Border Classes="pill" Padding="6,1" IsVisible="{Binding IsHidden}">
+                                                                <TextBlock Text="OCULTO" FontSize="9" />
                                                             </Border>
                                                         </StackPanel>
                                                         <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}"
