@@ -159,4 +159,33 @@ public class ShippedProfilesTests
         var names = effects.Ids.Select(effects.Describe).ToList();
         Assert.Equal(names.Count, names.Distinct().Count());
     }
+
+    // Acciones que acepta Starship (src/port/hiveshock/HiveShockEffects.cpp, kActions, más clear_queue).
+    // El juego rechaza cualquier otra.
+    private static readonly HashSet<string> StarshipActions =
+    [
+        "heal", "full_heal", "bombs", "extra_life", "laser_up", "repair_wings",
+        "heal_team", "score_bonus", "invincible", "infinite_boost", "rapid_fire", "damage",
+        "break_wing", "laser_down", "steal_bombs", "drain_boost", "steal_score", "invert",
+        "drunk", "no_fire", "no_boost", "no_bombs", "turbo", "brakes",
+        "shake", "hide_hud", "cockpit", "blackout", "missiles", "silver_rings",
+        "gold_rings", "bomb_items", "supplies", "fighters", "clear_enemies", "hurt_team",
+        "down_teammate", "insta_kill", "clear_queue",
+    ];
+
+    [Fact]
+    public void Star_fox_64_profile_only_sends_actions_that_starship_knows()
+    {
+        var profile = ProfileStore.LoadFromDirectory(Path.Combine(ProfilesDirectory(), "star-fox-64"));
+        Assert.Equal(43000, profile.Info.GamePort);
+        Assert.Equal(43002, profile.Info.EventPort);
+        Assert.True(profile.Info.SupportsDeathEvents);
+
+        var effects = EffectCatalog.Load(profile.EffectsPath, profile.Info);
+        foreach (var id in effects.Ids)
+        {
+            var action = effects.Resolve(id, "tester")!["action"]?.ToString();
+            Assert.True(action != null && StarshipActions.Contains(action), $"«{id}» envía «{action}», que Starship no conoce.");
+        }
+    }
 }

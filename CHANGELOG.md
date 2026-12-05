@@ -4,6 +4,10 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Star Fox 64
+* **Nuevo perfil «Star Fox 64 (Starship)».** 39 efectos para el port Starship: escudo, bombas, vidas, láser y alas (ayuda y ataque), invencible, turbo infinito y disparo rápido, caos (controles invertidos, mando loco, sin disparos, turbo o freno forzados, terremoto, HUD apagado, vista de cabina, apagón), misiles teledirigidos y cazas enemigos con el nombre del donador, lluvia de anillos y suministros, dañar o derribar a los compañeros y autodestrucción. Incluye regalos de ejemplo y las etiquetas en español.
+* Se activa en el juego desde el menú **HiveShock** (F1) → **Enable HiveShock**. Los efectos esperan en cola mientras no pilotas (intros, cinemáticas, pausa) y el contador de muertes cuenta cada vez que cae la nave.
+
 ## [3.6.2] - 2026-12-03
 
 ### Resident Evil
