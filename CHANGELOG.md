@@ -4,6 +4,21 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Idiomas
+* **HiveShock ya está en español, inglés y portugués (Brasil).** La primera vez que se abre, la app pregunta el idioma (con el del sistema ya propuesto). Se cambia cuando quieras: en el escritorio en **Preferencias**, en el móvil en **Ajustes → Idioma** y en la consola con la opción **[9] Idioma**. El cambio se aplica al momento, sin reiniciar.
+* **Los nombres de los efectos también se traducen:** «Congelar» sale como «Freeze», «Enemigo — Murciélago» como «Enemy — Bat», y lo mismo con los parámetros (Corazones, Fuerza…) y la ayuda de cada juego. Los nombres propios (Keese, Stalfos, Goomba…) quedan igual, y lo que hayas escrito tú en un perfil se enseña tal cual.
+* El panel de actividad, los avisos y los errores salen en el idioma elegido. **El registro (log) sigue siempre en español**, para que sea fácil de compartir al pedir ayuda.
+
+### Móvil: varios efectos por regla
+* En el móvil, **un regalo ya puede lanzar varios efectos seguidos**, igual que en el escritorio: en el editor del regalo, «Y después…» añade efectos con su espera en segundos y sus parámetros, y se ordenan con las flechas.
+* Lo mismo en **metas, seguir, likes, compartir, comandos de chat (TikTok y Twitch), reglas de bits y recompensas**: el botón **«+ efectos»** de cada tarjeta despliega el editor y dice cuántos hay. Si alguno no existe en el juego activo, sale un aviso.
+
+### Acerca de
+* **Hecho en México**, con su bandera, en Acerca de (escritorio y móvil).
+
+### Arreglos
+* La consola ya no se cierra con un error si su salida se redirige a un archivo o a otro programa.
+
 ## [3.7.0] - 2026-12-05
 
 ### Star Fox 64
