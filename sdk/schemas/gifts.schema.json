@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Lexharden/HiveShock/main/sdk/schemas/gifts.schema.json",
+  "title": "HiveShock gifts.json",
+  "description": "Reglas de ejemplo de un perfil: qué regalo, like, follow o comando lanza qué efecto. El streamer las cambia en la app. Ver sdk/PROFILES.md.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "gifts": {
+      "type": "array",
+      "items": {
+        "allOf": [{ "$ref": "#/$defs/trigger" }],
+        "properties": {
+          "gift": { "type": "string", "description": "Nombre del regalo en TikTok." },
+          "id": { "type": "string", "pattern": "^[0-9]+$", "description": "Id numérico del regalo en TikTok (más fiable que el nombre)." },
+          "also": { "type": "array", "items": { "type": "string" }, "description": "Otros nombres del mismo regalo." },
+          "what": { "type": "string", "description": "Descripción corta para el streamer." },
+          "minCount": { "type": "integer", "minimum": 1, "description": "Combo mínimo para que se lance." },
+          "each": { "type": "boolean", "description": "Repite el efecto por cada regalo del combo (hasta 100)." },
+          "overlay": { "type": "boolean", "description": "Muestra el regalo en los overlays de OBS." },
+          "overlayText": { "type": "string" }
+        },
+        "anyOf": [{ "required": ["gift"] }, { "required": ["id"] }]
+      }
+    },
+    "giftsByDiamonds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["min", "effect"],
+        "properties": {
+          "min": { "type": "integer", "minimum": 0 },
+          "max": { "type": "integer", "minimum": 0 },
+          "effect": { "type": "string" }
+        }
+      }
+    },
+    "unmappedGifts": { "type": "string", "examples": ["ignore"] },
+    "likes": {
+      "allOf": [{ "$ref": "#/$defs/trigger" }],
+      "properties": { "every": { "type": "integer", "minimum": 0, "description": "Cada cuántos likes. 0 = desactivado." } }
+    },
+    "follow": { "$ref": "#/$defs/trigger" },
+    "share": { "$ref": "#/$defs/trigger" },
+    "chat": { "$ref": "#/$defs/chat" }
+  },
+  "$defs": {
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "effect": { "type": "string", "description": "Id de un efecto de effects.json." },
+        "params": { "$ref": "#/$defs/params" },
+        "effects": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Varios efectos seguidos. Sustituye a effect.",
+          "items": {
+            "type": "object",
+            "required": ["effect"],
+            "properties": {
+              "effect": { "type": "string" },
+              "delaySec": { "type": "number", "minimum": 0, "maximum": 30 },
+              "params": { "$ref": "#/$defs/params" }
+            }
+          }
+        },
+        "what": { "type": "string" }
+      }
+    },
+    "params": {
+      "type": "object",
+      "description": "Parámetros de este disparador, en la unidad del juego.",
+      "additionalProperties": { "type": "number" }
+    },
+    "chat": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "prefix": { "type": "string" },
+        "cooldownSec": { "type": "integer", "minimum": 0 },
+        "globalGapSec": { "type": "integer", "minimum": 0 },
+        "commands": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Comando → id del efecto." }
+      }
+    }
+  }
+}

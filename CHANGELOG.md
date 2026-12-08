@@ -4,6 +4,10 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+### Para quien hace mods y ports
+* **SDK de HiveShock, público y gratuito**, en [github.com/Lexharden/HiveShock/tree/main/sdk](https://github.com/Lexharden/HiveShock/tree/main/sdk): cómo recibir efectos en un juego, el formato de los perfiles con sus esquemas, receptores listos para copiar en C++ y C# (BepInEx, MelonLoader, Unity), una herramienta para probar sin directo y una guía para hacerlo con IA.
+* La carpeta `profiles/` de la página de descargas incluye ahora también los `gifts.json` de ejemplo de cada juego.
+
 ## [3.8.1] - 2026-12-07
 
 ### Android
