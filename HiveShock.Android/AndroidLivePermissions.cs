@@ -31,7 +31,7 @@ internal static class AndroidLivePermissions
         return new BackgroundStatus(notifications, battery);
     }
 
-    public static void RequestNotifications(Activity activity)
+    public static void RequestNotifications(global::Android.App.Activity activity)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(33) ||
             activity.CheckSelfPermission(Manifest.Permission.PostNotifications) == Permission.Granted)
@@ -42,7 +42,7 @@ internal static class AndroidLivePermissions
         activity.RequestPermissions([Manifest.Permission.PostNotifications], NotifyRequest);
     }
 
-    public static void RequestBatteryExemption(Activity activity)
+    public static void RequestBatteryExemption(global::Android.App.Activity activity)
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(23) || activity.PackageName is null)
         {
