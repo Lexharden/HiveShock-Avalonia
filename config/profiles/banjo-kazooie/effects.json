@@ -221,10 +221,6 @@
         "min": 0,
         "max": 5,
         "step": 1
-      },
-      "deal_damage": {
-        "label": "Hacer daño",
-        "type": "bool"
       }
     }
   },
@@ -245,10 +241,6 @@
         "min": 0,
         "max": 5,
         "step": 1
-      },
-      "deal_damage": {
-        "label": "Hacer daño",
-        "type": "bool"
       }
     }
   },

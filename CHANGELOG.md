@@ -8,6 +8,10 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 * **SDK de HiveShock, público y gratuito**, en [github.com/Lexharden/HiveShock/tree/main/sdk](https://github.com/Lexharden/HiveShock/tree/main/sdk): cómo recibir efectos en un juego, el formato de los perfiles con sus esquemas, receptores listos para copiar en C++ y C# (BepInEx, MelonLoader, Unity), una herramienta para probar sin directo y una guía para hacerlo con IA.
 * La carpeta `profiles/` de la página de descargas incluye ahora también los `gifts.json` de ejemplo de cada juego.
 
+### Arreglos
+* **Resident Evil 3** y **Dusklight**: los efectos de curar, daño, invencible, muerte y «un golpe mata» ya tienen nombre (y se traducen) en vez de salir como `insta kill` o `one hit kill`.
+* **Banjo-Kazooie** y **Majora's Mask**: en el empujón y el lanzamiento, «Hacer daño» ya no sale como un deslizador de 0 a 100. Era un sí/no; el efecto sigue haciendo lo mismo que antes.
+
 ## [3.8.1] - 2026-12-07
 
 ### Android
