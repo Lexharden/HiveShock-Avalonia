@@ -4,6 +4,8 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.8.1] - 2026-12-07
+
 ### Android
 * **Sale el APK de Android con todas las novedades de la 3.8.0** (idiomas español, inglés y portugués y varios efectos por regla en el móvil). En la 3.8.0 solo salieron las versiones de escritorio por un error de compilación en Android.
 
