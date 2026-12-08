@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
 using HiveShock.Avalonia.ViewModels;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Services;
 
@@ -11,7 +12,7 @@ namespace HiveShock.Avalonia.Services;
 /// Clic: vuelve a mostrar la ventana. Menú: abrir, pausar/reanudar efectos y salir de verdad.
 /// El tooltip enseña el estado de la sesión para saber, sin abrir la ventana, si sigue conectado.
 /// </summary>
-public sealed class TrayService : IDisposable
+public sealed class TrayService : IDisposable, ILanguageAware
 {
     private readonly MainViewModel _vm;
     private readonly TrayIcon? _tray;
@@ -31,11 +32,11 @@ public sealed class TrayService : IDisposable
             return;
         }
 
-        var open = new NativeMenuItem("Abrir HiveShock");
+        var open = new NativeMenuItem().Tr(NativeMenuItem.HeaderProperty, "tray.open");
         open.Click += (_, _) => show();
         _pauseItem = new NativeMenuItem(PauseHeader());
         _pauseItem.Click += (_, _) => _vm.ToggleViewerEffectsPauseCommand.Execute(null);
-        var exit = new NativeMenuItem("Salir de HiveShock");
+        var exit = new NativeMenuItem().Tr(NativeMenuItem.HeaderProperty, "tray.exit");
         exit.Click += (_, _) => quit();
 
         _tray = new TrayIcon
@@ -48,6 +49,19 @@ public sealed class TrayService : IDisposable
         _tray.Clicked += (_, _) => show();
         TrayIcon.SetIcons(app, [_tray]);
         _vm.PropertyChanged += OnShellChanged;
+        LanguageRefresh.Register(this);
+    }
+
+    /// <summary>Cambió el idioma: textos armados del menú y del tooltip.</summary>
+    public void OnLanguageChanged()
+    {
+        if (_tray == null || _pauseItem == null)
+        {
+            return;
+        }
+
+        _pauseItem.Header = PauseHeader();
+        _tray.ToolTipText = TooltipText();
     }
 
     private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
@@ -68,7 +82,7 @@ public sealed class TrayService : IDisposable
         }
     }
 
-    private string PauseHeader() => _vm.ViewerEffectsPaused ? "Reanudar efectos" : "Pausar efectos";
+    private string PauseHeader() => _vm.ViewerEffectsPaused ? Loc.T("mod.resume") : Loc.T("mod.pause");
 
     private string TooltipText()
     {
@@ -76,7 +90,7 @@ public sealed class TrayService : IDisposable
         var text = $"HiveShock · {_vm.StatusText} · {_vm.ActiveProfileName}";
         if (_vm.ViewerEffectsPaused)
         {
-            text += " · efectos en pausa";
+            text += " · " + Loc.T("tray.paused");
         }
 
         return text.Length > 120 ? text[..120] + "…" : text;

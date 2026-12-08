@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
@@ -21,16 +22,16 @@
                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="2">
-                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" ToolTip.Tip="Añadir un regalo (Ctrl+N)">
+                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" ToolTip.Tip="{i18n:Tr gifts.anadir_un_regalo_ctrl_n}">
                                 <ctl:Icon Data="{StaticResource Icon.Plus}" />
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                        <MenuItem Header="Elegir del catálogo…" Command="{Binding FromCatalogCommand}">
+                                        <MenuItem Header="{i18n:Tr gifts.elegir_del_catalogo}" Command="{Binding FromCatalogCommand}">
                                             <MenuItem.Icon>
                                                 <ctl:Icon Data="{StaticResource Icon.Book}" Size="16" />
                                             </MenuItem.Icon>
                                         </MenuItem>
-                                        <MenuItem Header="Regalo en blanco" Command="{Binding NewGiftCommand}">
+                                        <MenuItem Header="{i18n:Tr gifts.regalo_en_blanco}" Command="{Binding NewGiftCommand}">
                                             <MenuItem.Icon>
                                                 <ctl:Icon Data="{StaticResource Icon.Plus}" Size="16" />
                                             </MenuItem.Icon>
@@ -38,22 +39,22 @@
                                     </MenuFlyout>
                                 </Button.Flyout>
                             </Button>
-                            <Button Classes="icon" ToolTip.Tip="Más acciones">
+                            <Button Classes="icon" ToolTip.Tip="{i18n:Tr common.mas_acciones}">
                                 <ctl:Icon Data="{StaticResource Icon.More}" />
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                        <MenuItem Header="Recargar desde el archivo" Command="{Binding ReloadCommand}">
+                                        <MenuItem Header="{i18n:Tr gifts.recargar_desde_el_archivo}" Command="{Binding ReloadCommand}">
                                             <MenuItem.Icon>
                                                 <ctl:Icon Data="{StaticResource Icon.Refresh}" Size="16" />
                                             </MenuItem.Icon>
                                         </MenuItem>
-                                        <MenuItem Header="Abrir carpeta de imágenes" Command="{Binding OpenImagesCommand}">
+                                        <MenuItem Header="{i18n:Tr gifts.abrir_carpeta_de_imagenes}" Command="{Binding OpenImagesCommand}">
                                             <MenuItem.Icon>
                                                 <ctl:Icon Data="{StaticResource Icon.Folder}" Size="16" />
                                             </MenuItem.Icon>
                                         </MenuItem>
                                         <Separator />
-                                        <MenuItem Header="Eliminar el regalo seleccionado" Command="{Binding DeleteGiftCommand}">
+                                        <MenuItem Header="{i18n:Tr gifts.eliminar_el_regalo_seleccionado}" Command="{Binding DeleteGiftCommand}">
                                             <MenuItem.Icon>
                                                 <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                             </MenuItem.Icon>
@@ -63,7 +64,7 @@
                             </Button>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <TextBlock Classes="h2" Text="Regalos" VerticalAlignment="Center" />
+                            <TextBlock Classes="h2" Text="{i18n:Tr common.regalos}" VerticalAlignment="Center" />
                             <Border Classes="pill">
                                 <TextBlock Text="{Binding Rows.Count}" />
                             </Border>
@@ -76,7 +77,7 @@
                         <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Command="{Binding SaveCommand}">
                             <StackPanel Classes="btnContent">
                                 <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                <TextBlock Text="Guardar" />
+                                <TextBlock Text="{i18n:Tr common.guardar}" />
                             </StackPanel>
                         </Button>
                         <ctl:SaveStatusChip DataContext="{Binding SaveStatus}" />
@@ -85,13 +86,13 @@
 
                 <!-- Buscador: filtra sin tocar el orden ni lo guardado. -->
                 <Border DockPanel.Dock="Top" Padding="10,8,10,6" IsVisible="{Binding !!Rows.Count}">
-                    <TextBox Classes="search" ctl:Hotkey.Gesture="Ctrl+F" Text="{Binding Filter}" PlaceholderText="Buscar regalo o efecto (Ctrl+F)">
+                    <TextBox Classes="search" ctl:Hotkey.Gesture="Ctrl+F" Text="{Binding Filter}" PlaceholderText="{i18n:Tr gifts.buscar_regalo_o_efecto_ctrl}">
                         <TextBox.KeyBindings>
                             <KeyBinding Gesture="Escape" Command="{Binding ClearFilterCommand}" />
                         </TextBox.KeyBindings>
                         <TextBox.InnerRightContent>
                             <Button Classes="icon" Padding="6" Margin="0,0,2,0" IsVisible="{Binding IsFiltering}"
-                                    Command="{Binding ClearFilterCommand}" ToolTip.Tip="Borrar búsqueda (Esc)">
+                                    Command="{Binding ClearFilterCommand}" ToolTip.Tip="{i18n:Tr gifts.borrar_busqueda_esc}">
                                 <ctl:Icon Data="{StaticResource Icon.Close}" Size="14" />
                             </Button>
                         </TextBox.InnerRightContent>
@@ -113,13 +114,13 @@
                         </ListBox.Styles>
                         <ListBox.ContextFlyout>
                             <MenuFlyout>
-                                <MenuItem Header="Probar en el juego" Command="{Binding TestCommand}">
+                                <MenuItem Header="{i18n:Tr gifts.probar_en_el_juego}" Command="{Binding TestCommand}">
                                     <MenuItem.Icon>
                                         <ctl:Icon Data="{StaticResource Icon.Play}" Size="16" />
                                     </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
-                                <MenuItem Header="Eliminar" Command="{Binding DeleteGiftCommand}">
+                                <MenuItem Header="{i18n:Tr common.eliminar}" Command="{Binding DeleteGiftCommand}">
                                     <MenuItem.Icon>
                                         <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                     </MenuItem.Icon>
@@ -156,13 +157,13 @@
                     </ListBox>
                     <StackPanel Classes="empty" IsVisible="{Binding !Rows.Count}">
                         <ctl:Icon Data="{StaticResource Icon.Gift}" />
-                        <TextBlock Classes="h2" Text="Todavía no hay regalos" />
-                        <TextBlock Classes="caption" Text="Añade uno del catálogo con el botón + y elige qué hace en el juego." />
+                        <TextBlock Classes="h2" Text="{i18n:Tr gifts.todavia_no_hay_regalos}" />
+                        <TextBlock Classes="caption" Text="{i18n:Tr gifts.anade_uno_del_catalogo_con}" />
                     </StackPanel>
                     <StackPanel Classes="empty" IsVisible="{Binding NoMatches}">
                         <ctl:Icon Data="{StaticResource Icon.Search}" />
-                        <TextBlock Classes="h2" Text="Ningún regalo coincide" />
-                        <TextBlock Classes="caption" Text="Prueba con otra palabra o borra la búsqueda." />
+                        <TextBlock Classes="h2" Text="{i18n:Tr gifts.ningun_regalo_coincide}" />
+                        <TextBlock Classes="caption" Text="{i18n:Tr gifts.prueba_con_otra_palabra_o}" />
                     </StackPanel>
                 </Panel>
             </DockPanel>
@@ -175,8 +176,8 @@
             <Panel>
                 <StackPanel Classes="empty" IsVisible="{Binding !HasSelection}">
                     <ctl:Icon Data="{StaticResource Icon.Gift}" />
-                    <TextBlock Classes="h2" Text="Elige un regalo" />
-                    <TextBlock Classes="caption" Text="Selecciona un regalo de la lista para editar qué hace en el juego." />
+                    <TextBlock Classes="h2" Text="{i18n:Tr gifts.elige_un_regalo}" />
+                    <TextBlock Classes="caption" Text="{i18n:Tr gifts.selecciona_un_regalo_de_la}" />
                 </StackPanel>
 
                 <DockPanel IsVisible="{Binding HasSelection}">
@@ -185,15 +186,15 @@
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="8">
                                 <StackPanel Classes="wideOnly" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
-                                            ToolTip.Tip="Cuántos regalos seguidos se envían al probar.">
+                                            ToolTip.Tip="{i18n:Tr gifts.cuantos_regalos_seguidos_se_envian}">
                                     <TextBlock Text="×" Classes="caption" FontSize="14" VerticalAlignment="Center" />
                                     <TextBox Text="{Binding TestComboText}" Width="52" HorizontalContentAlignment="Center" />
                                 </StackPanel>
                                 <Button Classes="primary" Command="{Binding TestCommand}"
-                                        ToolTip.Tip="Prueba el efecto ahora, sin esperar un regalo. El juego tiene que estar abierto.">
+                                        ToolTip.Tip="{i18n:Tr gifts.prueba_el_efecto_ahora_sin}">
                                     <StackPanel Classes="btnContent">
                                         <ctl:Icon Data="{StaticResource Icon.Send}" />
-                                        <TextBlock Text="Probar en el juego" />
+                                        <TextBlock Text="{i18n:Tr gifts.probar_en_el_juego}" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -217,15 +218,15 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
                                     <ctl:Icon Data="{StaticResource Icon.Bolt}" Size="16" Foreground="{DynamicResource GoldTextBrush}" />
-                                    <TextBlock Classes="overline" Text="QUÉ HACE EN EL JUEGO" VerticalAlignment="Center" />
+                                    <TextBlock Classes="overline" Text="{i18n:Tr gifts.que_hace_en_el_juego}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <UniformGrid Classes="formRow">
                                     <StackPanel Grid.Column="0" Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Nombre del regalo" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.nombre_del_regalo}" />
                                         <TextBox Text="{Binding Selected.Name}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding EffectChoices}"
                                                   SelectedValue="{Binding Selected.Effect}"
@@ -235,7 +236,7 @@
                                 </UniformGrid>
                                 <Border Classes="callout warn" Margin="0,0,0,14" IsVisible="{Binding Selected.ShowInstaKillHint}">
                                     <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
-                                               Text="Para quitar N corazones usa Daño, no Instakill." />
+                                               Text="{i18n:Tr gifts.para_quitar_n_corazones_usa}" />
                                 </Border>
                                 <ItemsControl ItemsSource="{Binding Selected.ParamFields}" Margin="0,0,0,14"
                                               IsVisible="{Binding Selected.HasParams}"
@@ -248,13 +249,13 @@
                                             Command="{Binding Selected.AddStepCommand}">
                                         <StackPanel Classes="btnContent">
                                             <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                                            <TextBlock Text="Añadir efecto" />
+                                            <TextBlock Text="{i18n:Tr common.anadir_efecto}" />
                                         </StackPanel>
                                     </Button>
                                     <StackPanel VerticalAlignment="Center" Spacing="2">
-                                        <TextBlock Classes="fieldLabel" Margin="0" Text="Después, más efectos con este regalo" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr gifts.despues_mas_efectos_con_este}" />
                                         <TextBlock Classes="caption" FontSize="11"
-                                                   Text="Salen en orden. La espera cuenta desde el efecto anterior (0 = enseguida)." />
+                                                   Text="{i18n:Tr gifts.salen_en_orden_la_espera}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <ItemsControl ItemsSource="{Binding Selected.ExtraSteps}"
@@ -266,16 +267,16 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
                                     <ctl:Icon Data="{StaticResource Icon.Target}" Size="16" Foreground="{DynamicResource GoldTextBrush}" />
-                                    <TextBlock Classes="overline" Text="CUÁNDO SE ACTIVA" VerticalAlignment="Center" />
+                                    <TextBlock Classes="overline" Text="{i18n:Tr gifts.cuando_se_activa}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <Grid ColumnDefinitions="Auto,24,*">
                                     <StackPanel Grid.Column="0" Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Mínimo de regalos seguidos" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.minimo_de_regalos_seguidos}" />
                                         <NumericUpDown Value="{Binding Selected.MinCount}" Minimum="1" Maximum="9999"
                                                        Increment="1" FormatString="0" Width="140"
                                                        HorizontalAlignment="Left" />
                                     </StackPanel>
-                                    <CheckBox Grid.Column="2" Content="Repetir el efecto en cada regalo del combo"
+                                    <CheckBox Grid.Column="2" Content="{i18n:Tr gifts.repetir_el_efecto_en_cada}"
                                               IsChecked="{Binding Selected.Each}" VerticalAlignment="Center"
                                               Margin="0,8,0,0" />
                                 </Grid>
@@ -285,42 +286,42 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
                                     <ctl:Icon Data="{StaticResource Icon.Monitor}" Size="16" Foreground="{DynamicResource GoldTextBrush}" />
-                                    <TextBlock Classes="overline" Text="EN PANTALLA (OBS)" VerticalAlignment="Center" />
+                                    <TextBlock Classes="overline" Text="{i18n:Tr gifts.en_pantalla_obs}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <Grid ColumnDefinitions="Auto,24,*">
                                     <ToggleSwitch Grid.Column="0" IsChecked="{Binding Selected.Overlay}"
-                                                  OnContent="Se muestra" OffContent="No se muestra"
+                                                  OnContent="{i18n:Tr gifts.se_muestra}" OffContent="{i18n:Tr gifts.no_se_muestra}"
                                                   VerticalAlignment="Bottom" Margin="0,0,0,14" />
                                     <StackPanel Grid.Column="2" Classes="field" IsEnabled="{Binding Selected.Overlay}">
-                                        <TextBlock Classes="fieldLabel" Text="Texto en pantalla" />
-                                        <TextBox Text="{Binding Selected.OverlayText}" PlaceholderText="Vacío = el nombre del regalo" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.texto_en_pantalla}" />
+                                        <TextBox Text="{Binding Selected.OverlayText}" PlaceholderText="{i18n:Tr gifts.vacio_el_nombre_del_regalo}" />
                                     </StackPanel>
                                 </Grid>
                                 <StackPanel Classes="field">
-                                    <TextBlock Classes="fieldLabel" Text="Nota (solo para ti)" />
-                                    <TextBox Text="{Binding Selected.Note}" PlaceholderText="Para recordar por qué está así" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.nota_solo_para_ti}" />
+                                    <TextBox Text="{Binding Selected.Note}" PlaceholderText="{i18n:Tr gifts.para_recordar_por_que_esta}" />
                                 </StackPanel>
                             </StackPanel>
 
                             <!-- Avanzado -->
-                            <Expander Header="Avanzado: identificación del regalo">
+                            <Expander Header="{i18n:Tr gifts.avanzado_identificacion_del_regalo}">
                                 <StackPanel Margin="0,8,0,0">
                                     <UniformGrid Classes="formRow">
                                         <StackPanel Grid.Column="0" Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="ID en TikTok (opcional)" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.id_en_tiktok_opcional}" />
                                             <TextBox Text="{Binding Selected.Id}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Diamantes" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.diamantes}" />
                                             <TextBox Text="{Binding Selected.Diamonds}" />
                                         </StackPanel>
                                     </UniformGrid>
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Otros nombres, separados por coma" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.otros_nombres_separados_por_coma}" />
                                         <TextBox Text="{Binding Selected.Also}" />
                                     </StackPanel>
                                     <StackPanel Classes="field" Margin="0">
-                                        <TextBlock Classes="fieldLabel" Text="Nombre de la imagen" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr gifts.nombre_de_la_imagen}" />
                                         <TextBox Text="{Binding Selected.Image}" />
                                     </StackPanel>
                                 </StackPanel>

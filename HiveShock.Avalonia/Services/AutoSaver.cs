@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using Avalonia.Threading;
 using HiveShock.Avalonia.ViewModels;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Services;
 
@@ -22,20 +23,20 @@ public sealed class AutoSaver
 
     private readonly SaveStatusViewModel _status;
     private readonly Action<bool> _save;
-    private readonly string _what;
+    private readonly string _whatKey;
     private readonly DispatcherTimer _timer;
     private int _suppress;
     private bool _dirty;
     private bool _saving;
 
     /// <param name="save">Escribe a disco y lanza si falla. Recibe true cuando es automático (sin log de «guardado»).</param>
-    /// <param name="what">Cómo se llama lo guardado en la etiqueta («Regalos», «Perfil»…).</param>
-    public AutoSaver(SaveStatusViewModel status, Action<bool> save, string what, TimeSpan? delay = null)
+    /// <param name="whatKey">Clave del nombre de lo guardado en la etiqueta («Regalos», «Perfil»…).</param>
+    public AutoSaver(SaveStatusViewModel status, Action<bool> save, string whatKey, TimeSpan? delay = null)
     {
         _status = status;
         _save = save;
         All.Add(this);
-        _what = what;
+        _whatKey = whatKey;
         _timer = new DispatcherTimer { Interval = delay ?? DefaultDelay };
         _timer.Tick += (_, _) =>
         {
@@ -122,7 +123,7 @@ public sealed class AutoSaver
         {
             if (!saver.FlushIfDirty())
             {
-                error ??= $"{saver._what}: {saver.LastError ?? "no se pudo guardar"}";
+                error ??= $"{Loc.T(saver._whatKey)}: {saver.LastError ?? Loc.T("save.could_not_save")}";
             }
         }
 
@@ -198,7 +199,7 @@ public sealed class AutoSaver
 
             _dirty = false;
             LastError = null;
-            _status.MarkSaved(_what);
+            _status.MarkSaved(Loc.T(_whatKey));
             return true;
         }
         catch (Exception ex)

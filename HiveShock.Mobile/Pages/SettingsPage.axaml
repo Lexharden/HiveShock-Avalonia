@@ -1,15 +1,16 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.SettingsPage"
              x:DataType="vm:MainViewModel"
-             Header="Ajustes">
+             Header="{i18n:Tr updates.ajustes}">
     <ScrollViewer>
         <StackPanel Margin="16,12,16,32">
 
             <!-- TikTok -->
-            <TextBlock Classes="overline" Text="CUENTAS" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.settings.cuentas}" />
             <Border Classes="card">
                 <StackPanel Spacing="10">
                     <DockPanel>
@@ -20,8 +21,8 @@
                         </StackPanel>
                     </DockPanel>
                     <StackPanel IsVisible="{Binding TikTokEnabled}" Spacing="6">
-                        <TextBlock Classes="label" Text="Tu usuario (el del directo)" />
-                        <TextBox Text="{Binding TikTokUser}" PlaceholderText="usuario, sin @" IsEnabled="{Binding CanEdit}"
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.settings.tu_usuario_el_del_directo}" />
+                        <TextBox Text="{Binding TikTokUser}" PlaceholderText="{i18n:Tr mobile.common.usuario_sin}" IsEnabled="{Binding CanEdit}"
                                  LostFocus="OnTikTokLostFocus">
                             <TextBox.InnerLeftContent>
                                 <TextBlock Text="@" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
@@ -43,7 +44,7 @@
                     </DockPanel>
                     <StackPanel IsVisible="{Binding TwitchEnabled}" Spacing="10">
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Classes="ghost" Content="Cerrar sesión"
+                            <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr mobile.settings.cerrar_sesion}"
                                     Command="{Binding DisconnectTwitchCommand}" IsVisible="{Binding HasTwitchAccount}"
                                     IsEnabled="{Binding CanEdit}" />
                             <TextBlock Text="{Binding TwitchAccount}" VerticalAlignment="Center" FontSize="15" />
@@ -52,21 +53,21 @@
                                 Command="{Binding ConnectTwitchCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                             <StackPanel Classes="btn">
                                 <ctl:Icon Data="{StaticResource Icon.Link}" />
-                                <TextBlock Text="Entrar con Twitch" />
+                                <TextBlock Text="{i18n:Tr twitch.entrar_con_twitch}" />
                             </StackPanel>
                         </Button>
                         <Border Classes="callout" IsVisible="{Binding TwitchCodeVisible}">
                             <StackPanel Spacing="10">
-                                <TextBlock Classes="body" Text="Se abrió Twitch en el navegador. Escribe este código allí:" />
+                                <TextBlock Classes="body" Text="{i18n:Tr mobile.settings.se_abrio_twitch_en_el}" />
                                 <TextBlock Text="{Binding TwitchDeviceCode}" FontSize="30" FontWeight="Bold" LetterSpacing="4"
                                            HorizontalAlignment="Center" Foreground="{DynamicResource GoldTextBrush}" />
                                 <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                    <Button Content="Copiar código" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                    <Button Content="{i18n:Tr mobile.settings.copiar_codigo}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                             Command="{Binding CopyTwitchCodeCommand}" />
-                                    <Button Grid.Column="1" Content="Abrir Twitch" HorizontalAlignment="Stretch"
+                                    <Button Grid.Column="1" Content="{i18n:Tr mobile.settings.abrir_twitch}" HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Center" Command="{Binding OpenTwitchUrlCommand}" />
                                 </Grid>
-                                <Button Classes="ghost" Content="Cancelar" HorizontalAlignment="Center" Command="{Binding CancelTwitchCommand}" />
+                                <Button Classes="ghost" Content="{i18n:Tr common.cancel}" HorizontalAlignment="Center" Command="{Binding CancelTwitchCommand}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -74,36 +75,36 @@
             </Border>
 
             <!-- Segundo plano -->
-            <TextBlock Classes="overline" Text="DIRECTO EN SEGUNDO PLANO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.settings.directo_en_segundo_plano}" />
             <Border Classes="card">
                 <StackPanel Spacing="12">
                     <TextBlock Classes="caption"
-                               Text="Para que el directo siga mientras usas el juego u otra app, o con la pantalla apagada." />
+                               Text="{i18n:Tr mobile.settings.para_que_el_directo_siga}" />
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="Permitir" IsVisible="{Binding !Background.Notifications}"
+                        <Button DockPanel.Dock="Right" Content="{i18n:Tr mobile.settings.permitir}" IsVisible="{Binding !Background.Notifications}"
                                 Command="{Binding RequestNotificationsCommand}" />
                         <ctl:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource LiveTextBrush}"
                                   IsVisible="{Binding Background.Notifications}" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Notificación del directo" FontWeight="SemiBold" />
-                            <TextBlock Classes="caption" Text="Con ella Android no cierra HiveShock. Trae Pausar y Detener." />
+                            <TextBlock Text="{i18n:Tr mobile.settings.notificacion_del_directo}" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.settings.con_ella_android_no_cierra}" />
                         </StackPanel>
                     </DockPanel>
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="Permitir" IsVisible="{Binding !Background.BatteryUnrestricted}"
+                        <Button DockPanel.Dock="Right" Content="{i18n:Tr mobile.settings.permitir}" IsVisible="{Binding !Background.BatteryUnrestricted}"
                                 Command="{Binding RequestBatteryExemptionCommand}" />
                         <ctl:Icon DockPanel.Dock="Right" Data="{StaticResource Icon.Check}" Foreground="{DynamicResource LiveTextBrush}"
                                   IsVisible="{Binding Background.BatteryUnrestricted}" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Sin límite de batería" FontWeight="SemiBold" />
-                            <TextBlock Classes="caption" Text="Evita que el ahorro de batería corte la conexión." />
+                            <TextBlock Text="{i18n:Tr mobile.settings.sin_limite_de_bateria}" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.settings.evita_que_el_ahorro_de}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
             </Border>
 
             <!-- Overlays -->
-            <TextBlock Classes="overline" Text="DIRECTO EN OBS" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.settings.directo_en_obs}" />
             <Button Classes="row" Click="OnOpenOverlays">
                 <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
                     <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource GoldSubtleBrush}">
@@ -111,9 +112,9 @@
                                   Foreground="{DynamicResource GoldTextBrush}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Overlays para OBS" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Text="{i18n:Tr studio.overlays_para_obs}" FontWeight="SemiBold" FontSize="15" />
                         <TextBlock Classes="caption" TextWrapping="Wrap"
-                                   Text="Alertas, regalos, metas, contador y Twitch (bits y efectos) en OBS, con su diseño." />
+                                   Text="{i18n:Tr mobile.settings.alertas_regalos_metas_contador_y}" />
                     </StackPanel>
                     <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
                               Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
@@ -121,7 +122,7 @@
             </Button>
 
             <!-- Más -->
-            <TextBlock Classes="overline" Text="MÁS" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.settings.mas}" />
             <Button Classes="row" Click="OnOpenModeration">
                 <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
                     <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource CardAltBrush}">
@@ -129,8 +130,8 @@
                                   Foreground="{DynamicResource MutedBrush}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Moderación" FontWeight="SemiBold" FontSize="15" />
-                        <TextBlock Classes="caption" Text="Bloquear a quien abuse de los efectos." />
+                        <TextBlock Text="{i18n:Tr common.moderacion}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" Text="{i18n:Tr mobile.settings.bloquear_a_quien_abuse_de}" />
                     </StackPanel>
                     <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
                               Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
@@ -143,16 +144,26 @@
                                   Foreground="{DynamicResource MutedBrush}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Registro técnico" FontWeight="SemiBold" FontSize="15" />
-                        <TextBlock Classes="caption" Text="Todo lo que pasa, por si algo falla." />
+                        <TextBlock Text="{i18n:Tr shell.registro_tecnico}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" Text="{i18n:Tr mobile.settings.todo_lo_que_pasa_por}" />
                     </StackPanel>
                     <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
                               Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
                 </Grid>
             </Button>
 
+            <!-- Idioma de la interfaz: cambia al momento y se recuerda -->
+            <TextBlock Classes="overline" Text="{i18n:Tr language.overline}" />
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="caption" Text="{i18n:Tr language.prompt}" />
+                    <ComboBox ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}"
+                              DisplayMemberBinding="{Binding NativeName}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Border>
+
             <!-- Actualizaciones y acerca de -->
-            <TextBlock Classes="overline" Text="HIVESHOCK" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.settings.hiveshock}" />
             <Border Classes="card" DataContext="{Binding About}" x:DataType="vm:AboutViewModel">
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="14">
@@ -164,22 +175,35 @@
                     </StackPanel>
                     <TextBlock Classes="caption" Text="{Binding UpdateText}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button Content="Buscar versión nueva" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        <Button Content="{i18n:Tr mobile.settings.buscar_version_nueva}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Command="{Binding CheckUpdateCommand}" IsEnabled="{Binding !Checking}" />
-                        <Button Grid.Column="1" Classes="primary" Content="Descargar" HorizontalAlignment="Stretch"
+                        <Button Grid.Column="1" Classes="primary" Content="{i18n:Tr mobile.settings.descargar}" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" IsVisible="{Binding UpdateAvailable}"
                                 Command="{Binding OpenUpdateCommand}" />
                     </Grid>
                     <Border Classes="divider" Margin="0" />
-                    <TextBlock Classes="caption" Text="Hecho por Yafel. Si HiveShock te sirve en el directo, un café en Ko-fi ayuda a seguir (no es obligatorio)." />
+                    <TextBlock Classes="caption" Text="{i18n:Tr mobile.settings.hecho_por_yafel_si_hiveshock}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <!-- Bandera de México dibujada (los emojis de bandera no se ven en Windows). -->
+                        <Border Width="24" Height="14" CornerRadius="2" ClipToBounds="True" VerticalAlignment="Center"
+                                BorderBrush="#33000000" BorderThickness="0.5">
+                            <Grid ColumnDefinitions="*,*,*">
+                                <Rectangle Fill="#006847" />
+                                <Rectangle Grid.Column="1" Fill="#FFFFFF" />
+                                <Rectangle Grid.Column="2" Fill="#CE1126" />
+                                <Ellipse Grid.Column="1" Width="4" Height="4" Fill="#8C5A2B" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Classes="caption" Text="{i18n:Tr about.made_in_mexico}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button Content="Web" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        <Button Content="{i18n:Tr mobile.settings.web}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Command="{Binding OpenWebsiteCommand}" />
                         <Button Grid.Column="1" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Command="{Binding OpenKofiCommand}">
                             <StackPanel Classes="btn">
                                 <ctl:Icon Data="{StaticResource Icon.Heart}" />
-                                <TextBlock Text="Invitar un café" />
+                                <TextBlock Text="{i18n:Tr about.invitar_un_cafe}" />
                             </StackPanel>
                         </Button>
                     </Grid>

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -13,17 +14,17 @@ public sealed class TwitchRewardDialog : Window
 
     public TwitchRewardDialog(TwitchRewardSpec? existing = null)
     {
-        Title = existing == null ? "Nueva recompensa de Twitch" : "Editar recompensa de Twitch";
+        Title = existing == null ? Loc.T("reward_dialog.new_title") : Loc.T("reward_dialog.edit_title");
         Width = 460;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         CanResize = false;
         ShowInTaskbar = false;
 
-        var title = Field(existing?.Title ?? "", "p. ej. Soltar un enemigo");
+        var title = Field(existing?.Title ?? "", Loc.T("reward_dialog.name_placeholder"));
         title.MaxLength = TwitchRewardSpec.MaxTitleLength;
-        var cost = Field(existing?.Cost.ToString() ?? "500", "puntos");
-        var prompt = Field(existing?.Prompt ?? "", "Qué pasa en el juego (lo ven los espectadores)");
+        var cost = Field(existing?.Cost.ToString() ?? "500", Loc.T("reward_dialog.points"));
+        var prompt = Field(existing?.Prompt ?? "", Loc.T("reward_dialog.prompt_placeholder"));
         prompt.MaxLength = TwitchRewardSpec.MaxPromptLength;
         var cooldown = Field(Zero(existing?.GlobalCooldownSeconds), "0");
         var perStream = Field(Zero(existing?.MaxPerStream), "0");
@@ -32,34 +33,33 @@ public sealed class TwitchRewardDialog : Window
         var root = new StackPanel { Margin = new Thickness(22) };
         root.Children.Add(new TextBlock
         {
-            Text = existing == null ? "Crear en tu canal de Twitch" : "Cambiar en tu canal de Twitch",
+            Text = existing == null ? Loc.T("reward_dialog.create_heading") : Loc.T("reward_dialog.edit_heading"),
             FontSize = 15,
             FontWeight = FontWeight.SemiBold,
             Margin = new Thickness(0, 0, 0, 6),
         });
         root.Children.Add(Hint(
-            "Al crearla desde HiveShock, si el efecto no llega al juego (pausa, espectador bloqueado, juego cerrado) " +
-            "se devuelven los puntos, y se pausa sola mientras no estés conectado."));
+            Loc.T("reward_dialog.refund_hint")));
 
-        root.Children.Add(Label("Nombre"));
+        root.Children.Add(Label(Loc.T("common.nombre")));
         root.Children.Add(title);
-        root.Children.Add(Label("Coste"));
+        root.Children.Add(Label(Loc.T("reward_dialog.cost")));
         root.Children.Add(cost);
-        root.Children.Add(Label("Descripción (opcional)"));
+        root.Children.Add(Label(Loc.T("reward_dialog.description")));
         root.Children.Add(prompt);
 
         var limits = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,*,12,*") };
-        limits.Children.Add(Column(0, "Espera entre canjes (s)", cooldown));
-        limits.Children.Add(Column(2, "Máx. por directo", perStream));
-        limits.Children.Add(Column(4, "Máx. por espectador", perUser));
+        limits.Children.Add(Column(0, Loc.T("reward_dialog.cooldown"), cooldown));
+        limits.Children.Add(Column(2, Loc.T("reward_dialog.per_stream"), perStream));
+        limits.Children.Add(Column(4, Loc.T("reward_dialog.per_user"), perUser));
         root.Children.Add(limits);
-        root.Children.Add(Hint("0 = sin espera ni límite."));
+        root.Children.Add(Hint(Loc.T("reward_dialog.zero_hint")));
 
-        var cancel = new Button { Content = "Cancelar", Classes = { "secondary" }, IsCancel = true };
+        var cancel = new Button { Content = Loc.T("common.cancel"), Classes = { "secondary" }, IsCancel = true };
         cancel.Click += (_, _) => Close(false);
         var ok = new Button
         {
-            Content = existing == null ? "Crear en Twitch" : "Guardar en Twitch",
+            Content = existing == null ? Loc.T("reward_dialog.create") : Loc.T("reward_dialog.save"),
             Classes = { "primary" },
             IsDefault = true,
             MinWidth = 120,
@@ -69,7 +69,7 @@ public sealed class TwitchRewardDialog : Window
             if (!Number(cost, out var c) || !Number(cooldown, out var cd) || !Number(perStream, out var ps) ||
                 !Number(perUser, out var pu))
             {
-                await Warn("El coste, la espera y los límites deben ser números enteros.");
+                await Warn(Loc.T("reward_dialog.bad_numbers"));
                 return;
             }
 
@@ -100,7 +100,7 @@ public sealed class TwitchRewardDialog : Window
     }
 
     private async Task Warn(string message) =>
-        await new MessageDialog("Recompensa de Twitch", message, confirm: false, kind: "warn").ShowDialog<bool>(this);
+        await new MessageDialog(Loc.T("reward_dialog.warn_title"), message, confirm: false, kind: "warn").ShowDialog<bool>(this);
 
     private static string Zero(int? value) => (value ?? 0).ToString();
 

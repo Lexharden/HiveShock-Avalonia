@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:cfg="using:HiveShock.Configuration"
@@ -13,24 +14,24 @@
             <Border DockPanel.Dock="Top" Classes="paneHeader" Padding="12,10">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="4" Margin="12,0,0,0">
-                        <Button Classes="icon" Command="{Binding EditCommand}" ToolTip.Tip="Editar el regalo seleccionado">
+                        <Button Classes="icon" Command="{Binding EditCommand}" ToolTip.Tip="{i18n:Tr catalog.editar_el_regalo_seleccionado}">
                             <ctl:Icon Data="{StaticResource Icon.Sliders}" />
                         </Button>
-                        <Button Classes="icon" ToolTip.Tip="Más acciones">
+                        <Button Classes="icon" ToolTip.Tip="{i18n:Tr common.mas_acciones}">
                             <ctl:Icon Data="{StaticResource Icon.More}" />
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                    <MenuItem Header="Añadir un regalo a mano…" Command="{Binding NewItemCommand}">
+                                    <MenuItem Header="{i18n:Tr catalog.anadir_un_regalo_a_mano}" Command="{Binding NewItemCommand}">
                                         <MenuItem.Icon>
                                             <ctl:Icon Data="{StaticResource Icon.Plus}" Size="16" />
                                         </MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Recargar" Command="{Binding ReloadCommand}">
+                                    <MenuItem Header="{i18n:Tr catalog.recargar}" Command="{Binding ReloadCommand}">
                                         <MenuItem.Icon>
                                             <ctl:Icon Data="{StaticResource Icon.Refresh}" Size="16" />
                                         </MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Abrir carpeta del catálogo" Command="{Binding OpenFolderCommand}">
+                                    <MenuItem Header="{i18n:Tr catalog.abrir_carpeta_del_catalogo}" Command="{Binding OpenFolderCommand}">
                                         <MenuItem.Icon>
                                             <ctl:Icon Data="{StaticResource Icon.Folder}" Size="16" />
                                         </MenuItem.Icon>
@@ -39,19 +40,19 @@
                             </Button.Flyout>
                         </Button>
                         <Button Classes="primary" Margin="4,0,0,0" Command="{Binding AddToGiftsCommand}"
-                                ToolTip.Tip="Añade el regalo seleccionado a la lista de Regalos de este juego (también con doble clic).">
+                                ToolTip.Tip="{i18n:Tr catalog.anade_el_regalo_seleccionado_a}">
                             <StackPanel Classes="btnContent">
                                 <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                                <TextBlock Text="Usar en este juego" />
+                                <TextBlock Text="{i18n:Tr catalog.usar_en_este_juego}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Classes="search" MaxWidth="340" HorizontalAlignment="Stretch" Text="{Binding SearchText}"
-                                 ctl:Hotkey.Gesture="Ctrl+F" PlaceholderText="Buscar por nombre o ID (Ctrl+F)" />
-                        <CheckBox Grid.Column="1" Margin="12,0,0,0" Content="Todos los de TikTok"
+                                 ctl:Hotkey.Gesture="Ctrl+F" PlaceholderText="{i18n:Tr catalog.buscar_por_nombre_o_id}" />
+                        <CheckBox Grid.Column="1" Margin="12,0,0,0" Content="{i18n:Tr catalog.todos_los_de_tiktok}"
                                   IsChecked="{Binding ShowAllTikTokGifts}" VerticalAlignment="Center"
-                                  ToolTip.Tip="Marcado: todos los regalos de TikTok. Sin marcar: solo los que han llegado en tus directos." />
+                                  ToolTip.Tip="{i18n:Tr catalog.marcado_todos_los_regalos_de}" />
                     </Grid>
                 </DockPanel>
             </Border>
@@ -65,9 +66,9 @@
             <Border DockPanel.Dock="Top" Padding="22,8,26,8" Background="{DynamicResource CardAltBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="52,*,110,110">
-                    <TextBlock Grid.Column="1" Classes="overline" Text="NOMBRE" />
-                    <TextBlock Grid.Column="2" Classes="overline" Text="DIAMANTES" HorizontalAlignment="Right" />
-                    <TextBlock Grid.Column="3" Classes="overline" Text="VECES VISTO" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="1" Classes="overline" Text="{i18n:Tr catalog.nombre}" />
+                    <TextBlock Grid.Column="2" Classes="overline" Text="{i18n:Tr catalog.diamantes}" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="3" Classes="overline" Text="{i18n:Tr catalog.veces_visto}" HorizontalAlignment="Right" />
                 </Grid>
             </Border>
 
@@ -78,12 +79,12 @@
                          ctl:ListGestures.DragOut="True">
                     <ListBox.ContextFlyout>
                         <MenuFlyout>
-                            <MenuItem Header="Usar en este juego" Command="{Binding AddToGiftsCommand}">
+                            <MenuItem Header="{i18n:Tr catalog.usar_en_este_juego}" Command="{Binding AddToGiftsCommand}">
                                 <MenuItem.Icon>
                                     <ctl:Icon Data="{StaticResource Icon.Plus}" Size="16" />
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Editar" Command="{Binding EditCommand}">
+                            <MenuItem Header="{i18n:Tr catalog.editar}" Command="{Binding EditCommand}">
                                 <MenuItem.Icon>
                                     <ctl:Icon Data="{StaticResource Icon.Sliders}" Size="16" />
                                 </MenuItem.Icon>
@@ -113,8 +114,8 @@
                 </ListBox>
                 <StackPanel Classes="empty" IsVisible="{Binding !Rows.Count}">
                     <ctl:Icon Data="{StaticResource Icon.Search}" />
-                    <TextBlock Classes="h2" Text="No hay regalos que mostrar" />
-                    <TextBlock Classes="caption" Text="Cambia la búsqueda o marca «Todos los de TikTok»." />
+                    <TextBlock Classes="h2" Text="{i18n:Tr catalog.no_hay_regalos_que_mostrar}" />
+                    <TextBlock Classes="caption" Text="{i18n:Tr catalog.cambia_la_busqueda_o_marca}" />
                 </StackPanel>
             </Panel>
         </DockPanel>

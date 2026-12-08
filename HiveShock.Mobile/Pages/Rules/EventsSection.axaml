@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
@@ -7,16 +8,17 @@
     <ScrollViewer>
         <StackPanel Margin="16,6,16,24">
             <TextBlock Classes="caption" Margin="0,0,0,12"
-                       Text="Lo que pasa en TikTok que no es un regalo. Elige «Ninguno» para que no haga nada." />
+                       Text="{i18n:Tr mobile.events_section.lo_que_pasa_en_tiktok}" />
 
             <Border Classes="card">
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ctl:Icon Data="{StaticResource Icon.UserPlus}" Foreground="{DynamicResource AccentTextBrush}" />
-                        <TextBlock Classes="h2" Text="Nuevo seguidor" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.nuevo_seguidor}" />
                     </StackPanel>
                     <ComboBox ItemsSource="{Binding EffectsWithNone}" SelectedValue="{Binding FollowEffect}"
                               SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Display}" />
+                    <ctl:MoreStepsExpander DataContext="{Binding FollowSteps}" />
                 </StackPanel>
             </Border>
 
@@ -24,17 +26,18 @@
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ctl:Icon Data="{StaticResource Icon.Heart}" Foreground="{DynamicResource DangerBrush}" />
-                        <TextBlock Classes="h2" Text="Likes" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr events.what_likes}" />
                     </StackPanel>
                     <Grid ColumnDefinitions="Auto,96,Auto" ColumnSpacing="10">
-                        <TextBlock Text="Cada" VerticalAlignment="Center" />
+                        <TextBlock Text="{i18n:Tr common.cada}" VerticalAlignment="Center" />
                         <TextBox Grid.Column="1" Text="{Binding LikesEveryText}" TextInputOptions.ContentType="Digits"
                                  HorizontalContentAlignment="Center" />
-                        <TextBlock Grid.Column="2" Text="likes" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{i18n:Tr mobile.events_section.likes}" VerticalAlignment="Center" />
                     </Grid>
-                    <TextBlock Classes="caption" Text="0 = desactivado. Se cuentan los de todo el chat." />
+                    <TextBlock Classes="caption" Text="{i18n:Tr mobile.events_section.0_desactivado_se_cuentan_los}" />
                     <ComboBox ItemsSource="{Binding EffectsWithNone}" SelectedValue="{Binding LikesEffect}"
                               SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Display}" />
+                    <ctl:MoreStepsExpander DataContext="{Binding LikesSteps}" />
                 </StackPanel>
             </Border>
 
@@ -42,10 +45,11 @@
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ctl:Icon Data="{StaticResource Icon.Share}" Foreground="{DynamicResource LiveTextBrush}" />
-                        <TextBlock Classes="h2" Text="Compartir el directo" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr mobile.events_section.compartir_el_directo}" />
                     </StackPanel>
                     <ComboBox ItemsSource="{Binding EffectsWithNone}" SelectedValue="{Binding ShareEffect}"
                               SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Display}" />
+                    <ctl:MoreStepsExpander DataContext="{Binding ShareSteps}" />
                 </StackPanel>
             </Border>
         </StackPanel>

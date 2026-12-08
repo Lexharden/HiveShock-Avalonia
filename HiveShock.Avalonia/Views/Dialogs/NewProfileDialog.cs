@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -15,7 +16,7 @@ public sealed class NewProfileDialog : Window
 
     public NewProfileDialog(string currentProfileName)
     {
-        Title = "Nuevo perfil";
+        Title = Loc.T("new_profile.title");
         Width = 460;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -24,33 +25,33 @@ public sealed class NewProfileDialog : Window
 
         var nameBox = new TextBox
         {
-            PlaceholderText = "Ej.: Stream de Minecraft",
+            PlaceholderText = Loc.T("new_profile.placeholder"),
             MaxLength = CustomProfileStore.MaxNameLength,
             Margin = new Thickness(0, 0, 0, 14),
         };
-        var blank = Option("En blanco", "Sin juego: solo comandos de chat y macros de teclas.", ProfileTemplate.Blank, isChecked: true);
-        var starter = Option("Con un ejemplo", $"En blanco, con el comando !{CustomProfileStore.StarterWord} ya enlazado a una macro.", ProfileTemplate.Starter);
-        var copy = Option("Copia del perfil actual", $"Parte de «{currentProfileName}»: sus efectos, regalos y comandos.", ProfileTemplate.CopyOf);
+        var blank = Option(Loc.T("new_profile.blank"), Loc.T("new_profile.blank_desc"), ProfileTemplate.Blank, isChecked: true);
+        var starter = Option(Loc.T("new_profile.starter"), Loc.T("new_profile.starter_desc", CustomProfileStore.StarterWord), ProfileTemplate.Starter);
+        var copy = Option(Loc.T("new_profile.copy"), Loc.T("new_profile.copy_desc", currentProfileName), ProfileTemplate.CopyOf);
 
         var root = new StackPanel { Margin = new Thickness(22) };
         root.Children.Add(new TextBlock
         {
-            Text = "Perfil propio",
+            Text = Loc.T("new_profile.heading"),
             FontSize = 15,
             FontWeight = FontWeight.SemiBold,
             Margin = new Thickness(0, 0, 0, 4),
         });
         root.Children.Add(new TextBlock
         {
-            Text = "Se guarda en tu carpeta de datos: las actualizaciones no lo tocan y puedes borrarlo cuando quieras.",
+            Text = Loc.T("new_profile.hint"),
             FontSize = 12,
             Opacity = 0.75,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 14),
         });
-        root.Children.Add(new TextBlock { Text = "Nombre", FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
+        root.Children.Add(new TextBlock { Text = Loc.T("common.nombre"), FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
         root.Children.Add(nameBox);
-        root.Children.Add(new TextBlock { Text = "Punto de partida", FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
+        root.Children.Add(new TextBlock { Text = Loc.T("new_profile.start_from"), FontSize = 12, Margin = new Thickness(0, 0, 0, 4) });
         root.Children.Add(blank);
         root.Children.Add(starter);
         root.Children.Add(copy);
@@ -63,15 +64,15 @@ public sealed class NewProfileDialog : Window
             Spacing = 8,
             Margin = new Thickness(0, 16, 0, 0),
         };
-        var cancel = new Button { Content = "Cancelar", Classes = { "secondary" }, IsCancel = true };
+        var cancel = new Button { Content = Loc.T("common.cancel"), Classes = { "secondary" }, IsCancel = true };
         cancel.Click += (_, _) => Close(false);
-        var ok = new Button { Content = "Crear", Classes = { "primary" }, IsDefault = true, MinWidth = 100 };
+        var ok = new Button { Content = Loc.T("common.create"), Classes = { "primary" }, IsDefault = true, MinWidth = 100 };
         ok.Click += async (_, _) =>
         {
             var name = nameBox.Text?.Trim() ?? "";
             if (name.Length == 0)
             {
-                var warn = new MessageDialog("Nuevo perfil", "Ponle un nombre al perfil.", confirm: false, kind: "warn");
+                var warn = new MessageDialog(Loc.T("new_profile.title"), Loc.T("new_profile.need_name"), confirm: false, kind: "warn");
                 await warn.ShowDialog<bool>(this);
                 return;
             }

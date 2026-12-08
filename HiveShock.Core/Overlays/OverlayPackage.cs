@@ -1,4 +1,5 @@
 using System.Text.Json;
+using HiveShock.Localization;
 
 namespace HiveShock.Overlays;
 
@@ -51,7 +52,7 @@ public sealed record OverlayLookSettings
     public string ResolveCounterTitle(bool lives)
     {
         var custom = Normalized().CounterTitle;
-        return custom.Length > 0 ? custom : lives ? "Vidas" : "Muertes";
+        return OverlayTitles.ResolveCounter(custom, lives);
     }
 
     /// <summary>El aspecto en la forma que leen las páginas web, con la paleta oscura donde no hay color propio.</summary>

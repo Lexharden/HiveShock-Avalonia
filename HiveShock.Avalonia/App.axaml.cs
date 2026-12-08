@@ -8,6 +8,7 @@ using HiveShock.Avalonia.Themes;
 using HiveShock.Avalonia.ViewModels;
 using HiveShock.Avalonia.Views;
 using HiveShock.Avalonia.Views.Dialogs;
+using HiveShock.Localization;
 using HiveShock.Logging;
 
 namespace HiveShock.Avalonia;
@@ -46,26 +47,61 @@ public partial class App : Application
         var prefs = UiPreferences.Load();
         ThemeManager.Apply(this, prefs.ResolveTheme(), prefs.FollowsSystem);
 
+        // El idioma va antes que cualquier ventana: los ViewModels arman textos al crearse.
+        var languageChosen = LanguageStore.ApplyAtStartup();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var dialogs = new DialogService();
-            var overlays = new OverlayService();
-            var vm = new MainViewModel(dialogs, overlays);
-            var window = new MainWindow { DataContext = vm };
-            dialogs.Owner = window;
-            overlays.Owner = window;
-            desktop.MainWindow = window;
-            // Show de la principal ocurre al arrancar el lifetime; overlays después de Opened.
-            window.Opened += (_, _) => vm.Attach();
-            WireBackgroundMode(desktop, window, vm);
+            if (languageChosen)
+            {
+                ShowMainWindow(desktop);
+            }
+            else
+            {
+                // Primera vez: elegir idioma y, después, la ventana principal ya en ese idioma.
+                var suggested = LanguageStore.SystemSuggestion();
+                Loc.Instance.SetLanguage(suggested.Code);
+                var picker = new LanguageDialog(suggested, firstRun: true);
+                var opened = false;
+                // En Closing (no Closed): la principal se muestra antes de que el selector se vaya, así nunca quedan
+                // cero ventanas y la app no se cierra sola.
+                picker.Closing += (_, _) =>
+                {
+                    if (opened)
+                    {
+                        return;
+                    }
 
-            // Un poco después de abrir, con la ventana ya maquetada: novedades si se acaba de actualizar
-            // y luego el tutorial si nunca se vio.
-            window.Opened += (_, _) => DispatcherTimer.RunOnce(
-                () => _ = vm.ShowStartupGuidesAsync(), TimeSpan.FromMilliseconds(700));
+                    opened = true;
+                    LanguageStore.Choose(picker.Selected);
+                    ShowMainWindow(desktop);
+                    desktop.MainWindow?.Show();
+                };
+                desktop.MainWindow = picker;
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Crea la ventana principal (y su ViewModel, que arranca el runtime) y la deja como principal.</summary>
+    private void ShowMainWindow(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        var dialogs = new DialogService();
+        var overlays = new OverlayService();
+        var vm = new MainViewModel(dialogs, overlays);
+        var window = new MainWindow { DataContext = vm };
+        dialogs.Owner = window;
+        overlays.Owner = window;
+        desktop.MainWindow = window;
+        // Show de la principal ocurre al arrancar el lifetime; overlays después de Opened.
+        window.Opened += (_, _) => vm.Attach();
+        WireBackgroundMode(desktop, window, vm);
+
+        // Un poco después de abrir, con la ventana ya maquetada: novedades si se acaba de actualizar
+        // y luego el tutorial si nunca se vio.
+        window.Opened += (_, _) => DispatcherTimer.RunOnce(
+            () => _ = vm.ShowStartupGuidesAsync(), TimeSpan.FromMilliseconds(700));
     }
 
     /// <summary>
@@ -126,8 +162,7 @@ public partial class App : Application
         {
             var dlg = new MessageDialog(
                 "HiveShock",
-                $"Algo falló en la ventana: {args.Exception.Message}\n\nHiveShock sigue funcionando. " +
-                "Si vuelve a pasar, reinícialo y envíanos el log.",
+                Loc.T("app.ui_error", args.Exception.Message),
                 confirm: false,
                 kind: "danger");
             dlg.WindowStartupLocation = WindowStartupLocation.CenterScreen;

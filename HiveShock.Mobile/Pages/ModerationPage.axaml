@@ -1,28 +1,29 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.ModerationPage"
              x:DataType="vm:ModerationViewModel"
-             Header="Moderación">
+             Header="{i18n:Tr common.moderacion}">
     <ScrollViewer>
         <StackPanel Margin="16,12,16,32">
             <TextBlock Classes="caption" Margin="0,0,0,12"
-                       Text="Los bloqueados siguen viendo tu directo, pero sus regalos, comandos y canjes no hacen nada en el juego." />
+                       Text="{i18n:Tr mobile.moderation.los_bloqueados_siguen_viendo_tu}" />
 
-            <TextBlock Classes="overline" Text="ÚLTIMOS QUE ACTIVARON ALGO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.moderation.ultimos_que_activaron_algo}" />
             <TextBlock Classes="caption" Margin="4,0,0,8" IsVisible="{Binding !HasRecent}"
-                       Text="Aquí aparecerá quién lanza efectos durante el directo." />
+                       Text="{i18n:Tr mobile.moderation.aqui_aparecera_quien_lanza_efectos}" />
             <ItemsControl ItemsSource="{Binding Recent}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:RecentViewerRow">
                         <Border Classes="card" Padding="12" Margin="0,0,0,8">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Classes="ghost" Foreground="{DynamicResource DangerBrush}"
-                                        Content="Bloquear" IsVisible="{Binding CanBlock}"
+                                        Content="{i18n:Tr moderation.bloquear}" IsVisible="{Binding CanBlock}"
                                         Command="{Binding $parent[ContentPage].((vm:ModerationViewModel)DataContext).BlockCommand}"
                                         CommandParameter="{Binding}" />
-                                <TextBlock DockPanel.Dock="Right" Text="Bloqueado" Classes="caption danger" VerticalAlignment="Center"
+                                <TextBlock DockPanel.Dock="Right" Text="{i18n:Tr mobile.moderation.bloqueado}" Classes="caption danger" VerticalAlignment="Center"
                                            IsVisible="{Binding IsBlocked}" />
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -34,7 +35,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Classes="overline" Text="BLOQUEAR POR USUARIO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.moderation.bloquear_por_usuario}" />
             <Border Classes="card">
                 <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal">
@@ -42,20 +43,20 @@
                         <RadioButton Classes="seg" GroupName="BlockPlatform" Content="Twitch" IsChecked="{Binding BlockOnTwitch}" />
                     </StackPanel>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <TextBox Text="{Binding HandleToBlock}" PlaceholderText="usuario, sin @" />
-                        <Button Grid.Column="1" Classes="danger" Content="Bloquear" Command="{Binding BlockHandleCommand}" />
+                        <TextBox Text="{Binding HandleToBlock}" PlaceholderText="{i18n:Tr mobile.common.usuario_sin}" />
+                        <Button Grid.Column="1" Classes="danger" Content="{i18n:Tr moderation.bloquear}" Command="{Binding BlockHandleCommand}" />
                     </Grid>
                 </StackPanel>
             </Border>
 
             <TextBlock Classes="overline" Text="{Binding BlockedTitle}" />
-            <TextBlock Classes="caption" Margin="4,0,0,8" IsVisible="{Binding !HasBlocked}" Text="Nadie bloqueado." />
+            <TextBlock Classes="caption" Margin="4,0,0,8" IsVisible="{Binding !HasBlocked}" Text="{i18n:Tr mobile.moderation.nadie_bloqueado}" />
             <ItemsControl ItemsSource="{Binding Blocked}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:BlockedRow">
                         <Border Classes="card" Padding="12" Margin="0,0,0,8">
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Classes="ghost" Content="Desbloquear"
+                                <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr moderation.desbloquear}"
                                         Command="{Binding $parent[ContentPage].((vm:ModerationViewModel)DataContext).UnblockCommand}"
                                         CommandParameter="{Binding}" />
                                 <StackPanel VerticalAlignment="Center">

@@ -6,6 +6,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://HiveShock.Mobile/Theme/Tokens.axaml" />
                 <ResourceInclude Source="avares://HiveShock.Mobile/Theme/Icons.axaml" />
+                <ResourceInclude Source="avares://HiveShock.Mobile/Theme/Templates.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

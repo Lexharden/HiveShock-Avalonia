@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -36,14 +37,14 @@ public sealed class MessageDialog : Window
 
         if (confirm)
         {
-            var cancel = new Button { Content = cancelText ?? "No", Classes = { "secondary" }, IsCancel = true };
+            var cancel = new Button { Content = cancelText ?? Loc.T("common.no"), Classes = { "secondary" }, IsCancel = true };
             cancel.Click += (_, _) => Close(false);
             buttons.Children.Add(cancel);
         }
 
         var ok = new Button
         {
-            Content = okText ?? (confirm ? "Sí" : "Aceptar"),
+            Content = okText ?? (confirm ? Loc.T("common.yes") : Loc.T("common.aceptar")),
             Classes = { kind == "danger" || kind == "warn" ? "danger" : "primary" },
             IsDefault = true,
             MinWidth = 88,

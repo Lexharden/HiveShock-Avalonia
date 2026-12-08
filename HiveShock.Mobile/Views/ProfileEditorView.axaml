@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              x:Class="HiveShock.Mobile.Views.ProfileEditorView"
@@ -6,25 +7,25 @@
     <ScrollViewer>
         <StackPanel Margin="16">
             <TextBlock Classes="hint"
-                       Text="profile.json y effects.json del perfil activo. Detén el bridge para poder guardar." />
+                       Text="{i18n:Tr mobile.profile_editor.profile_json_y_effects_json}" />
 
             <Border Classes="card">
                 <StackPanel>
-                    <TextBlock Classes="sectionTitle" Text="PERFIL PROPIO" />
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Tr mobile.profile_editor.perfil_propio}" />
                     <TextBlock Classes="hint"
-                               Text="Crea una copia del perfil activo para tocarla sin afectar al original. Las actualizaciones no la modifican." />
-                    <TextBox Text="{Binding NewProfileName}" PlaceholderText="Nombre de la copia" IsEnabled="{Binding CanEdit}" />
-                    <Button Classes="secondary" Content="Crear copia" Command="{Binding CopyProfileCommand}"
+                               Text="{i18n:Tr mobile.profile_editor.crea_una_copia_del_perfil}" />
+                    <TextBox Text="{Binding NewProfileName}" PlaceholderText="{i18n:Tr mobile.profile_editor.nombre_de_la_copia}" IsEnabled="{Binding CanEdit}" />
+                    <Button Classes="secondary" Content="{i18n:Tr mobile.profile_editor.crear_copia}" Command="{Binding CopyProfileCommand}"
                             IsEnabled="{Binding CanEdit}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                     <StackPanel IsVisible="{Binding IsCustomProfile}" Margin="0,12,0,0">
-                        <Button Classes="secondary" Content="Borrar este perfil" HorizontalAlignment="Left"
+                        <Button Classes="secondary" Content="{i18n:Tr studio.borrar_este_perfil}" HorizontalAlignment="Left"
                                 Command="{Binding DeleteProfileCommand}" IsEnabled="{Binding CanEdit}"
                                 IsVisible="{Binding !ConfirmingDelete}" />
                         <StackPanel IsVisible="{Binding ConfirmingDelete}">
-                            <TextBlock Classes="hint" Text="¿Seguro? Se quita de la lista (queda guardado en profiles-deleted)." />
+                            <TextBlock Classes="hint" Text="{i18n:Tr mobile.profile_editor.seguro_se_quita_de_la}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Classes="primary" Content="Sí, borrar" Command="{Binding DeleteProfileCommand}" />
-                                <Button Classes="secondary" Content="Cancelar" Command="{Binding CancelDeleteProfileCommand}" />
+                                <Button Classes="primary" Content="{i18n:Tr mobile.common.si_borrar}" Command="{Binding DeleteProfileCommand}" />
+                                <Button Classes="secondary" Content="{i18n:Tr common.cancel}" Command="{Binding CancelDeleteProfileCommand}" />
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
@@ -33,38 +34,38 @@
 
             <Border Classes="card">
                 <StackPanel>
-                    <TextBlock Classes="sectionTitle" Text="DATOS DEL PERFIL" />
-                    <TextBlock Classes="fieldLabel" Text="Nombre" Margin="0,8,0,0" />
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Tr tik_tok.datos_del_perfil}" />
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.nombre}" Margin="0,8,0,0" />
                     <TextBox Text="{Binding DisplayName}" IsEnabled="{Binding CanEdit}" />
-                    <TextBlock Classes="fieldLabel" Text="Descripción" Margin="0,8,0,0" />
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.descripcion}" Margin="0,8,0,0" />
                     <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap"
                              MinHeight="48" IsEnabled="{Binding CanEdit}" />
-                    <TextBlock Classes="fieldLabel" Text="Notas de ayuda" Margin="0,8,0,0" />
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.notas_de_ayuda}" Margin="0,8,0,0" />
                     <TextBox Text="{Binding HelpNotes}" AcceptsReturn="True" TextWrapping="Wrap"
                              MinHeight="48" IsEnabled="{Binding CanEdit}" />
 
-                    <TextBlock Classes="fieldLabel" Text="Puerto juego" Margin="0,10,0,0" />
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.puerto_juego}" Margin="0,10,0,0" />
                     <TextBox Text="{Binding GamePortText}" Width="120" HorizontalAlignment="Left"
                              IsEnabled="{Binding CanEdit}" />
-                    <TextBlock Classes="fieldLabel" Text="Puerto pruebas" Margin="0,8,0,0" />
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.puerto_pruebas}" Margin="0,8,0,0" />
                     <TextBox Text="{Binding TestPortText}" Width="120" HorizontalAlignment="Left"
                              IsEnabled="{Binding CanEdit}" />
-                    <TextBlock Classes="fieldLabel" Text="Puerto eventos" Margin="0,8,0,0" />
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.puerto_eventos}" Margin="0,8,0,0" />
                     <TextBox Text="{Binding EventPortText}" Width="120" HorizontalAlignment="Left"
                              IsEnabled="{Binding CanEdit}" />
 
-                    <CheckBox Content="Contador de muertes" IsChecked="{Binding SupportsDeathEvents}"
+                    <CheckBox Content="{i18n:Tr tik_tok.contador_de_muertes}" IsChecked="{Binding SupportsDeathEvents}"
                               Margin="0,10,0,0" IsEnabled="{Binding CanEdit}" />
-                    <CheckBox Content="Borrar partida" IsChecked="{Binding SupportsDeleteSave}"
+                    <CheckBox Content="{i18n:Tr studio.delete_save}" IsChecked="{Binding SupportsDeleteSave}"
                               IsEnabled="{Binding CanEdit}" />
-                    <CheckBox Content="Rescatar" IsChecked="{Binding SupportsRescue}"
+                    <CheckBox Content="{i18n:Tr studio.rescue}" IsChecked="{Binding SupportsRescue}"
                               IsEnabled="{Binding CanEdit}" />
 
-                    <TextBlock Classes="sectionTitle" Text="ETIQUETAS (nombre a mostrar por efecto)" Margin="0,16,0,0" />
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Tr mobile.profile_editor.etiquetas_nombre_a_mostrar_por}" Margin="0,16,0,0" />
                     <WrapPanel Margin="0,4,0,4">
-                        <Button Classes="secondary" Content="Añadir" Command="{Binding AddLabelCommand}"
+                        <Button Classes="secondary" Content="{i18n:Tr tik_tok.anadir}" Command="{Binding AddLabelCommand}"
                                 IsEnabled="{Binding CanEdit}" />
-                        <Button Classes="secondary" Content="Quitar" Command="{Binding RemoveLabelCommand}"
+                        <Button Classes="secondary" Content="{i18n:Tr tik_tok.quitar}" Command="{Binding RemoveLabelCommand}"
                                 IsEnabled="{Binding CanEdit}" />
                     </WrapPanel>
                     <ListBox ItemsSource="{Binding Labels}" SelectedItem="{Binding SelectedLabel}"
@@ -72,29 +73,29 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:ProfileLabelRow">
                                 <StackPanel Spacing="6">
-                                    <TextBox Text="{Binding Key}" PlaceholderText="id del efecto" />
-                                    <TextBox Text="{Binding Value}" PlaceholderText="nombre para mostrar" />
+                                    <TextBox Text="{Binding Key}" PlaceholderText="{i18n:Tr mobile.profile_editor.id_del_efecto}" />
+                                    <TextBox Text="{Binding Value}" PlaceholderText="{i18n:Tr tik_tok.nombre_para_mostrar}" />
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <Button Classes="primary" Content="Guardar profile.json" Margin="0,12,0,0"
+                    <Button Classes="primary" Content="{i18n:Tr tik_tok.guardar_profile_json}" Margin="0,12,0,0"
                             Command="{Binding SaveProfileCommand}" />
                     <WrapPanel Margin="0,8,0,0">
-                        <Button Classes="secondary" Content="Importar…" Command="{Binding ImportProfileCommand}" />
-                        <Button Classes="secondary" Content="Exportar…" Command="{Binding ExportProfileCommand}" />
+                        <Button Classes="secondary" Content="{i18n:Tr mobile.profile_editor.importar}" Command="{Binding ImportProfileCommand}" />
+                        <Button Classes="secondary" Content="{i18n:Tr mobile.profile_editor.exportar}" Command="{Binding ExportProfileCommand}" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
             <Border Classes="card">
                 <StackPanel>
-                    <TextBlock Classes="sectionTitle" Text="EFECTOS (comandos al juego)" />
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Tr mobile.profile_editor.efectos_comandos_al_juego}" />
                     <WrapPanel Margin="0,4,0,4">
-                        <Button Classes="secondary" Content="Nuevo" Command="{Binding AddEffectCommand}"
+                        <Button Classes="secondary" Content="{i18n:Tr gifts.new_gift}" Command="{Binding AddEffectCommand}"
                                 IsEnabled="{Binding CanEdit}" />
-                        <Button Classes="secondary" Content="Quitar" Command="{Binding RemoveEffectCommand}"
+                        <Button Classes="secondary" Content="{i18n:Tr tik_tok.quitar}" Command="{Binding RemoveEffectCommand}"
                                 IsEnabled="{Binding CanEdit}" />
                     </WrapPanel>
                     <ListBox ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect}"
@@ -104,9 +105,9 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding Id}" FontWeight="SemiBold" />
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <TextBlock Text="Enemigo" FontSize="11" Foreground="#9AA4B2"
+                                        <TextBlock Text="{i18n:Tr tik_tok.enemigo}" FontSize="11" Foreground="#9AA4B2"
                                                    IsVisible="{Binding IsEnemy}" />
-                                        <TextBlock Text="Singleton" FontSize="11" Foreground="#9AA4B2"
+                                        <TextBlock Text="{i18n:Tr mobile.profile_editor.singleton}" FontSize="11" Foreground="#9AA4B2"
                                                    IsVisible="{Binding IsSingleton}" />
                                     </StackPanel>
                                 </StackPanel>
@@ -115,18 +116,18 @@
                     </ListBox>
 
                     <StackPanel IsVisible="{Binding HasEffectSelection}" Margin="0,8,0,0">
-                        <TextBlock Classes="fieldLabel" Text="Id del efecto" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr mobile.profile_editor.id_del_efecto_2}" />
                         <TextBox Text="{Binding SelectedEffect.Id}" IsEnabled="{Binding CanEdit}" Margin="0,0,0,8" />
-                        <CheckBox Content="Es enemigo" IsChecked="{Binding SelectedEffect.IsEnemy}"
+                        <CheckBox Content="{i18n:Tr mobile.profile_editor.es_enemigo}" IsChecked="{Binding SelectedEffect.IsEnemy}"
                                   IsEnabled="{Binding CanEdit}" />
-                        <CheckBox Content="Es singleton (solo se dispara una vez por combo)"
+                        <CheckBox Content="{i18n:Tr mobile.profile_editor.es_singleton_solo_se_dispara}"
                                   IsChecked="{Binding SelectedEffect.IsSingleton}" IsEnabled="{Binding CanEdit}" />
 
-                        <TextBlock Classes="fieldLabel" Text="Propiedades del comando" Margin="0,10,0,0" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.propiedades_del_comando}" Margin="0,10,0,0" />
                         <WrapPanel Margin="0,4,0,4">
-                            <Button Classes="secondary" Content="Añadir" Command="{Binding AddPropertyCommand}"
+                            <Button Classes="secondary" Content="{i18n:Tr tik_tok.anadir}" Command="{Binding AddPropertyCommand}"
                                     IsEnabled="{Binding CanEdit}" />
-                            <Button Classes="secondary" Content="Quitar" Command="{Binding RemovePropertyCommand}"
+                            <Button Classes="secondary" Content="{i18n:Tr tik_tok.quitar}" Command="{Binding RemovePropertyCommand}"
                                     IsEnabled="{Binding CanEdit}" />
                         </WrapPanel>
                         <ListBox ItemsSource="{Binding SelectedProperties}" SelectedItem="{Binding SelectedProperty}"
@@ -134,8 +135,8 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ProfileEffectPropertyRow">
                                     <StackPanel Spacing="6">
-                                        <TextBox Text="{Binding Key}" PlaceholderText="clave" />
-                                        <TextBox Text="{Binding Value}" PlaceholderText="valor" />
+                                        <TextBox Text="{Binding Key}" PlaceholderText="{i18n:Tr tik_tok.clave}" />
+                                        <TextBox Text="{Binding Value}" PlaceholderText="{i18n:Tr tik_tok.valor}" />
                                         <ComboBox ItemsSource="{x:Static vm:ProfileEffectPropertyRow.KindOptions}"
                                                   SelectedItem="{Binding KindText}" />
                                     </StackPanel>
@@ -144,11 +145,11 @@
                         </ListBox>
                     </StackPanel>
 
-                    <Button Classes="primary" Content="Guardar effects.json" Margin="0,12,0,0"
+                    <Button Classes="primary" Content="{i18n:Tr tik_tok.guardar_effects_json}" Margin="0,12,0,0"
                             Command="{Binding SaveEffectsCommand}" />
                     <WrapPanel Margin="0,8,0,0">
-                        <Button Classes="secondary" Content="Importar…" Command="{Binding ImportEffectsCommand}" />
-                        <Button Classes="secondary" Content="Exportar…" Command="{Binding ExportEffectsCommand}" />
+                        <Button Classes="secondary" Content="{i18n:Tr mobile.profile_editor.importar}" Command="{Binding ImportEffectsCommand}" />
+                        <Button Classes="secondary" Content="{i18n:Tr mobile.profile_editor.exportar}" Command="{Binding ExportEffectsCommand}" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              x:Class="HiveShock.Avalonia.Views.Controls.SaveStatusChip"
@@ -34,10 +35,10 @@
         </Style>
     </UserControl.Styles>
     <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
-        <CheckBox Grid.Column="0" Content="Auto" MinWidth="0" Margin="0,0,12,0"
+        <CheckBox Grid.Column="0" Content="{i18n:Tr controls.save_status_chip.auto}" MinWidth="0" Margin="0,0,12,0"
                   IsChecked="{Binding AutoSaveEnabled}" IsVisible="{Binding SupportsAutoSave}"
                   VerticalAlignment="Center"
-                  ToolTip.Tip="Guardado automático: los cambios se guardan solos al poco de hacerlos." />
+                  ToolTip.Tip="{i18n:Tr controls.save_status_chip.guardado_automatico_los_cambios_se}" />
         <Grid Grid.Column="1" ColumnDefinitions="Auto,*" IsVisible="{Binding IsVisible}"
               VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding Message}">
             <Ellipse Classes="saveDot" Margin="0,0,6,0" Classes.ok="{Binding IsSaved}" Classes.err="{Binding IsFailed}"

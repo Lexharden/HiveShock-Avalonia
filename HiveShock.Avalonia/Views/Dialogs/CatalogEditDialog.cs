@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -12,7 +13,7 @@ public sealed class CatalogEditDialog : Window
 
     public CatalogEditDialog(CatalogGift? existing = null)
     {
-        Title = existing == null ? "Nuevo regalo" : "Editar regalo";
+        Title = existing == null ? Loc.T("catalog_edit.new_title") : Loc.T("catalog_edit.edit_title");
         Width = 440;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -27,38 +28,38 @@ public sealed class CatalogEditDialog : Window
         var root = new StackPanel { Margin = new Thickness(22) };
         root.Children.Add(new TextBlock
         {
-            Text = existing == null ? "Añadir al catálogo" : "Editar en el catálogo",
+            Text = existing == null ? Loc.T("catalog_edit.add_heading") : Loc.T("catalog_edit.edit_heading"),
             FontSize = 15,
             FontWeight = FontWeight.SemiBold,
             Margin = new Thickness(0, 0, 0, 14),
         });
-        root.Children.Add(Label("Nombre en inglés"));
+        root.Children.Add(Label(Loc.T("catalog_edit.name_en")));
         root.Children.Add(nameEn);
-        root.Children.Add(Label("Nombre en español"));
+        root.Children.Add(Label(Loc.T("catalog_edit.name_es")));
         root.Children.Add(nameEs);
-        root.Children.Add(Label("ID en TikTok (opcional)"));
+        root.Children.Add(Label(Loc.T("catalog_edit.tiktok_id")));
         root.Children.Add(idBox);
-        root.Children.Add(Label("Diamantes (opcional)"));
+        root.Children.Add(Label(Loc.T("catalog_edit.diamonds")));
         root.Children.Add(diamondsBox);
         root.Children.Add(new TextBlock
         {
-            Text = "Con el nombre basta para reconocerlo en el directo. El ID solo hace falta si dos regalos se llaman igual.",
+            Text = Loc.T("catalog_edit.hint"),
             FontSize = 12,
             Opacity = 0.75,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 4, 0, 16),
         });
 
-        var cancel = new Button { Content = "Cancelar", Classes = { "secondary" }, IsCancel = true };
+        var cancel = new Button { Content = Loc.T("common.cancel"), Classes = { "secondary" }, IsCancel = true };
         cancel.Click += (_, _) => Close(false);
-        var ok = new Button { Content = "Guardar", Classes = { "primary" }, IsDefault = true, MinWidth = 100 };
+        var ok = new Button { Content = Loc.T("common.guardar"), Classes = { "primary" }, IsDefault = true, MinWidth = 100 };
         ok.Click += async (_, _) =>
         {
             var nameEnText = nameEn.Text?.Trim() ?? "";
             var nameEsText = nameEs.Text?.Trim() ?? "";
             if (string.IsNullOrWhiteSpace(nameEnText) && string.IsNullOrWhiteSpace(nameEsText))
             {
-                    var warn = new MessageDialog("Catálogo", "Pon al menos un nombre.", confirm: false, kind: "warn");
+                    var warn = new MessageDialog(Loc.T("gifts.catalog_title"), Loc.T("catalog_edit.need_name"), confirm: false, kind: "warn");
                 await warn.ShowDialog<bool>(this);
                 return;
             }
@@ -69,7 +70,7 @@ public sealed class CatalogEditDialog : Window
             {
                 if (!int.TryParse(diamondsRaw, out var d) || d < 0)
                 {
-                    var warn = new MessageDialog("Catálogo", "Diamantes debe ser un número de 0 en adelante.", confirm: false, kind: "warn");
+                    var warn = new MessageDialog(Loc.T("gifts.catalog_title"), Loc.T("catalog_edit.bad_diamonds"), confirm: false, kind: "warn");
                     await warn.ShowDialog<bool>(this);
                     return;
                 }

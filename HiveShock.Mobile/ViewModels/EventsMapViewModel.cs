@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -18,8 +19,20 @@ public sealed partial class EventsMapViewModel : ObservableObject
         nameof(SelectedCommand), nameof(SelectedTwitchCommand), nameof(SelectedBitsRule), nameof(SelectedReward),
         nameof(SelectedGoal), nameof(HasGoalSelection), nameof(ChannelRewardsStatus), nameof(ChannelRewardsBusy),
         nameof(EffectsWithNone), nameof(ConfirmingGoalDelete), nameof(HasGoals), nameof(HasChatCommands),
-        nameof(HasTwitchCommands), nameof(HasBits), nameof(HasRewards),
+        nameof(HasTwitchCommands), nameof(HasBits), nameof(HasRewards), nameof(SelectedGoalSteps),
+        nameof(LikesSteps), nameof(FollowSteps), nameof(ShareSteps), nameof(TwitchFollowSteps),
     ];
+
+    /// <summary>Cambios de las filas que son de la pantalla (no se guardan).</summary>
+    private static readonly HashSet<string> RowUiOnly =
+    [
+        nameof(MoreStepsRow.Steps),
+    ];
+
+    private readonly List<EditableGiftStep> _likesMore = [];
+    private readonly List<EditableGiftStep> _followMore = [];
+    private readonly List<EditableGiftStep> _shareMore = [];
+    private readonly List<EditableGiftStep> _twitchFollowMore = [];
 
     private readonly MainViewModel _shell;
     private bool _loading;
@@ -63,11 +76,20 @@ public sealed partial class EventsMapViewModel : ObservableObject
             foreach (var row in e.OldItems?.OfType<T>() ?? [])
             {
                 row.PropertyChanged -= OnRowChanged;
+                if (row is MoreStepsRow old)
+                {
+                    old.StepsChanged -= OnStepsChanged;
+                }
             }
 
             foreach (var row in e.NewItems?.OfType<T>() ?? [])
             {
                 row.PropertyChanged += OnRowChanged;
+                if (row is MoreStepsRow added)
+                {
+                    added.AttachSteps(_shell);
+                    added.StepsChanged += OnStepsChanged;
+                }
             }
 
             OnPropertyChanged(hasProperty);
@@ -81,7 +103,8 @@ public sealed partial class EventsMapViewModel : ObservableObject
     private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_loading || e.PropertyName is nameof(GoalMapRow.ProgressText) or nameof(GoalMapRow.Progress)
-                or nameof(GoalMapRow.EffectText) or nameof(GoalMapRow.GoalId))
+                or nameof(GoalMapRow.EffectText) or nameof(GoalMapRow.GoalId)
+            || (e.PropertyName is { } name && RowUiOnly.Contains(name)))
         {
             return;
         }
@@ -153,7 +176,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
 
     public void NotifyEffects()
     {
-        var wanted = new[] { new EffectItem { Id = "", Display = "Ninguno" } }.Concat(_shell.Effects).ToList();
+        var wanted = new[] { new EffectItem { Id = "", Display = Loc.T("choice.ninguno") } }.Concat(_shell.Effects).ToList();
         var same = wanted.Count == EffectsWithNone.Count &&
                    wanted.Zip(EffectsWithNone).All(pair => pair.First.Id == pair.Second.Id && pair.First.Display == pair.Second.Display);
         if (!same)
@@ -169,11 +192,89 @@ public sealed partial class EventsMapViewModel : ObservableObject
         {
             DescribeGoal(goal);
         }
+
+        SelectedGoalSteps?.RepaintEffects();
+        foreach (var steps in new[] { LikesSteps, FollowSteps, ShareSteps, TwitchFollowSteps })
+        {
+            steps?.RepaintEffects();
+        }
+
+        foreach (var row in ChatCommands.Concat<MoreStepsRow>(TwitchChatCommands).Concat(TwitchBits).Concat(TwitchRewards))
+        {
+            row.Steps?.RepaintEffects();
+        }
+    }
+
+    /// <summary>Cambió el idioma: «Ninguno», etiquetas de los efectos y textos calculados.</summary>
+    public void Relocalize()
+    {
+        NotifyEffects();
+        OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>Efectos que salen después del principal en likes, seguir, compartir y seguir en Twitch.</summary>
+    [ObservableProperty] private EffectStepList? _likesSteps;
+    [ObservableProperty] private EffectStepList? _followSteps;
+    [ObservableProperty] private EffectStepList? _shareSteps;
+    [ObservableProperty] private EffectStepList? _twitchFollowSteps;
+
+    private void OnStepsChanged()
+    {
+        if (!_loading)
+        {
+            _shell.ScheduleSave();
+        }
+    }
+
+    private EffectStepList EventSteps(List<EditableGiftStep> target, IEnumerable<EditableGiftStep> from)
+    {
+        target.Clear();
+        target.AddRange(from.Select(CloneStep));
+        var steps = new EffectStepList(target, _shell);
+        steps.Changed += OnStepsChanged;
+        return steps;
+    }
+
+    private static EditableGiftStep CloneStep(EditableGiftStep s) => new()
+    {
+        Effect = s.Effect,
+        DelaySec = s.DelaySec,
+        Params = new Dictionary<string, double>(s.Params, StringComparer.OrdinalIgnoreCase),
+    };
+
+    private static void WriteSteps(List<EditableGiftStep> target, List<EditableGiftStep> from)
+    {
+        target.Clear();
+        target.AddRange(from.Where(s => !string.IsNullOrWhiteSpace(s.Effect)).Select(CloneStep));
     }
 
     private void DescribeGoal(GoalMapRow goal) => goal.EffectText = _shell.EffectLabel(goal.Effect);
 
-    partial void OnSelectedGoalChanged(GoalMapRow? value) => OnPropertyChanged(nameof(HasGoalSelection));
+    /// <summary>Efectos que se lanzan después del principal en la meta abierta.</summary>
+    [ObservableProperty] private EffectStepList? _selectedGoalSteps;
+
+    partial void OnSelectedGoalChanged(GoalMapRow? value)
+    {
+        OnPropertyChanged(nameof(HasGoalSelection));
+        if (SelectedGoalSteps != null)
+        {
+            SelectedGoalSteps.Changed -= OnGoalStepsChanged;
+        }
+
+        SelectedGoalSteps = value is null ? null : new EffectStepList(value.MoreSteps, _shell);
+        if (SelectedGoalSteps != null)
+        {
+            SelectedGoalSteps.Changed += OnGoalStepsChanged;
+        }
+    }
+
+    private void OnGoalStepsChanged()
+    {
+        if (!_loading)
+        {
+            _shell.ScheduleSave();
+        }
+    }
 
     public void LoadFrom(GiftFileEditor editor)
     {
@@ -196,6 +297,9 @@ public sealed partial class EventsMapViewModel : ObservableObject
         LikesEffect = editor.LikesEffect;
         FollowEffect = editor.FollowEffect;
         ShareEffect = editor.ShareEffect;
+        LikesSteps = EventSteps(_likesMore, editor.LikesMore);
+        FollowSteps = EventSteps(_followMore, editor.FollowMore);
+        ShareSteps = EventSteps(_shareMore, editor.ShareMore);
         ChatEnabled = editor.ChatEnabled;
         ChatPrefix = editor.ChatPrefix;
         ChatCooldownText = editor.ChatCooldownSec.ToString();
@@ -209,6 +313,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
         SelectedCommand = ChatCommands.FirstOrDefault();
 
         TwitchFollowEffect = editor.TwitchFollowEffect;
+        TwitchFollowSteps = EventSteps(_twitchFollowMore, editor.TwitchFollowMore);
         TwitchChatEnabled = editor.TwitchChatEnabled;
         TwitchChatPrefix = editor.TwitchChatPrefix;
         TwitchChatCooldownText = editor.TwitchChatCooldownSec.ToString();
@@ -273,6 +378,9 @@ public sealed partial class EventsMapViewModel : ObservableObject
         editor.LikesEffect = LikesEffect ?? "";
         editor.FollowEffect = FollowEffect ?? "";
         editor.ShareEffect = ShareEffect ?? "";
+        WriteSteps(editor.LikesMore, _likesMore);
+        WriteSteps(editor.FollowMore, _followMore);
+        WriteSteps(editor.ShareMore, _shareMore);
         editor.ChatEnabled = ChatEnabled;
         editor.ChatPrefix = string.IsNullOrWhiteSpace(ChatPrefix) ? "!" : ChatPrefix.Trim();
         editor.ChatCooldownSec = ParseWaitSec(ChatCooldownText, 30);
@@ -284,6 +392,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
         }
 
         editor.TwitchFollowEffect = TwitchFollowEffect ?? "";
+        WriteSteps(editor.TwitchFollowMore, _twitchFollowMore);
         editor.TwitchChatEnabled = TwitchChatEnabled;
         editor.TwitchChatPrefix = string.IsNullOrWhiteSpace(TwitchChatPrefix) ? "!" : TwitchChatPrefix.Trim();
         editor.TwitchChatCooldownSec = ParseWaitSec(TwitchChatCooldownText, 30);
@@ -435,7 +544,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
         }
 
         ChannelRewardsBusy = true;
-        ChannelRewardsStatus = "Leyendo las recompensas del canal…";
+        ChannelRewardsStatus = Loc.T("mobile.ui.leyendo_las_recompensas_del_canal");
         try
         {
             var result = await _shell.Runtime.ListTwitchRewardsAsync().ConfigureAwait(true);
@@ -451,7 +560,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
             }
 
             ChannelRewardsStatus = result.Availability == TwitchRewardsAvailability.Ok && result.Message.Length == 0
-                ? $"{result.Rewards.Count} recompensas en tu canal."
+                ? Loc.Instance.Plural("mobile.ui.rewards_in_channel", result.Rewards.Count)
                 : result.Message;
         }
         finally
@@ -481,7 +590,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
     {
         var row = new GoalMapRow
         {
-            Label = "Meta",
+            Label = Loc.T("goals.default_label"),
             NeedText = "2",
             Effect = _shell.DefaultEffectId(),
             GiftsText = "",
@@ -573,7 +682,7 @@ public sealed partial class EventsMapViewModel : ObservableObject
 
             if (string.IsNullOrWhiteSpace(id))
             {
-                _shell.Log("Guarda la meta antes de simular.");
+                _shell.Log(Loc.T("mobile.ui.guarda_la_meta_antes_de"));
                 return;
             }
 

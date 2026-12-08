@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -11,13 +12,13 @@
                     Command="{Binding AddCommand}">
                 <StackPanel Classes="btnContent">
                     <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                    <TextBlock Text="Añadir efecto" />
+                    <TextBlock Text="{i18n:Tr common.anadir_efecto}" />
                 </StackPanel>
             </Button>
             <StackPanel VerticalAlignment="Center" Spacing="2">
-                <TextBlock Classes="fieldLabel" Margin="0" Text="Después, más efectos" />
+                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr controls.step_list_editor.despues_mas_efectos}" />
                 <TextBlock Classes="caption" FontSize="11" IsVisible="{Binding !HasSteps}"
-                           Text="Opcional. Salen en orden, tras el principal." />
+                           Text="{i18n:Tr controls.step_list_editor.opcional_salen_en_orden_tras}" />
             </StackPanel>
         </DockPanel>
         <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource StepRowTemplate}"

@@ -1,7 +1,8 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:HiveShock.Mobile.Views"
              x:Class="HiveShock.Mobile.Pages.ProfileAdvancedPage"
-             Header="Perfil y efectos">
+             Header="{i18n:Tr mobile.profile_advanced.perfil_y_efectos}">
     <views:ProfileEditorView />
 </ContentPage>

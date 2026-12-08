@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Controls.MoreStepsExpander"
+             x:DataType="vm:EffectStepList">
+    <!-- «+ efectos» / «+2 efectos»: despliega el editor de efectos adicionales dentro de una tarjeta o fila. -->
+    <StackPanel Spacing="8">
+        <Button Classes="ghost" HorizontalAlignment="Left" Padding="8,4" Command="{Binding ToggleCommand}">
+            <StackPanel Classes="btn">
+                <ctl:Icon Data="{StaticResource Icon.Warning}" Foreground="{DynamicResource GoldTextBrush}"
+                          IsVisible="{Binding AnyMissing}" />
+                <TextBlock Text="{Binding Label}" />
+                <ctl:Icon Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding !IsOpen}" />
+                <ctl:Icon Data="{StaticResource Icon.ChevronDown}" RenderTransform="rotate(180deg)" IsVisible="{Binding IsOpen}" />
+            </StackPanel>
+        </Button>
+        <ctl:EffectStepsEditor IsVisible="{Binding IsOpen}" />
+    </StackPanel>
+</UserControl>

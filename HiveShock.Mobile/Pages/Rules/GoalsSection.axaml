@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
@@ -7,20 +8,20 @@
     <ScrollViewer>
         <StackPanel Margin="16,6,16,24">
             <TextBlock Classes="caption" Margin="0,0,0,12"
-                       Text="Metas de todo el chat: cuando entre todos envían X regalos, pasa algo en el juego." />
+                       Text="{i18n:Tr mobile.goals_section.metas_de_todo_el_chat}" />
             <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,0,12"
                     Command="{Binding AddGoalCommand}">
                 <StackPanel Classes="btn">
                     <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                    <TextBlock Text="Nueva meta" />
+                    <TextBlock Text="{i18n:Tr mobile.goals_section.nueva_meta}" />
                 </StackPanel>
             </Button>
 
             <StackPanel IsVisible="{Binding !HasGoals}" Margin="0,24" Spacing="8" HorizontalAlignment="Center">
                 <ctl:Icon Data="{StaticResource Icon.Target}" Size="40" Foreground="{DynamicResource FaintBrush}" HorizontalAlignment="Center" />
-                <TextBlock Classes="h2" Text="Sin metas" HorizontalAlignment="Center" />
+                <TextBlock Classes="h2" Text="{i18n:Tr goal_board.empty}" HorizontalAlignment="Center" />
                 <TextBlock Classes="caption" TextAlignment="Center" MaxWidth="280"
-                           Text="Por ejemplo: 10 rosas entre todos = una vida extra." />
+                           Text="{i18n:Tr mobile.goals_section.por_ejemplo_10_rosas_entre}" />
             </StackPanel>
 
             <ItemsControl ItemsSource="{Binding Goals}">

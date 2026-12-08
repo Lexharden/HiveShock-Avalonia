@@ -3,6 +3,7 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using HiveShock.Localization;
 using HiveShock.Logging;
 using HiveShock.Mobile;
 
@@ -32,7 +33,8 @@ public sealed class BridgeKeepAliveService : Service
     public const string ActionUpdate = "dev.yafel.hiveshock.UPDATE";
 
     /// <summary>Lo último que se pidió enseñar (sobrevive a que Android recree el servicio).</summary>
-    private static LiveNotificationState _state = new(false, "Directo activo. Toca para volver.");
+    /// <summary>Texto vacío = el predeterminado en el idioma de la app (se resuelve al construir la notificación).</summary>
+    private static LiveNotificationState _state = new(false, "");
 
     private PowerManager.WakeLock? _wakeLock;
 
@@ -245,9 +247,9 @@ public sealed class BridgeKeepAliveService : Service
             return;
         }
 
-        var channel = new NotificationChannel(ChannelId, "HiveShock en segundo plano", NotificationImportance.Default)
+        var channel = new NotificationChannel(ChannelId, Loc.T("android.channel_name"), NotificationImportance.Default)
         {
-            Description = "Icono fijo en la barra mientras el live está conectado.",
+            Description = Loc.T("android.channel_description"),
             LockscreenVisibility = NotificationVisibility.Public,
         };
         channel.SetShowBadge(true);
@@ -274,8 +276,8 @@ public sealed class BridgeKeepAliveService : Service
 
         var state = _state;
         builder
-            .SetContentTitle(state.Paused ? "HiveShock · en pausa" : "HiveShock · en directo")
-            .SetContentText(state.Text)
+            .SetContentTitle(state.Paused ? Loc.T("android.title_paused") : Loc.T("android.title_live"))
+            .SetContentText(state.Text.Length > 0 ? state.Text : Loc.T("mobile.ui.directo_activo_toca_para_volver"))
             .SetSmallIcon(Resource.Drawable.icon)
             .SetLargeIcon(global::Android.Graphics.BitmapFactory.DecodeResource(context.Resources, Resource.Drawable.icon))
             .SetColor(unchecked((int)0xFFEBA00A))
@@ -287,8 +289,8 @@ public sealed class BridgeKeepAliveService : Service
             .SetCategory(Notification.CategoryService)
             .SetVisibility(NotificationVisibility.Public);
 
-        builder.AddAction(Action(context, state.Paused ? ActionResume : ActionPause, state.Paused ? "Reanudar" : "Pausar", 1));
-        builder.AddAction(Action(context, ActionStop, "Detener", 2));
+        builder.AddAction(Action(context, state.Paused ? ActionResume : ActionPause, state.Paused ? Loc.T("android.resume") : Loc.T("android.pause"), 1));
+        builder.AddAction(Action(context, ActionStop, Loc.T("android.stop"), 2));
 
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
         {

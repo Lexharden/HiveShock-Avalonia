@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using HiveShock.Hosting;
 using HiveShock.Logging;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels.Overlays;
 
@@ -15,8 +16,18 @@ namespace HiveShock.Mobile.ViewModels.Overlays;
 public sealed partial class OverlayEntry : ObservableObject
 {
     public required string Key { get; init; }
-    public required string Title { get; init; }
-    public required string Description { get; init; }
+    /// <summary>Claves de texto del título y la descripción (se traducen al pedirlos: siguen el idioma).</summary>
+    public required string TitleKey { get; init; }
+    public required string DescriptionKey { get; init; }
+
+    public string Title => Loc.T(TitleKey);
+    public string Description => Loc.T(DescriptionKey);
+
+    internal void Relocalize()
+    {
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(Description));
+    }
     public Geometry? Icon { get; init; }
 
     [ObservableProperty] private string _url = "";
@@ -68,12 +79,12 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
 
         Entries =
         [
-            Entry(KeyAlerts, "Alertas", "Regalos y seguidores de TikTok, con su imagen y confeti en los grandes.", "Icon.Bolt"),
-            Entry(KeyGifts, "Panel de regalos", "Los regalos que activan efectos, con su precio, y un guiño al recibirlos.", "Icon.Gift"),
-            Entry(KeyGoals, "Metas", "Barras de progreso de las metas de regalos.", "Icon.Target"),
-            Entry(KeyCounter, "Contador", "Muertes o vidas del juego, con su animación al cambiar.", "Icon.Heart"),
-            Entry(KeyTwitch, "Alertas de Twitch", "Bits y canjes de puntos del canal, con el color de cada nivel de bits.", "Icon.Twitch"),
-            Entry(KeyTwitchBoard, "Panel de Twitch", "Meta de bits, top de quien más bits envía y últimos canjes.", "Icon.Gem"),
+            Entry(KeyAlerts, "studio.alertas", "mobile.ui.regalos_y_seguidores_de_tiktok", "Icon.Bolt"),
+            Entry(KeyGifts, "mobile.designer.panel_de_regalos", "mobile.ui.los_regalos_que_activan_efectos", "Icon.Gift"),
+            Entry(KeyGoals, "common.metas", "mobile.ui.barras_de_progreso_de_las", "Icon.Target"),
+            Entry(KeyCounter, "studio.contador", "mobile.ui.muertes_o_vidas_del_juego", "Icon.Heart"),
+            Entry(KeyTwitch, "mobile.designer.alertas_de_twitch", "mobile.ui.bits_y_canjes_de_puntos", "Icon.Twitch"),
+            Entry(KeyTwitchBoard, "mobile.designer.panel_de_twitch", "mobile.ui.meta_de_bits_top_de", "Icon.Gem"),
         ];
 
         _loading = true;
@@ -115,6 +126,8 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
 
     public string Domain => OverlayHost.Domain;
 
+    public string DomainLabel => Loc.T("mobile.ui.domain_addresses", Domain);
+
     /// <summary>Sin red local las direcciones pueden ir con el dominio (lo usan apps del propio teléfono).</summary>
     public bool ShowDomainOption => !Lan;
 
@@ -124,8 +137,8 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         {
             var tally = Prefs.ResolveTwitchTally();
             return tally.BitsTotal == 0 && tally.Redeems.Count == 0
-                ? "Sin bits ni canjes en esta sesión."
-                : $"{tally.BitsTotal:N0} bits · {tally.Redeems.Count} canjes recientes";
+                ? Loc.T("mobile.ui.sin_bits_ni_canjes_en")
+                : Loc.T("mobile.ui.twitch_tally", tally.BitsTotal, tally.Redeems.Count);
         }
     }
 
@@ -169,7 +182,7 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
     {
         if (!int.TryParse(PortText.Trim(), out var port) || port is < 1024 or > 65535)
         {
-            Status = "El puerto debe ser un número entre 1024 y 65535.";
+            Status = Loc.T("mobile.ui.el_puerto_debe_ser_un");
             StatusWarn = true;
             return;
         }
@@ -177,7 +190,7 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         Prefs.OverlayPort = port;
         Prefs.Save();
         Restart();
-        _shell.Toast(IsRunning ? $"Overlays en el puerto {port}." : $"El puerto {port} está ocupado.", error: !IsRunning);
+        _shell.Toast(IsRunning ? Loc.T("mobile.ui.overlays_on_port", port) : Loc.T("mobile.ui.port_busy", port), error: !IsRunning);
     }
 
     /// <summary>(Re)arranca el servidor con los ajustes guardados y le manda todo el estado.</summary>
@@ -222,9 +235,8 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         var count = Web.ClientCount;
         ClientsText = count switch
         {
-            0 => "Ninguna fuente conectada todavía.",
-            1 => "1 fuente de navegador conectada.",
-            _ => $"{count} fuentes de navegador conectadas.",
+            0 => Loc.T("mobile.ui.ninguna_fuente_conectada_todavia"),
+            _ => Loc.Instance.Plural("mobile.ui.browser_sources", count),
         };
         if (Lan && (MobileHost.LocalNetworkAddress() ?? "") != Address)
         {
@@ -252,11 +264,11 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         }
 
         StatusWarn = Enabled && !ready;
-        Status = !Enabled ? "Apagado. Enciéndelo para usar los overlays en OBS."
-            : !IsRunning ? $"No se pudo abrir el puerto {Prefs.ResolveOverlayPort()}: está ocupado. Prueba con otro."
-            : Lan && !ready ? "Conecta el teléfono a la wifi: OBS llega a los overlays por la red de casa."
-            : Lan ? $"Activo en la wifi ({Address}). En el PC, OBS tiene que estar en la misma red."
-            : "Activo solo para las apps de este teléfono.";
+        Status = !Enabled ? Loc.T("mobile.ui.apagado_enciendelo_para_usar_los")
+            : !IsRunning ? Loc.T("mobile.ui.port_open_failed", Prefs.ResolveOverlayPort())
+            : Lan && !ready ? Loc.T("mobile.ui.conecta_el_telefono_a_la")
+            : Lan ? Loc.T("mobile.ui.active_on_wifi", Address)
+            : Loc.T("mobile.ui.activo_solo_para_las_apps");
         if (!IsRunning)
         {
             ClientsText = "";
@@ -276,7 +288,7 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         }
 
         MobileHost.CopyText(url);
-        _shell.Toast("Dirección copiada. En OBS: Fuentes → + → Navegador → pégala en URL.");
+        _shell.Toast(Loc.T("mobile.ui.direccion_copiada_en_obs_fuentes"));
     }
 
     // ------------------------------------------------------------------ publicar
@@ -319,8 +331,8 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
             var bits = menu.Count(m => m.Kind == TwitchOverlayKinds.Bits);
             var rewards = menu.Count - bits;
             return menu.Count == 0
-                ? "Aún no hay bits ni recompensas con efecto en Reglas → Twitch."
-                : $"{bits} tramos de bits y {rewards} recompensas con efecto (Reglas → Twitch).";
+                ? Loc.T("mobile.ui.aun_no_hay_bits_ni")
+                : Loc.T("mobile.ui.twitch_rules_summary", bits, rewards);
         }
     }
 
@@ -471,14 +483,14 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
             .OrderBy(g => big ? -(g.Diamonds ?? 0) : g.Diamonds ?? 0)
             .FirstOrDefault();
         var diamonds = big ? Math.Max(Package.Alerts.BigDiamonds, gift?.Diamonds ?? 0) : gift?.Diamonds ?? 1;
-        _feed.Alert("gift", "Espectador", gift?.Gift ?? "Rosa", big ? 1 : 5, gift?.ResolvedImagePath, diamonds);
+        _feed.Alert("gift", Loc.T("sample.viewer"), gift?.Gift ?? Loc.T("sample.gift"), big ? 1 : 5, gift?.ResolvedImagePath, diamonds);
     }
 
     internal void TestFollowAlert()
     {
         if (EnsureRunning())
         {
-            _feed.Alert("follow", "Espectador", "", 1, null);
+            _feed.Alert("follow", Loc.T("sample.viewer"), "", 1, null);
         }
     }
 
@@ -492,7 +504,7 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         var item = GiftBoard.Arrange(_shell.Gifts.Rows.Select(r => r.Model), Package.GiftBoard).FirstOrDefault();
         if (item == null)
         {
-            _shell.Toast("Marca algún regalo «En el panel de regalos» (Reglas → Regalos) para verlo en el overlay.", error: true);
+            _shell.Toast(Loc.T("mobile.ui.marca_algun_regalo_en_el"), error: true);
             return;
         }
 
@@ -511,12 +523,12 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         if (kind == TwitchOverlayKinds.Redeem)
         {
             var reward = menu.FirstOrDefault(m => m.Kind == TwitchOverlayKinds.Redeem);
-            _feed.TwitchAlert(kind, "Espectador", amount, reward?.Title ?? "Hidratarse", "¡Toma agua!", reward?.Effect ?? "");
+            _feed.TwitchAlert(kind, Loc.T("sample.viewer"), amount, reward?.Title ?? Loc.T("sample.reward_hydrate"), Loc.T("mobile.ui.toma_agua"), reward?.Effect ?? "");
         }
         else
         {
             var effect = TwitchEffectMenu.Match(menu, kind, amount, null)?.Effect ?? "";
-            _feed.TwitchAlert(kind, "Espectador", amount, "", amount >= 1000 ? "¡Vamos con todo!" : "Cheer100 ¡Buen directo!", effect);
+            _feed.TwitchAlert(kind, Loc.T("sample.viewer"), amount, "", amount >= 1000 ? Loc.T("mobile.ui.vamos_con_todo") : Loc.T("mobile.ui.cheer100_buen_directo"), effect);
         }
     }
 
@@ -530,15 +542,15 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
 
         var target = Package.TwitchBoard.GoalTarget;
         var sample = TwitchTally.Empty
-            .AddCheer("Lluvia", (int)(target * 0.35))
-            .AddCheer("Nube", (int)(target * 0.2))
-            .AddCheer("Rayo", (int)(target * 0.1))
-            .AddRedeem("Sol", "Hidratarse", 500)
-            .AddRedeem("Luna", "Elegir canción", 2000);
+            .AddCheer(Loc.T("mobile.ui.lluvia"), (int)(target * 0.35))
+            .AddCheer(Loc.T("mobile.ui.nube"), (int)(target * 0.2))
+            .AddCheer(Loc.T("mobile.ui.rayo"), (int)(target * 0.1))
+            .AddRedeem(Loc.T("mobile.ui.sol"), Loc.T("sample.reward_hydrate"), 500)
+            .AddRedeem(Loc.T("mobile.ui.luna"), Loc.T("mobile.ui.elegir_cancion"), 2000);
         _feed.SetTwitchTally(sample);
         _sampleTimer.Stop();
         _sampleTimer.Start();
-        _shell.Toast("Datos de muestra durante 8 segundos.");
+        _shell.Toast(Loc.T("mobile.ui.datos_de_muestra_durante_8"));
     }
 
     internal void TestCounter(int delta) =>
@@ -551,7 +563,7 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
             return true;
         }
 
-        _shell.Toast("Enciende los overlays para probarlos.", error: true);
+        _shell.Toast(Loc.T("mobile.ui.enciende_los_overlays_para_probarlos"), error: true);
         return false;
     }
 
@@ -574,7 +586,7 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
             _feed.SetTwitchTally(TwitchTally.Empty);
         }
 
-        _shell.Toast("Sesión de Twitch a cero.");
+        _shell.Toast(Loc.T("mobile.ui.sesion_de_twitch_a_cero"));
     }
 
     [RelayCommand]
@@ -594,8 +606,8 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         {
             var file = await provider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "Exportar diseños de los overlays",
-                SuggestedFileName = "diseños" + OverlayDesignPackage.FileExtension,
+                Title = Loc.T("web.export_title"),
+                SuggestedFileName = Loc.T("web.export_file") + OverlayDesignPackage.FileExtension,
                 DefaultExtension = "json",
             });
             if (file is null)
@@ -606,11 +618,11 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
             await using var stream = await file.OpenWriteAsync();
             await using var writer = new StreamWriter(stream);
             await writer.WriteAsync(Package.ToJson());
-            _shell.Toast("Diseños exportados. En el PC: Inicio → Overlays para OBS → Importar diseños.");
+            _shell.Toast(Loc.T("mobile.ui.disenos_exportados_en_el_pc"));
         }
         catch (Exception ex)
         {
-            _shell.Toast($"No se pudo exportar: {ex.Message}", error: true);
+            _shell.Toast(Loc.T("mobile.ui.export_failed", ex.Message), error: true);
         }
     }
 
@@ -626,7 +638,7 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
         {
             var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Importar diseños de los overlays",
+                Title = Loc.T("web.import_title"),
                 AllowMultiple = false,
             });
             if (files.Count == 0)
@@ -646,19 +658,30 @@ public sealed partial class OverlaysViewModel : ObservableObject, IDisposable
             Prefs.Overlays = package;
             Prefs.Save();
             PublishAll();
-            _shell.Toast("Diseños importados: los overlays ya se ven con ellos.");
+            _shell.Toast(Loc.T("mobile.ui.disenos_importados_los_overlays_ya"));
         }
         catch (Exception ex)
         {
-            _shell.Toast($"No se pudo importar: {ex.Message}", error: true);
+            _shell.Toast(Loc.T("mobile.ui.import_failed", ex.Message), error: true);
         }
     }
 
-    private static OverlayEntry Entry(string key, string title, string description, string icon) => new()
+    /// <summary>Cambió el idioma: tarjetas y textos calculados.</summary>
+    public void Relocalize()
+    {
+        foreach (var entry in Entries)
+        {
+            entry.Relocalize();
+        }
+
+        OnPropertyChanged(string.Empty);
+    }
+
+    private static OverlayEntry Entry(string key, string titleKey, string descriptionKey, string icon) => new()
     {
         Key = key,
-        Title = title,
-        Description = description,
+        TitleKey = titleKey,
+        DescriptionKey = descriptionKey,
         Icon = Application.Current?.TryGetResource(icon, null, out var res) == true ? res as Geometry : null,
     };
 

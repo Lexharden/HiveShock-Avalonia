@@ -6,6 +6,7 @@ using HiveShock.Avalonia.Views.Dialogs;
 using HiveShock.Hosting;
 using HiveShock.Live;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -80,15 +81,15 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
     [ObservableProperty] private bool _canRescue;
     [ObservableProperty] private bool _canDeleteSave;
     [ObservableProperty] private bool _hasGameTools;
-    [ObservableProperty] private string _rescueLabel = "Rescatar";
-    [ObservableProperty] private string _deleteSaveLabel = "Borrar partida";
-    [ObservableProperty] private string _connectLabel = "Conectar";
+    [ObservableProperty] private string _rescueLabel = Loc.T("studio.rescue");
+    [ObservableProperty] private string _deleteSaveLabel = Loc.T("studio.delete_save");
+    [ObservableProperty] private string _connectLabel = Loc.T("studio.connect");
     [ObservableProperty] private bool _tikTokEnabled = true;
     [ObservableProperty] private bool _twitchEnabled = true;
     [ObservableProperty] private string _twitchLogin = "";
     [ObservableProperty] private string _twitchClientId = "";
-    [ObservableProperty] private string _tikTokPortStatus = "Apagado";
-    [ObservableProperty] private string _twitchPortStatus = "Apagado";
+    [ObservableProperty] private string _tikTokPortStatus = Loc.T("studio.port_off");
+    [ObservableProperty] private string _twitchPortStatus = Loc.T("studio.port_off");
     [ObservableProperty] private bool _tikTokLive;
     [ObservableProperty] private bool _tikTokConnecting;
     [ObservableProperty] private bool _tikTokError;
@@ -124,9 +125,9 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
 
     public string ModeHint => SelectedMode switch
     {
-        BridgeRunMode.Capture => "Recibe los regalos de TikTok y los añade al catálogo. No envía efectos al juego.",
-        BridgeRunMode.Sdk => "Sin TikTok ni Twitch: solo pruebas desde HiveShock.",
-        _ => "Los canales activos mandan efectos al juego.",
+        BridgeRunMode.Capture => Loc.T("studio.mode_hint_capture"),
+        BridgeRunMode.Sdk => Loc.T("studio.mode_hint_sdk"),
+        _ => Loc.T("studio.mode_hint_live"),
     };
 
     public string ChannelSummary
@@ -140,7 +141,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
             }
             else if (TikTokEnabled)
             {
-                parts.Add("TikTok sin usuario");
+                parts.Add(Loc.T("studio.tiktok_no_user"));
             }
 
             if (TwitchHasAccount)
@@ -149,20 +150,20 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
             }
             else if (TwitchEnabled)
             {
-                parts.Add("Twitch sin cuenta");
+                parts.Add(Loc.T("studio.twitch_no_account"));
             }
 
             return parts.Count == 0
-                ? "Ningún canal listo. Entra en TikTok o Twitch."
+                ? Loc.T("studio.no_channel_ready")
                 : string.Join(" · ", parts);
         }
     }
 
     public string SessionHint => _shell.StatusTone switch
     {
-        "connecting" => "Conectando… un momento.",
+        "connecting" => Loc.T("studio.session_connecting"),
         "live" => string.IsNullOrWhiteSpace(_shell.Runtime.Ports.StatusSummary())
-            ? "En vivo: lo que pasa en tu directo llega al juego."
+            ? Loc.T("studio.session_live")
             : _shell.Runtime.Ports.StatusSummary() + ".",
         "ok" => $"{_shell.StatusText}.",
         _ => GameStatus,
@@ -197,7 +198,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         }
 
         OnPropertyChanged(nameof(ActiveIsCustom));
-        GameStatus = $"Listo: {_shell.Runtime.Profile.ShortDisplayName}.";
+        GameStatus = Loc.T("studio.game_ready", _shell.Runtime.Profile.ShortDisplayName);
         RefreshCapabilities();
         LoadGameHost();
     }
@@ -209,40 +210,63 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         CanRescue = info.SupportsRescue;
         CanDeleteSave = info.SupportsDeleteSave;
         HasGameTools = SupportsDeath || CanRescue || CanDeleteSave;
-        RescueLabel = info.Label("rescue", "Rescatar");
-        var delete = info.Label("delete_save", "Borrar partida");
+        RescueLabel = info.Label("rescue", Loc.T("studio.rescue"));
+        var delete = info.Label("delete_save", Loc.T("studio.delete_save"));
         var cut = delete.IndexOf('(');
         DeleteSaveLabel = cut > 0 ? delete[..cut].Trim() : delete;
     }
 
+    /// <summary>Cambió el idioma: estados, etiquetas y títulos predeterminados de los overlays salen en el nuevo.</summary>
+    public override void OnLanguageChanged()
+    {
+        if (OverlayTitles.IsCounterDefault(CounterTitleText))
+        {
+            CounterTitleText = OverlayTitles.ResolveCounter(CounterTitleText, LivesMode);
+        }
+
+        if (OverlayTitles.IsGifts(GiftsTitleText))
+        {
+            GiftsTitleText = OverlayTitles.Gifts;
+        }
+
+        GameStatus = Loc.T("studio.game_ready", _shell.Runtime.Profile.ShortDisplayName);
+        RefreshCapabilities();
+        RefreshStats();
+        RefreshConnectLabel();
+        RefreshPortCards();
+        RefreshWebStatus();
+        RefreshCounter();
+        RefreshOverlayPreviews();
+        base.OnLanguageChanged();
+    }
+
     public void RefreshStats()
     {
-        MappingSummary =
-            $"{_shell.Runtime.Gifts.Snapshot.Groups.Count} regalos TikTok";
+        MappingSummary = Loc.Instance.Plural("studio.mapping_summary", _shell.Runtime.Gifts.Snapshot.Groups.Count);
     }
 
     public void RefreshConnectLabel()
     {
         if (_shell.StatusTone == "connecting")
         {
-            ConnectLabel = _shell.IsRunning ? "Cancelar" : "Conectando…";
+            ConnectLabel = _shell.IsRunning ? Loc.T("common.cancel") : Loc.T("shell.status_connecting");
         }
         else if (_shell.IsRunning)
         {
             ConnectLabel = SelectedMode switch
             {
-                BridgeRunMode.Capture => "Desconectar · Anotando",
-                BridgeRunMode.Sdk => "Desconectar · Pruebas",
-                _ => "Desconectar",
+                BridgeRunMode.Capture => Loc.T("studio.disconnect_capture"),
+                BridgeRunMode.Sdk => Loc.T("studio.disconnect_sdk"),
+                _ => Loc.T("studio.disconnect"),
             };
         }
         else
         {
             ConnectLabel = SelectedMode switch
             {
-                BridgeRunMode.Capture => "Anotar regalos",
-                BridgeRunMode.Sdk => "Probar sin conexión",
-                _ => "Conectar",
+                BridgeRunMode.Capture => Loc.T("studio.connect_capture"),
+                BridgeRunMode.Sdk => Loc.T("studio.connect_sdk"),
+                _ => Loc.T("studio.connect"),
             };
         }
 
@@ -281,16 +305,16 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
     {
         if (!enabled)
         {
-            return "No se usa en este directo";
+            return Loc.T("studio.port_unused");
         }
 
         return status switch
         {
-            LivePortStatus.Connecting => string.IsNullOrWhiteSpace(message) ? "Conectando…" : message,
-            LivePortStatus.Live => "En vivo",
-            LivePortStatus.Error => string.IsNullOrWhiteSpace(message) ? "Error" : message,
-            LivePortStatus.Ended => "Directo terminado",
-            _ => "Listo",
+            LivePortStatus.Connecting => string.IsNullOrWhiteSpace(message) ? Loc.T("shell.status_connecting") : message,
+            LivePortStatus.Live => Loc.T("shell.status_live"),
+            LivePortStatus.Error => string.IsNullOrWhiteSpace(message) ? Loc.T("common.error") : message,
+            LivePortStatus.Ended => Loc.T("studio.port_ended"),
+            _ => Loc.T("shell.status_ready"),
         };
     }
 
@@ -333,7 +357,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
     {
         if (_shell.IsRunning)
         {
-            _shell.Dialogs.Info("Nuevo perfil", "Primero desconecta para crear o cambiar de perfil.");
+            _shell.Dialogs.Info(Loc.T("studio.new_profile"), Loc.T("studio.new_profile_running"));
             return;
         }
 
@@ -344,7 +368,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         }
 
         // Lo pendiente se guarda en el perfil de origen antes de crear (la copia parte de lo guardado) y de cambiar.
-        if (!_shell.FlushPendingEdits("Nuevo perfil"))
+        if (!_shell.FlushPendingEdits(Loc.T("studio.new_profile")))
         {
             return;
         }
@@ -358,7 +382,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Nuevo perfil", ex.Message);
+            _shell.Dialogs.Error(Loc.T("studio.new_profile"), ex.Message);
             RefreshProfiles();
         }
     }
@@ -378,21 +402,20 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
     {
         if (_shell.IsRunning)
         {
-            _shell.Dialogs.Info("Borrar perfil", "Primero desconecta para borrar un perfil.");
+            _shell.Dialogs.Info(Loc.T("studio.delete_profile"), Loc.T("studio.delete_profile_running"));
             return;
         }
 
         if (!await _shell.Dialogs.ConfirmAsync(
-                "Borrar perfil",
-                $"¿Borrar el perfil «{displayName}»? Sus comandos y regalos dejarán de estar disponibles. " +
-                "Las macros de teclas no se tocan (son de todos los perfiles)."))
+                Loc.T("studio.delete_profile"),
+                Loc.T("studio.delete_profile_confirm", displayName)))
         {
             return;
         }
 
         var wasActive = IsActive(profileId);
         // Borrar el activo cambia a otro: lo pendiente se guarda antes en el que se va (como al cambiar de juego).
-        if (wasActive && !_shell.FlushPendingEdits("Borrar perfil"))
+        if (wasActive && !_shell.FlushPendingEdits(Loc.T("studio.delete_profile")))
         {
             return;
         }
@@ -403,7 +426,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Borrar perfil", ex.Message);
+            _shell.Dialogs.Error(Loc.T("studio.delete_profile"), ex.Message);
         }
 
         AfterListChanged(wasActive);
@@ -419,12 +442,12 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
 
         if (_shell.IsRunning)
         {
-            _shell.Dialogs.Info("Ocultar perfil", "Primero desconecta para ocultar un perfil.");
+            _shell.Dialogs.Info(Loc.T("studio.hide_profile"), Loc.T("studio.hide_profile_running"));
             return;
         }
 
         var wasActive = IsActive(card.Id);
-        if (wasActive && !_shell.FlushPendingEdits("Ocultar perfil"))
+        if (wasActive && !_shell.FlushPendingEdits(Loc.T("studio.hide_profile")))
         {
             return;
         }
@@ -435,7 +458,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Ocultar perfil", ex.Message);
+            _shell.Dialogs.Error(Loc.T("studio.hide_profile"), ex.Message);
         }
 
         AfterListChanged(wasActive);
@@ -465,7 +488,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
 
     public bool HasHiddenProfiles => HiddenCount > 0;
 
-    public string ShowHiddenLabel => ShowHidden ? "Esconder ocultos" : $"Ver ocultos ({HiddenCount})";
+    public string ShowHiddenLabel => ShowHidden ? Loc.T("studio.hidden_collapse") : Loc.T("studio.hidden_show", HiddenCount);
 
     partial void OnShowHiddenChanged(bool value)
     {
@@ -511,12 +534,12 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
 
         if (_shell.IsRunning)
         {
-            _shell.Dialogs.Info("Cambia de juego", "Primero desconecta para elegir otro juego.");
+            _shell.Dialogs.Info(Loc.T("studio.switch_game"), Loc.T("studio.switch_game_running"));
             return;
         }
 
         // Lo pendiente se guarda en el perfil de origen ANTES de cambiar; si no, se escribiría en el nuevo.
-        if (!_shell.FlushPendingEdits("Juego"))
+        if (!_shell.FlushPendingEdits(Loc.T("studio.game")))
         {
             RefreshProfiles();
             return;
@@ -526,11 +549,11 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         {
             _shell.Runtime.SwitchProfile(card.Id);
             _shell.OnProfileChanged();
-            BridgeLog.Info($"Perfil activo: {_shell.Runtime.Profile.DisplayName}");
+            BridgeLog.Info($"Perfil activo: {_shell.Runtime.Profile.DisplayName}", Activity.Of(Activity.ProfileChanged, _shell.Runtime.Profile.DisplayName));
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Juego", ex.Message);
+            _shell.Dialogs.Error(Loc.T("studio.game"), ex.Message);
             RefreshProfiles();
         }
     }
@@ -542,11 +565,11 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         {
             _shell.Runtime.SaveChannel(Channel);
             Channel = _shell.Runtime.Options.TikTokUniqueId;
-            BridgeLog.Info($"Canal guardado: @{_shell.Runtime.Options.TikTokUniqueId}");
+            BridgeLog.Info($"Canal guardado: @{_shell.Runtime.Options.TikTokUniqueId}", Activity.Of(Activity.TikTokUserSaved, _shell.Runtime.Options.TikTokUniqueId));
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Warn("Usuario de TikTok", ex.Message);
+            _shell.Dialogs.Warn(Loc.T("studio.tiktok_user"), ex.Message);
         }
     }
 
@@ -571,7 +594,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Rescatar", ex.Message);
+            _shell.Dialogs.Error(RescueLabel, ex.Message);
         }
     }
 
@@ -579,16 +602,16 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
     private async Task DeleteSaveAsync()
     {
         if (!await _shell.Dialogs.ConfirmAsync(
-                "Borrar partida",
-                "Esto borra la partida del juego y vuelve al menú de archivos.\n\n¿Seguro?"))
+                Loc.T("studio.delete_save"),
+                Loc.T("studio.delete_save_confirm")))
         {
             return;
         }
 
         if (!await _shell.Dialogs.ConfirmTypedAsync(
-                "Confirmar borrado",
-                "Escribe BORRAR para confirmar que quieres borrar la partida:",
-                "BORRAR"))
+                Loc.T("studio.delete_save_typed_title"),
+                Loc.T("studio.delete_save_typed", Loc.T("studio.delete_save_word")),
+                Loc.T("studio.delete_save_word")))
         {
             return;
         }
@@ -603,7 +626,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Borrar partida", ex.Message);
+            _shell.Dialogs.Error(Loc.T("studio.delete_save"), ex.Message);
         }
     }
 
@@ -675,12 +698,12 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
     {
         if (string.IsNullOrWhiteSpace(TwitchClientId))
         {
-            _shell.Dialogs.Warn("Twitch", "El Client ID no puede estar vacío.");
+            _shell.Dialogs.Warn("Twitch", Loc.T("studio.twitch_client_id_empty"));
             return;
         }
 
         _shell.Runtime.SaveTwitchClientId(TwitchClientId);
-        BridgeLog.Info("Twitch Client ID guardado.");
+        BridgeLog.Info("Twitch Client ID guardado.", Activity.Of(Activity.TwitchClientIdSaved));
     }
 
     public bool EnsureChannelSaved()
@@ -707,7 +730,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         {
             if (!_shell.Runtime.Options.TikTokReady)
             {
-                _shell.Dialogs.Warn("TikTok", "Anotar regalos necesita este canal: activa «Activo en este directo» en TikTok y guarda tu usuario (sin @).");
+                _shell.Dialogs.Warn("TikTok", Loc.T("studio.capture_needs_tiktok"));
                 return false;
             }
         }
@@ -715,7 +738,7 @@ public sealed partial class StudioViewModel : ViewModelBase, IProfileCardActions
         {
             if (!_shell.Runtime.Options.HasAnyLivePort)
             {
-                _shell.Dialogs.Warn("Canales", "Activa TikTok (con usuario) o Twitch (con cuenta) para conectar en vivo.");
+                _shell.Dialogs.Warn(Loc.T("studio.channels"), Loc.T("studio.no_live_channel"));
                 return false;
             }
         }

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -34,14 +35,14 @@ public sealed class ConfirmTextDialog : Window
             HorizontalAlignment = HorizontalAlignment.Right,
             Spacing = 8,
         };
-        var cancel = new Button { Content = "Cancelar", Classes = { "secondary" }, IsCancel = true };
+        var cancel = new Button { Content = Loc.T("common.cancel"), Classes = { "secondary" }, IsCancel = true };
         cancel.Click += (_, _) => Close(false);
-        var ok = new Button { Content = "Confirmar", Classes = { "danger" }, IsDefault = true, MinWidth = 100 };
+        var ok = new Button { Content = Loc.T("common.confirm"), Classes = { "danger" }, IsDefault = true, MinWidth = 100 };
         ok.Click += async (_, _) =>
         {
             if (!string.Equals(box.Text?.Trim(), expected, StringComparison.Ordinal))
             {
-                var warn = new MessageDialog(title, $"Escribe {expected} para continuar.", confirm: false, kind: "warn");
+                var warn = new MessageDialog(title, Loc.T("confirm_text.type_to_continue", expected), confirm: false, kind: "warn");
                 await warn.ShowDialog<bool>(this);
                 return;
             }

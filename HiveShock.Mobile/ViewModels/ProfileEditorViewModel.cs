@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -63,7 +64,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             _shell.Runtime.SwitchProfile(created.Id);
             NewProfileName = "";
             _shell.OnProfileChanged();
-            _shell.Log($"Perfil propio creado: {created.DisplayName}");
+            _shell.Log(Loc.T("mobile.ui.profile_created", created.DisplayName));
         }
         catch (Exception ex)
         {
@@ -92,7 +93,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             var name = _shell.Runtime.Profile.DisplayName;
             _shell.Runtime.DeleteProfile(_shell.Runtime.Profile.Id);
             _shell.OnProfileChanged();
-            _shell.Log($"Perfil quitado: {name}");
+            _shell.Log(Loc.T("mobile.ui.profile_removed", name));
         }
         catch (Exception ex)
         {
@@ -189,14 +190,14 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             return true;
         }
 
-        _shell.Log("Detén el bridge antes de editar el perfil.");
+        _shell.Log(Loc.T("mobile.ui.deten_el_bridge_antes_de"));
         return false;
     }
 
     [RelayCommand]
     private void AddLabel()
     {
-        var model = new EditableLabel { Key = "efecto_id", Value = "Nombre para mostrar" };
+        var model = new EditableLabel { Key = "efecto_id", Value = Loc.T("profile.display_name") };
         var row = new ProfileLabelRow(model);
         Labels.Add(row);
         SelectedLabel = row;
@@ -279,7 +280,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             _profileEditor.Save();
             _shell.Runtime.ReloadProfileMeta();
             Load();
-            _shell.Log("profile.json guardado.");
+            _shell.Log(Loc.T("mobile.ui.profile_json_guardado"));
         }
         catch (Exception ex)
         {
@@ -300,7 +301,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             .Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (dupes.Count > 0)
         {
-            _shell.Log($"Ids repetidos: {string.Join(", ", dupes)}. Corrígelos antes de guardar.");
+            _shell.Log(Loc.T("mobile.ui.duplicate_ids", string.Join(", ", dupes)));
             return;
         }
 
@@ -310,7 +311,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             _effectsEditor.Save();
             _shell.Runtime.ReloadProfileMeta();
             Load();
-            _shell.Log("effects.json guardado.");
+            _shell.Log(Loc.T("mobile.ui.effects_json_guardado"));
         }
         catch (Exception ex)
         {
@@ -384,7 +385,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
 
         var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Importar profile.json",
+            Title = Loc.T("mobile.ui.importar_profile_json"),
             AllowMultiple = false,
             FileTypeFilter = [JsonFileType],
         });
@@ -399,7 +400,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             var imported = await ProfileInfoEditor.ImportFromAsync(stream);
             _profileEditor.ReplaceInMemory(imported);
             ApplyProfileToUi();
-            _shell.Log("profile.json importado. Revisa y pulsa Guardar para aplicarlo.");
+            _shell.Log(Loc.T("mobile.ui.profile_json_importado_revisa_y"));
         }
         catch (Exception ex)
         {
@@ -424,7 +425,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         var suggested = string.IsNullOrWhiteSpace(_profileEditor.Info.Id) ? "profile" : $"{_profileEditor.Info.Id}-profile";
         var file = await provider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Exportar profile.json",
+            Title = Loc.T("mobile.ui.exportar_profile_json"),
             SuggestedFileName = $"{suggested}.json",
             DefaultExtension = "json",
             FileTypeChoices = [JsonFileType],
@@ -439,7 +440,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             PullProfileFromUi();
             await using var stream = await file.OpenWriteAsync();
             await _profileEditor.ExportToAsync(stream);
-            _shell.Log("profile.json exportado.");
+            _shell.Log(Loc.T("mobile.ui.profile_json_exportado"));
         }
         catch (Exception ex)
         {
@@ -463,7 +464,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
 
         var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Importar effects.json",
+            Title = Loc.T("mobile.ui.importar_effects_json"),
             AllowMultiple = false,
             FileTypeFilter = [JsonFileType],
         });
@@ -478,7 +479,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             var imported = await EffectCatalogEditor.ImportFromAsync(stream);
             _effectsEditor.ReplaceInMemory(imported);
             ApplyEffectsToUi();
-            _shell.Log("effects.json importado. Revisa y pulsa Guardar para aplicarlo.");
+            _shell.Log(Loc.T("mobile.ui.effects_json_importado_revisa_y"));
         }
         catch (Exception ex)
         {
@@ -503,7 +504,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
         var suggested = string.IsNullOrWhiteSpace(_profileEditor?.Info.Id) ? "effects" : $"{_profileEditor!.Info.Id}-effects";
         var file = await provider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Exportar effects.json",
+            Title = Loc.T("mobile.ui.exportar_effects_json"),
             SuggestedFileName = $"{suggested}.json",
             DefaultExtension = "json",
             FileTypeChoices = [JsonFileType],
@@ -518,7 +519,7 @@ public sealed partial class ProfileEditorViewModel : ObservableObject
             PullEffectsFromUi();
             await using var stream = await file.OpenWriteAsync();
             await _effectsEditor.ExportToAsync(stream);
-            _shell.Log("effects.json exportado.");
+            _shell.Log(Loc.T("mobile.ui.effects_json_exportado"));
         }
         catch (Exception ex)
         {

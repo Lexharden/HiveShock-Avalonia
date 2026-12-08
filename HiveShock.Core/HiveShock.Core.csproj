@@ -13,6 +13,13 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Overlays\overlay.html" LogicalName="overlay.html" />
+    <!-- Textos de la interfaz por idioma (es.json, en.json, pt-BR.json…): ver Localization/Loc.cs. -->
+    <EmbeddedResource Include="Localization\Strings\*.json" LogicalName="HiveShock.Localization.%(Filename).json" />
+  </ItemGroup>
+
+  <!-- Extensión XAML compartida por las interfaces de Avalonia: la compilan ellas, no Core. -->
+  <ItemGroup>
+    <Compile Remove="Localization\Avalonia\**" />
   </ItemGroup>
 
   <ItemGroup>

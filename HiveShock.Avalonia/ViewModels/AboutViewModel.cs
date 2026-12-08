@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -23,7 +24,7 @@ public sealed partial class AboutViewModel : ViewModelBase
     public bool HasTeam => Team.Count > 0;
     public string Version { get; } = ReadVersion();
 
-    public string VersionLabel => $"Versión {Version}";
+    public string VersionLabel => Loc.T("about.version", Version);
 
     private static string ReadVersion()
     {

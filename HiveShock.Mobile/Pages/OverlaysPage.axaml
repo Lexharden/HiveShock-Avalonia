@@ -1,10 +1,11 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ov="using:HiveShock.Mobile.ViewModels.Overlays"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.OverlaysPage"
              x:DataType="ov:OverlaysViewModel"
-             Header="Overlays para OBS">
+             Header="{i18n:Tr studio.overlays_para_obs}">
     <ScrollViewer>
         <StackPanel Margin="16,12,16,32">
 
@@ -15,14 +16,14 @@
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled}" />
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <ctl:Icon Data="{StaticResource Icon.Monitor}" />
-                            <TextBlock Classes="h2" Text="Overlays" />
+                            <TextBlock Classes="h2" Text="{i18n:Tr mobile.overlays.overlays}" />
                             <Border Classes="pill on" IsVisible="{Binding IsRunning}" VerticalAlignment="Center" Padding="8,2">
-                                <TextBlock Text="ACTIVO" FontSize="10" FontWeight="Bold" />
+                                <TextBlock Text="{i18n:Tr mobile.overlays.activo}" FontSize="10" FontWeight="Bold" />
                             </Border>
                         </StackPanel>
                     </DockPanel>
                     <TextBlock Classes="caption"
-                               Text="El teléfono sirve los overlays y OBS (o TikTok LIVE Studio) los carga como «Fuente de navegador». Todo lo del directo llega al momento." />
+                               Text="{i18n:Tr mobile.overlays.el_telefono_sirve_los_overlays}" />
                     <Border Classes="callout" Classes.warn="{Binding StatusWarn}" Margin="0">
                         <StackPanel Spacing="4">
                             <TextBlock Classes="body" Text="{Binding Status}" TextWrapping="Wrap" />
@@ -39,24 +40,24 @@
                     <DockPanel>
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Lan}" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="OBS en un PC (misma wifi)" FontWeight="SemiBold" />
+                            <TextBlock Text="{i18n:Tr mobile.overlays.obs_en_un_pc_misma}" FontWeight="SemiBold" />
                             <TextBlock Classes="caption" TextWrapping="Wrap"
-                                       Text="Las direcciones llevan la IP del teléfono y una clave privada: no las compartas." />
+                                       Text="{i18n:Tr mobile.overlays.las_direcciones_llevan_la_ip}" />
                         </StackPanel>
                     </DockPanel>
                     <DockPanel IsVisible="{Binding ShowDomainOption}">
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding UseDomain}" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Domain, StringFormat='Direcciones con {0}'}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding DomainLabel}" FontWeight="SemiBold" />
                             <TextBlock Classes="caption" TextWrapping="Wrap"
-                                       Text="Para apps de streaming de este mismo teléfono que admitan overlays web. Apunta a 127.0.0.1." />
+                                       Text="{i18n:Tr mobile.overlays.para_apps_de_streaming_de}" />
                         </StackPanel>
                     </DockPanel>
                     <Grid ColumnDefinitions="Auto,100,*" ColumnSpacing="10">
-                        <TextBlock Text="Puerto" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        <TextBlock Text="{i18n:Tr studio.puerto}" VerticalAlignment="Center" FontWeight="SemiBold" />
                         <TextBox Grid.Column="1" Text="{Binding PortText}" TextInputOptions.ContentType="Digits"
                                  HorizontalContentAlignment="Center" />
-                        <Button Grid.Column="2" Content="Aplicar" HorizontalAlignment="Left" Command="{Binding ApplyPortCommand}" />
+                        <Button Grid.Column="2" Content="{i18n:Tr common.apply}" HorizontalAlignment="Left" Command="{Binding ApplyPortCommand}" />
                     </Grid>
                 </StackPanel>
             </Border>
@@ -64,14 +65,14 @@
             <!-- Cómo se añade en OBS -->
             <Border Classes="callout" IsVisible="{Binding IsRunning}">
                 <StackPanel Spacing="4">
-                    <TextBlock Text="En OBS" FontWeight="SemiBold" />
+                    <TextBlock Text="{i18n:Tr mobile.common.en_obs}" FontWeight="SemiBold" />
                     <TextBlock Classes="body" TextWrapping="Wrap"
-                               Text="Fuentes → + → Navegador → pega la dirección en URL. Tamaño 1920 × 1080 y deja «Apagar la fuente cuando no esté visible» sin marcar." />
+                               Text="{i18n:Tr mobile.overlays.fuentes_navegador_pega_la_direccion}" />
                 </StackPanel>
             </Border>
 
             <!-- Overlays -->
-            <TextBlock Classes="overline" Text="OVERLAYS" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.overlays.overlays_2}" />
             <ItemsControl ItemsSource="{Binding Entries}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="ov:OverlayEntry">
@@ -96,14 +97,14 @@
                                             CommandParameter="{Binding Url}">
                                         <StackPanel Classes="btn">
                                             <ctl:Icon Data="{StaticResource Icon.Copy}" />
-                                            <TextBlock Text="Copiar" />
+                                            <TextBlock Text="{i18n:Tr mobile.overlays.copiar}" />
                                         </StackPanel>
                                     </Button>
                                     <Button Grid.Column="1" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                             Tag="{Binding Key}" Click="OnDesign">
                                         <StackPanel Classes="btn">
                                             <ctl:Icon Data="{StaticResource Icon.Palette}" />
-                                            <TextBlock Text="Diseñar" />
+                                            <TextBlock Text="{i18n:Tr mobile.overlays.disenar}" />
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -121,8 +122,8 @@
                                   Foreground="{DynamicResource MutedBrush}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Aspecto general" FontWeight="SemiBold" FontSize="15" />
-                        <TextBlock Classes="caption" Text="Tamaño, colores y fondo de todos los overlays." />
+                        <TextBlock Text="{i18n:Tr mobile.overlays.aspecto_general}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" Text="{i18n:Tr mobile.overlays.tamano_colores_y_fondo_de}" />
                     </StackPanel>
                     <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
                               Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
@@ -130,26 +131,26 @@
             </Button>
 
             <!-- Twitch -->
-            <TextBlock Classes="overline" Text="TWITCH" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.overlays.twitch}" />
             <Border Classes="card">
                 <StackPanel Spacing="10">
-                    <TextBlock Text="Bits y efectos" FontWeight="SemiBold" />
+                    <TextBlock Text="{i18n:Tr designer.twitch.bits_y_efectos_2}" FontWeight="SemiBold" />
                     <TextBlock Classes="caption" Text="{Binding MenuSummary}" TextWrapping="Wrap" />
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="Las alertas de Twitch dicen qué efecto lanza cada cheer o canje, y el panel enseña la tabla y enciende la fila activada." />
+                               Text="{i18n:Tr mobile.overlays.las_alertas_de_twitch_dicen}" />
                     <Border Classes="divider" Margin="0,2" />
-                    <TextBlock Text="Sesión del panel" FontWeight="SemiBold" />
+                    <TextBlock Text="{i18n:Tr mobile.overlays.sesion_del_panel}" FontWeight="SemiBold" />
                     <TextBlock Classes="caption" Text="{Binding TallySummary}" />
-                    <Button Content="Poner a cero" HorizontalAlignment="Left" Command="{Binding ResetTallyCommand}"
+                    <Button Content="{i18n:Tr common.poner_a_cero}" HorizontalAlignment="Left" Command="{Binding ResetTallyCommand}"
                             IsVisible="{Binding !ConfirmingTallyReset}" />
                     <Border Classes="callout danger" Margin="0" IsVisible="{Binding ConfirmingTallyReset}">
                         <StackPanel Spacing="10">
                             <TextBlock Classes="body" TextWrapping="Wrap"
-                                       Text="¿Poner a cero los bits de la meta, el top y los últimos canjes?" />
+                                       Text="{i18n:Tr mobile.overlays.poner_a_cero_los_bits}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                <Button Content="{i18n:Tr common.cancel}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Command="{Binding CancelTallyResetCommand}" />
-                                <Button Grid.Column="1" Classes="danger" Content="Poner a cero" HorizontalAlignment="Stretch"
+                                <Button Grid.Column="1" Classes="danger" Content="{i18n:Tr common.poner_a_cero}" HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center" Command="{Binding ResetTallyCommand}" />
                             </Grid>
                         </StackPanel>
@@ -158,22 +159,22 @@
             </Border>
 
             <!-- Diseños -->
-            <TextBlock Classes="overline" Text="DISEÑOS" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.overlays.disenos}" />
             <Border Classes="card">
                 <StackPanel Spacing="10">
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="Lleva tus diseños al PC (Inicio → Overlays para OBS → Importar diseños) o tráelos de allí." />
+                               Text="{i18n:Tr mobile.overlays.lleva_tus_disenos_al_pc}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ExportCommand}">
                             <StackPanel Classes="btn">
                                 <ctl:Icon Data="{StaticResource Icon.Upload}" />
-                                <TextBlock Text="Exportar" />
+                                <TextBlock Text="{i18n:Tr mobile.overlays.exportar}" />
                             </StackPanel>
                         </Button>
                         <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ImportCommand}">
                             <StackPanel Classes="btn">
                                 <ctl:Icon Data="{StaticResource Icon.Download}" />
-                                <TextBlock Text="Importar" />
+                                <TextBlock Text="{i18n:Tr mobile.overlays.importar}" />
                             </StackPanel>
                         </Button>
                     </Grid>

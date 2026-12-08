@@ -1,17 +1,18 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
 /// <summary>Un paso del tutorial.</summary>
-/// <param name="Title">Título de la tarjeta.</param>
-/// <param name="Body">Explicación (2–4 frases, en tono de «tú»).</param>
+/// <param name="TitleKey">Clave del título de la tarjeta.</param>
+/// <param name="BodyKey">Clave de la explicación (2–4 frases, en tono de «tú»).</param>
 /// <param name="Target">Clave <c>ctl:Tour.Key</c> a resaltar; null = tarjeta centrada sin resaltar nada.</param>
 /// <param name="Enter">Qué hacer antes de mostrar el paso (normalmente navegar a una página).</param>
 /// <param name="SelectTab">Clave de un TabItem que se selecciona antes de buscar el objetivo.</param>
 public sealed record TutorialStep(
-    string Title,
-    string Body,
+    string TitleKey,
+    string BodyKey,
     string? Target = null,
     Action<MainViewModel>? Enter = null,
     string? SelectTab = null);
@@ -40,13 +41,13 @@ public sealed partial class TutorialViewModel : ViewModelBase
     [ObservableProperty] private bool _isOpen;
 
     public TutorialStep Current => Steps[Math.Clamp(Index, 0, Steps.Count - 1)];
-    public string Title => Current.Title;
-    public string Body => Current.Body;
-    public string StepText => $"Paso {Index + 1} de {Steps.Count}";
+    public string Title => Loc.T(Current.TitleKey);
+    public string Body => Loc.T(Current.BodyKey);
+    public string StepText => Loc.T("tutorial.step_of", Index + 1, Steps.Count);
     public double Progress => (Index + 1) * 100.0 / Steps.Count;
     public bool CanGoBack => Index > 0;
     public bool IsLast => Index == Steps.Count - 1;
-    public string NextLabel => Index == 0 ? "Empezar" : IsLast ? "Terminar" : "Siguiente";
+    public string NextLabel => Index == 0 ? Loc.T("tutorial.start") : IsLast ? Loc.T("tutorial.finish") : Loc.T("tutorial.next");
 
     /// <summary>Se dispara al entrar en un paso, después de navegar: la vista busca y resalta el objetivo.</summary>
     public event Action<TutorialStep>? StepEntered;
@@ -125,102 +126,64 @@ public sealed partial class TutorialViewModel : ViewModelBase
 
     private static IReadOnlyList<TutorialStep> BuildSteps() =>
     [
-        new("Te damos la bienvenida a HiveShock",
-            "HiveShock convierte lo que pasa en tu directo (regalos, chat, seguidores, bits…) en efectos dentro del juego. " +
-            "En un par de minutos te enseñamos cada parte. Puedes saltarlo cuando quieras y repetirlo desde Ayuda.",
+        new("tutorial.welcome.title", "tutorial.welcome.body",
             Enter: Page("studio", s => s.GoStudio())),
 
-        new("El menú",
-            "Arriba está lo del directo: Inicio, TikTok y Twitch. Abajo, las herramientas: Moderación y Teclas. " +
-            "Con Ctrl+1…5 saltas entre ellas, y el botón de la esquina (Ctrl+B) lo pliega para ganar espacio.",
+        new("tutorial.menu.title", "tutorial.menu.body",
             Target: "nav", Enter: Page("studio", s => s.GoStudio())),
 
-        new("Elige el juego",
-            "Cada juego es un perfil con sus propios efectos, regalos y comandos. El marcado en dorado es el activo. " +
-            "Con «Nuevo perfil» creas uno propio sin juego, para usar solo comandos y macros de teclas.",
+        new("tutorial.game.title", "tutorial.game.body",
             Target: "studio.games", Enter: Page("studio", s => s.GoStudio()), SelectTab: "studio.tab.live"),
 
-        new("La sesión",
-            "«En vivo» manda los efectos al juego. «Anotar» solo apunta los regalos que llegan y «Sin conexión» sirve para probar. " +
-            "Con «Modo ensayo» todo funciona igual, pero no se envía ningún efecto al juego: ideal para practicar.",
+        new("tutorial.session.title", "tutorial.session.body",
             Target: "studio.session", Enter: Page("studio", s => s.GoStudio()), SelectTab: "studio.tab.live"),
 
-        new("Overlays para OBS",
-            "Alertas, regalos, metas y contador para tu escena. Lo recomendado es copiar la dirección y pegarla en OBS como " +
-            "«Fuente de navegador». A la derecha personalizas colores y tamaños con vista previa.",
+        new("tutorial.overlays.title", "tutorial.overlays.body",
             Target: "studio.overlays", Enter: Page("studio", s => s.GoStudio()), SelectTab: "studio.tab.overlays"),
 
-        new("Conectar, siempre a mano",
-            "Esta tarjeta está en todas las páginas: te dice si estás conectado y tiene el botón para conectar o desconectar. " +
-            "Asegúrate de tener el juego abierto y la partida cargada antes de conectar.",
+        new("tutorial.connect.title", "tutorial.connect.body",
             Target: "sidebar.connect", Enter: Page("studio", s => s.GoStudio()), SelectTab: "studio.tab.live"),
 
-        new("Tu cuenta de TikTok",
-            "Escribe tu usuario (sin @) y guarda. El interruptor decide si TikTok se usa en este directo.",
+        new("tutorial.tiktok_account.title", "tutorial.tiktok_account.body",
             Target: "tiktok.account", Enter: Page("tiktok", s => s.GoTikTok())),
 
-        new("Regalos",
-            "La lista de regalos que hacen algo en el juego. Con + añades uno del catálogo; el número de la cabecera es el total. " +
-            "Los que lanzan varios efectos llevan una etiqueta dorada.",
+        new("tutorial.gifts.title", "tutorial.gifts.body",
             Target: "tiktok.gifts.list", Enter: Page("tiktok", s => s.GoTikTok()), SelectTab: "tiktok.tab.gifts"),
 
-        new("Qué hace cada regalo",
-            "Elige el efecto y sus parámetros, añade más efectos en cadena con su espera, y decide desde cuántos regalos " +
-            "seguidos se activa. «Probar en el juego» lo lanza ahora mismo, sin esperar a un regalo.",
+        new("tutorial.gift_editor.title", "tutorial.gift_editor.body",
             Target: "tiktok.gifts.editor", Enter: Page("tiktok", s => s.GoTikTok()), SelectTab: "tiktok.tab.gifts"),
 
-        new("Catálogo de regalos",
-            "Todos los regalos de TikTok (o solo los que han llegado a tus directos), con sus diamantes. " +
-            "Selecciona uno y pulsa «Usar en este juego» para añadirlo a tus regalos.",
+        new("tutorial.catalog.title", "tutorial.catalog.body",
             Target: "tiktok.catalog", Enter: Page("tiktok", s => s.GoTikTok()), SelectTab: "tiktok.tab.catalog"),
 
-        new("Comandos de chat",
-            "Los espectadores escriben, por ejemplo, «!saltar» y pasa algo en el juego. Arriba activas los comandos, " +
-            "eliges el prefijo y la espera entre usos para que nadie haga spam.",
+        new("tutorial.chat.title", "tutorial.chat.body",
             Target: "tiktok.chat", Enter: Page("tiktok", s => s.GoTikTok()), SelectTab: "tiktok.tab.chat"),
 
-        new("Eventos",
-            "Efectos para cuando alguien te sigue, cada cierto número de likes o cuando comparten el directo.",
+        new("tutorial.events.title", "tutorial.events.body",
             Target: "tiktok.events", Enter: Page("tiktok", s => s.GoTikTok()), SelectTab: "tiktok.tab.events"),
 
-        new("Metas entre todos",
-            "Una meta junta regalos de todos los espectadores y lanza un efecto al llenarse. " +
-            "Se puede ver en OBS con su barra de progreso.",
+        new("tutorial.goals.title", "tutorial.goals.body",
             Target: "tiktok.goals", Enter: Page("tiktok", s => s.GoTikTok()), SelectTab: "tiktok.tab.goals"),
 
-        new("Twitch",
-            "Entra con tu cuenta de Twitch (se abre el navegador para autorizar). Aquí configuras comandos de chat, " +
-            "bits y nuevos seguidores, por separado de TikTok.",
+        new("tutorial.twitch.title", "tutorial.twitch.body",
             Target: "twitch.account", Enter: Page("twitch", s => s.GoTwitch())),
 
-        new("Moderación",
-            "Si alguien abusa de los efectos, bloquéalo aquí: se le reconoce aunque cambie de @usuario. " +
-            "También tienes la pausa de emergencia y el reinicio del equipo como efecto (desarmado por defecto).",
+        new("tutorial.moderation.title", "tutorial.moderation.body",
             Target: "mod.viewers", Enter: Page("moderacion", s => s.GoModeration())),
 
-        new("Teclas",
-            "Macros de teclado que pulsan teclas en la ventana del juego. Cada macro aparece como un efecto más, " +
-            "así que puedes asignarla a un regalo, a un comando o a un evento.",
+        new("tutorial.keys.title", "tutorial.keys.body",
             Target: "keys.list", Enter: Page("teclas", s => s.GoKeyMacros())),
 
-        new("Pausa de emergencia",
-            "Si algo se descontrola en directo, pulsa aquí (o Ctrl+Shift+P): los espectadores dejan de activar efectos " +
-            "al instante. Se reanuda con el mismo botón.",
+        new("tutorial.pause.title", "tutorial.pause.body",
             Target: "titlebar.pause", Enter: Page("studio", s => s.GoStudio())),
 
-        new("Qué está pasando",
-            "Abre el panel de actividad para ver en tiempo real lo que llega del directo y lo que se manda al juego. " +
-            "Abajo siempre ves la última línea.",
+        new("tutorial.activity.title", "tutorial.activity.body",
             Target: "titlebar.activity", Enter: Page("studio", s => s.GoStudio())),
 
-        new("Preferencias",
-            "Tema claro u oscuro, qué hace la X de la ventana (seguir en segundo plano en la bandeja o cerrar) " +
-            "y volver a ver este tutorial.",
+        new("tutorial.prefs.title", "tutorial.prefs.body",
             Target: "titlebar.prefs", Enter: Page("studio", s => s.GoStudio())),
 
-        new("¡Listo!",
-            "Elige el juego, configura tus regalos y conecta. Si te pierdes, en Ayuda (F1) tienes todo resumido " +
-            "y puedes repetir este tutorial. ¡Buen directo!",
+        new("tutorial.done.title", "tutorial.done.body",
             Target: "nav.help", Enter: Page("studio", s => s.GoStudio())),
     ];
 }

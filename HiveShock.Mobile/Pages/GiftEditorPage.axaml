@@ -1,10 +1,11 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.GiftEditorPage"
              x:DataType="vm:GiftsMapViewModel"
-             Header="Regalo">
+             Header="{i18n:Tr designer.alert.regalo}">
     <ScrollViewer>
         <StackPanel Margin="16,12,16,32" DataContext="{Binding Selected}" x:DataType="vm:GiftMapRow">
             <!-- Cabecera con la imagen -->
@@ -18,7 +19,7 @@
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Classes="h1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="260" />
-                    <TextBlock Classes="caption" Text="{Binding Diamonds, StringFormat={}{0} diamantes}"
+                    <TextBlock Classes="caption" Text="{Binding DiamondsText}"
                                IsVisible="{Binding Diamonds, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
             </StackPanel>
@@ -27,26 +28,34 @@
             <Border Classes="card">
                 <StackPanel Spacing="12">
                     <StackPanel>
-                        <TextBlock Classes="label" Text="Qué hace en el juego" />
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.gift_editor.que_hace_en_el_juego}" />
                         <ComboBox ItemsSource="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).EffectChoices}"
                                   SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
-                                  DisplayMemberBinding="{Binding Display}" PlaceholderText="Elige un efecto" />
+                                  DisplayMemberBinding="{Binding Display}" PlaceholderText="{i18n:Tr mobile.common.elige_un_efecto}" />
                         <Border Classes="callout warn" Margin="0,8,0,0" IsVisible="{Binding EffectMissing}">
-                            <TextBlock Classes="body" Text="{Binding EffectText, StringFormat='El efecto guardado ({0}) no está en este juego. Elige otro.'}" />
+                            <TextBlock Classes="body" Text="{Binding MissingEffectWarning}" TextWrapping="Wrap" />
                         </Border>
+                        <!-- Parámetros del efecto principal (p. ej. cuántos corazones); vacío = el del juego. -->
+                        <ItemsControl Margin="0,10,0,0"
+                                      ItemsSource="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).MainParams}"
+                                      IsVisible="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).HasMainParams}"
+                                      ItemTemplate="{StaticResource EffectParamFieldTemplate}" />
                     </StackPanel>
+                    <Border Classes="divider" Margin="0" />
+                    <ctl:EffectStepsEditor DataContext="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).SelectedSteps}" />
+                    <Border Classes="divider" Margin="0" />
                     <StackPanel>
-                        <TextBlock Classes="label" Text="A partir de cuántos (combo de una persona)" />
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.gift_editor.a_partir_de_cuantos_combo}" />
                         <TextBox Text="{Binding MinCountText}" TextInputOptions.ContentType="Digits" Width="120"
                                  HorizontalAlignment="Left" HorizontalContentAlignment="Center" />
                         <TextBlock Classes="caption danger" Margin="0,6,0,0" IsVisible="{Binding MinCountInvalid}"
-                                   Text="Escribe un número de 1 en adelante." />
+                                   Text="{i18n:Tr mobile.gift_editor.escribe_un_numero_de_1}" />
                     </StackPanel>
                     <DockPanel>
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Each}" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Un efecto por cada unidad" FontWeight="SemiBold" />
-                            <TextBlock Classes="caption" Text="×10 lanza el efecto 10 veces. Apagado: una vez al acabar el combo." />
+                            <TextBlock Text="{i18n:Tr mobile.gift_editor.un_efecto_por_cada_unidad}" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.gift_editor.10_lanza_el_efecto_10}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -55,56 +64,56 @@
             <!-- Probar -->
             <Border Classes="card">
                 <Grid ColumnDefinitions="Auto,80,*" ColumnSpacing="10">
-                    <TextBlock Text="Probar ×" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    <TextBlock Text="{i18n:Tr mobile.gift_editor.probar}" VerticalAlignment="Center" FontWeight="SemiBold" />
                     <TextBox Grid.Column="1" TextInputOptions.ContentType="Digits" HorizontalContentAlignment="Center"
                              Text="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).TestComboText}" />
                     <Button Grid.Column="2" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                             Command="{Binding $parent[ContentPage].((vm:GiftsMapViewModel)DataContext).TestCommand}">
                         <StackPanel Classes="btn">
                             <ctl:Icon Data="{StaticResource Icon.Play}" />
-                            <TextBlock Text="Probar en el juego" />
+                            <TextBlock Text="{i18n:Tr gifts.probar_en_el_juego}" />
                         </StackPanel>
                     </Button>
                 </Grid>
             </Border>
 
             <!-- Overlay -->
-            <TextBlock Classes="overline" Text="OVERLAY DE OBS" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.gift_editor.overlay_de_obs}" />
             <Border Classes="card">
                 <StackPanel Spacing="12">
                     <DockPanel>
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Overlay}" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="En el panel de regalos" FontWeight="SemiBold" />
-                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Sale en el overlay con su imagen y su precio." />
+                            <TextBlock Text="{i18n:Tr mobile.gift_editor.en_el_panel_de_regalos}" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr mobile.gift_editor.sale_en_el_overlay_con}" />
                         </StackPanel>
                     </DockPanel>
                     <StackPanel IsVisible="{Binding Overlay}">
-                        <TextBlock Classes="label" Text="Texto en el panel (opcional)" />
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.gift_editor.texto_en_el_panel_opcional}" />
                         <TextBox Text="{Binding OverlayText}" PlaceholderText="{Binding Name}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <!-- Detalles -->
-            <TextBlock Classes="overline" Text="DETALLES" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.gift_editor.detalles}" />
             <Border Classes="card">
                 <StackPanel Spacing="12">
                     <StackPanel>
-                        <TextBlock Classes="label" Text="Nombre en TikTok" />
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.gift_editor.nombre_en_tiktok}" />
                         <TextBox Text="{Binding Name}" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Classes="label" Text="Otros nombres (separados por coma)" />
-                        <TextBox Text="{Binding Also}" PlaceholderText="Rosa, Rose" />
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.gift_editor.otros_nombres_separados_por_coma}" />
+                        <TextBox Text="{Binding Also}" PlaceholderText="{i18n:Tr mobile.gift_editor.rosa_rose}" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Classes="label" Text="Id de TikTok (opcional)" />
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.gift_editor.id_de_tiktok_opcional}" />
                         <TextBox Text="{Binding Id}" TextInputOptions.ContentType="Digits" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Classes="label" Text="Nota" />
-                        <TextBox Text="{Binding Note}" PlaceholderText="Para acordarte de qué hace" />
+                        <TextBlock Classes="label" Text="{i18n:Tr mobile.gift_editor.nota}" />
+                        <TextBox Text="{Binding Note}" PlaceholderText="{i18n:Tr mobile.gift_editor.para_acordarte_de_que_hace}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -115,16 +124,16 @@
                         Command="{Binding DeleteSelectedCommand}" IsVisible="{Binding !ConfirmingDelete}">
                     <StackPanel Classes="btn">
                         <ctl:Icon Data="{StaticResource Icon.Trash}" />
-                        <TextBlock Text="Quitar este regalo" />
+                        <TextBlock Text="{i18n:Tr mobile.gift_editor.quitar_este_regalo}" />
                     </StackPanel>
                 </Button>
                 <Border Classes="callout danger" IsVisible="{Binding ConfirmingDelete}">
                     <StackPanel Spacing="10">
-                        <TextBlock Classes="body" Text="¿Quitar este regalo de la lista? Podrás deshacerlo justo después." />
+                        <TextBlock Classes="body" Text="{i18n:Tr mobile.gift_editor.quitar_este_regalo_de_la}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                            <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            <Button Content="{i18n:Tr common.cancel}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                     Command="{Binding CancelDeleteCommand}" />
-                            <Button Grid.Column="1" Classes="danger" Content="Quitar" HorizontalAlignment="Stretch"
+                            <Button Grid.Column="1" Classes="danger" Content="{i18n:Tr tik_tok.quitar}" HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Center" Command="{Binding DeleteSelectedCommand}" />
                         </Grid>
                     </StackPanel>

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -36,8 +37,8 @@
 
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6" Spacing="2">
-            <TextBlock Classes="h1" Text="Inicio" />
-            <TextBlock Classes="caption" Text="Elige el juego, revisa la sesión y conecta." />
+            <TextBlock Classes="h1" Text="{i18n:Tr common.inicio}" />
+            <TextBlock Classes="caption" Text="{i18n:Tr studio.elige_el_juego_revisa_la}" />
         </StackPanel>
 
         <TabControl>
@@ -46,7 +47,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Play}" />
-                        <TextBlock Text="Directo" />
+                        <TextBlock Text="{i18n:Tr studio.directo}" />
                     </StackPanel>
                 </TabItem.Header>
                 <Grid Margin="0,12,0,0">
@@ -64,28 +65,28 @@
                                     <StackPanel DockPanel.Dock="Right" Classes="bar">
                                         <Button Classes="ghost" Command="{Binding ToggleShowHiddenCommand}"
                                                 IsVisible="{Binding HasHiddenProfiles}"
-                                                ToolTip.Tip="Juegos del catálogo que quitaste de la lista. Clic derecho en uno para volver a mostrarlo.">
+                                                ToolTip.Tip="{i18n:Tr studio.juegos_del_catalogo_que_quitaste}">
                                             <TextBlock Text="{Binding ShowHiddenLabel}" />
                                         </Button>
                                         <Button Classes="ghost dangerText" Command="{Binding DeleteProfileCommand}"
                                                 IsVisible="{Binding ActiveIsCustom}" IsEnabled="{Binding CanEditSetup}">
                                             <StackPanel Classes="btnContent">
                                                 <ctl:Icon Data="{StaticResource Icon.Trash}" />
-                                                <TextBlock Text="Borrar este perfil" />
+                                                <TextBlock Text="{i18n:Tr studio.borrar_este_perfil}" />
                                             </StackPanel>
                                         </Button>
                                         <Button Classes="secondary" Margin="0" Command="{Binding NewProfileCommand}"
                                                 IsEnabled="{Binding CanEditSetup}"
-                                                ToolTip.Tip="Perfil propio, sin juego: comandos de chat y macros de teclas.">
+                                                ToolTip.Tip="{i18n:Tr studio.perfil_propio_sin_juego_comandos}">
                                             <StackPanel Classes="btnContent">
                                                 <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                                                <TextBlock Text="Nuevo perfil" />
+                                                <TextBlock Text="{i18n:Tr studio.nuevo_perfil}" />
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
                                     <StackPanel VerticalAlignment="Center" Spacing="2">
-                                        <TextBlock Classes="h2" Text="Juego" />
-                                        <TextBlock Classes="caption" FontSize="11" Text="El juego marcado define qué efectos puedes usar. Clic derecho en uno para borrarlo u ocultarlo." />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr studio.juego}" />
+                                        <TextBlock Classes="caption" FontSize="11" Text="{i18n:Tr studio.el_juego_marcado_define_que}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
@@ -109,16 +110,16 @@
                                                 <!-- Los comandos viven en la tarjeta: el menú es un popup, fuera del árbol de la página. -->
                                                 <Button.ContextFlyout>
                                                     <MenuFlyout>
-                                                        <MenuItem Header="Borrar perfil" Command="{Binding DeleteCommand}"
+                                                        <MenuItem Header="{i18n:Tr studio.borrar_perfil}" Command="{Binding DeleteCommand}"
                                                                   IsVisible="{Binding CanDelete}">
                                                             <MenuItem.Icon>
                                                                 <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                                             </MenuItem.Icon>
                                                         </MenuItem>
-                                                        <MenuItem Header="Ocultar de la lista" Command="{Binding HideCommand}"
+                                                        <MenuItem Header="{i18n:Tr studio.ocultar_de_la_lista}" Command="{Binding HideCommand}"
                                                                   IsVisible="{Binding CanHide}"
-                                                                  ToolTip.Tip="Es del catálogo: no se borra, se esconde. Vuelve con «Ver ocultos»." />
-                                                        <MenuItem Header="Volver a mostrar" Command="{Binding ShowCommand}"
+                                                                  ToolTip.Tip="{i18n:Tr studio.es_del_catalogo_no_se}" />
+                                                        <MenuItem Header="{i18n:Tr studio.volver_a_mostrar}" Command="{Binding ShowCommand}"
                                                                   IsVisible="{Binding CanShow}" />
                                                     </MenuFlyout>
                                                 </Button.ContextFlyout>
@@ -136,10 +137,10 @@
                                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"
                                                                        TextTrimming="CharacterEllipsis" MaxWidth="150" />
                                                             <Border Classes="pill" Padding="6,1" IsVisible="{Binding IsCustom}">
-                                                                <TextBlock Text="PROPIO" FontSize="9" />
+                                                                <TextBlock Text="{i18n:Tr studio.propio}" FontSize="9" />
                                                             </Border>
                                                             <Border Classes="pill" Padding="6,1" IsVisible="{Binding IsHidden}">
-                                                                <TextBlock Text="OCULTO" FontSize="9" />
+                                                                <TextBlock Text="{i18n:Tr studio.oculto}" FontSize="9" />
                                                             </Border>
                                                         </StackPanel>
                                                         <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource MutedBrush}"
@@ -160,23 +161,23 @@
                         <StackPanel Spacing="12">
                             <Border Classes="section" ctl:Tour.Key="studio.session">
                                 <StackPanel>
-                                    <TextBlock Classes="h2" Text="Sesión" Margin="0,0,0,12" />
-                                    <TextBlock Classes="fieldLabel" Text="Modo" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr studio.sesion}" Margin="0,0,0,12" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.modo}" />
                                     <UniformGrid Columns="3" Margin="0,0,0,8">
-                                        <RadioButton Classes="chip seg" Content="En vivo" IsChecked="{Binding IsModeLive}" GroupName="Mode"
+                                        <RadioButton Classes="chip seg" Content="{i18n:Tr common.en_vivo}" IsChecked="{Binding IsModeLive}" GroupName="Mode"
                                                      IsEnabled="{Binding CanEditSetup}" />
-                                        <RadioButton Classes="chip seg" Content="Anotar" IsChecked="{Binding IsModeCapture}" GroupName="Mode"
+                                        <RadioButton Classes="chip seg" Content="{i18n:Tr studio.anotar}" IsChecked="{Binding IsModeCapture}" GroupName="Mode"
                                                      IsEnabled="{Binding CanEditSetup}"
-                                                     ToolTip.Tip="Anotar regalos: recibe los regalos de TikTok y los añade al catálogo. No envía efectos al juego." />
-                                        <RadioButton Classes="chip seg" Content="Sin conexión" IsChecked="{Binding IsModeSdk}" GroupName="Mode"
+                                                     ToolTip.Tip="{i18n:Tr studio.anotar_regalos_recibe_los_regalos}" />
+                                        <RadioButton Classes="chip seg" Content="{i18n:Tr common.sin_conexion}" IsChecked="{Binding IsModeSdk}" GroupName="Mode"
                                                      IsEnabled="{Binding CanEditSetup}"
-                                                     ToolTip.Tip="Sin conexión: no se conecta a TikTok ni Twitch. Sirve para probar efectos con los botones «Probar»." />
+                                                     ToolTip.Tip="{i18n:Tr studio.sin_conexion_no_se_conecta}" />
                                     </UniformGrid>
                                     <TextBlock Classes="caption" Margin="0,0,0,12" Text="{Binding ModeHint}" />
-                                    <CheckBox Content="Modo ensayo: no enviar efectos al juego"
+                                    <CheckBox Content="{i18n:Tr studio.modo_ensayo_no_enviar_efectos}"
                                               IsChecked="{Binding Simulate}" IsEnabled="{Binding CanEditSetup}" Margin="0,0,0,2" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,14"
-                                               Text="Todo funciona igual y lo ves en Actividad, pero no se manda nada al juego ni se pulsan teclas." />
+                                               Text="{i18n:Tr studio.todo_funciona_igual_y_lo}" />
                                     <Button Classes="connect"
                                             Classes.connecting="{Binding IsToneConnecting}"
                                             Classes.live="{Binding IsToneLive}"
@@ -208,10 +209,10 @@
                             <!-- Conexión con el juego: este equipo o otra IP de la red. -->
                             <Border Classes="section">
                                 <StackPanel>
-                                    <TextBlock Classes="h2" Text="Conexión con el juego" Margin="0,0,0,4" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr studio.conexion_con_el_juego}" Margin="0,0,0,4" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10"
-                                               Text="A qué equipo se mandan los efectos. Normalmente el juego está en este PC (127.0.0.1); si está en otro, escribe su IP." />
-                                    <TextBlock Classes="fieldLabel" Text="IP o nombre del equipo" />
+                                               Text="{i18n:Tr studio.a_que_equipo_se_mandan}" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.ip_o_nombre_del_equipo}" />
                                     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
                                         <TextBox Classes="mono" Text="{Binding GameHostText}" PlaceholderText="127.0.0.1"
                                                  IsEnabled="{Binding CanEditSetup}">
@@ -221,22 +222,22 @@
                                         </TextBox>
                                         <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Margin="8,0,0,0"
                                                    Text="{Binding GamePort, StringFormat=': {0}'}"
-                                                   ToolTip.Tip="Puerto del juego (lo define el perfil)" />
+                                                   ToolTip.Tip="{i18n:Tr studio.puerto_del_juego_lo_define}" />
                                     </Grid>
                                     <WrapPanel Margin="0,0,0,6">
-                                        <Button Classes="primary" Margin="0,0,8,8" Content="Guardar" Command="{Binding ApplyGameHostCommand}"
+                                        <Button Classes="primary" Margin="0,0,8,8" Content="{i18n:Tr common.guardar}" Command="{Binding ApplyGameHostCommand}"
                                                 IsEnabled="{Binding CanEditSetup}" IsVisible="{Binding GameHostDirty}" />
                                         <Button Classes="secondary" Margin="0,0,8,8" Command="{Binding TestGameHostCommand}"
                                                 IsEnabled="{Binding !TestingGameHost}"
-                                                ToolTip.Tip="Mira si el juego responde en esa IP (no manda ningún efecto)">
+                                                ToolTip.Tip="{i18n:Tr studio.mira_si_el_juego_responde}">
                                             <StackPanel Classes="btnContent">
                                                 <ctl:Icon Data="{StaticResource Icon.Link}" />
-                                                <TextBlock Text="Probar conexión" />
+                                                <TextBlock Text="{i18n:Tr studio.probar_conexion}" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Classes="ghost" Margin="0,0,8,8" Content="Este equipo" Command="{Binding UseLocalGameHostCommand}"
+                                        <Button Classes="ghost" Margin="0,0,8,8" Content="{i18n:Tr studio.este_equipo}" Command="{Binding UseLocalGameHostCommand}"
                                                 IsEnabled="{Binding CanEditSetup}" IsVisible="{Binding !GameHostIsLocal}"
-                                                ToolTip.Tip="Volver a 127.0.0.1 (el juego en este PC)" />
+                                                ToolTip.Tip="{i18n:Tr studio.volver_a_127_0_0}" />
                                     </WrapPanel>
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding GameHostSummary}" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding GameHostStatus}"
@@ -247,27 +248,27 @@
 
                             <Border Classes="section" IsVisible="{Binding HasGameTools}">
                                 <StackPanel>
-                                    <TextBlock Classes="h2" Text="Este juego" Margin="0,0,0,12" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr studio.este_juego}" Margin="0,0,0,12" />
                                     <StackPanel IsVisible="{Binding SupportsDeath}">
                                         <DockPanel Margin="0,0,0,10">
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding CounterDisplay}" FontSize="26"
                                                        FontWeight="Bold" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource GoldTextBrush}" />
                                             <StackPanel>
-                                                <TextBlock Classes="fieldLabel" Text="Contador" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.contador}" />
                                                 <WrapPanel>
-                                                    <RadioButton Classes="chip" Content="Muertes" IsChecked="{Binding CountUpMode}" GroupName="Death" />
-                                                    <RadioButton Classes="chip" Content="Vidas" IsChecked="{Binding LivesMode}" GroupName="Death" />
+                                                    <RadioButton Classes="chip" Content="{i18n:Tr studio.muertes}" IsChecked="{Binding CountUpMode}" GroupName="Death" />
+                                                    <RadioButton Classes="chip" Content="{i18n:Tr studio.vidas}" IsChecked="{Binding LivesMode}" GroupName="Death" />
                                                 </WrapPanel>
                                             </StackPanel>
                                         </DockPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
-                                            <TextBlock Classes="fieldLabel" Text="Empieza en" Margin="0" VerticalAlignment="Center" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.empieza_en}" Margin="0" VerticalAlignment="Center" />
                                             <TextBox Text="{Binding DeathStartText, UpdateSourceTrigger=LostFocus}" Width="90" />
                                         </StackPanel>
                                     </StackPanel>
                                     <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                        <Button Classes="secondary" Margin="0" Content="Poner a cero"
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.poner_a_cero}"
                                                 Command="{Binding ResetCounterCommand}"
                                                 IsVisible="{Binding SupportsDeath}" />
                                         <Button Classes="secondary" Margin="0" Content="{Binding RescueLabel}"
@@ -289,30 +290,30 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Monitor}" />
-                        <TextBlock Text="Overlays para OBS" />
+                        <TextBlock Text="{i18n:Tr studio.overlays_para_obs}" />
                     </StackPanel>
                 </TabItem.Header>
                 <DockPanel Margin="0,12,0,0">
                     <!-- Secciones: conexión y aspecto común, y un diseñador por overlay. -->
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
                         <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionGeneral}">
-                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Sliders}" /><TextBlock Text="General" /></StackPanel>
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Sliders}" /><TextBlock Text="{i18n:Tr studio.general}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionGifts}">
-                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Gift}" /><TextBlock Text="Regalos" /></StackPanel>
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Gift}" /><TextBlock Text="{i18n:Tr common.regalos}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionGoals}">
-                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Target}" /><TextBlock Text="Metas" /></StackPanel>
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Target}" /><TextBlock Text="{i18n:Tr common.metas}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionAlerts}">
-                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Bolt}" /><TextBlock Text="Alertas" /></StackPanel>
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Bolt}" /><TextBlock Text="{i18n:Tr studio.alertas}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionCounter}"
                                      IsVisible="{Binding SupportsDeath}">
-                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Heart}" /><TextBlock Text="Contador" /></StackPanel>
+                            <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Heart}" /><TextBlock Text="{i18n:Tr studio.contador}" /></StackPanel>
                         </RadioButton>
                         <RadioButton Classes="chip seg" MinWidth="120" GroupName="OvSection" IsChecked="{Binding OverlaySectionTwitch}"
-                                     ToolTip.Tip="Alertas de bits y puntos del canal, meta de bits, top y últimos canjes">
+                                     ToolTip.Tip="{i18n:Tr studio.alertas_de_bits_y_puntos}">
                             <StackPanel Classes="btnContent"><ctl:Icon Data="{StaticResource Icon.Twitch}" /><TextBlock Text="Twitch" /></StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -334,18 +335,18 @@
                                                           OnContent="" OffContent="" MinWidth="0" />
                                             <StackPanel Spacing="2">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <TextBlock Classes="h2" Text="Fuente de navegador" />
-                                                    <Border Classes="pill ok"><TextBlock Text="RECOMENDADO" FontSize="9" /></Border>
+                                                    <TextBlock Classes="h2" Text="{i18n:Tr studio.fuente_de_navegador}" />
+                                                    <Border Classes="pill ok"><TextBlock Text="{i18n:Tr studio.recomendado}" FontSize="9" /></Border>
                                                 </StackPanel>
                                                 <TextBlock Classes="caption"
-                                                           Text="Copia una dirección y añádela en OBS como «Fuente de navegador»: fondo transparente y sin ventanas sueltas." />
+                                                           Text="{i18n:Tr studio.copia_una_direccion_y_anadela}" />
                                             </StackPanel>
                                         </DockPanel>
                                         <StackPanel IsVisible="{Binding WebOverlayEnabled}" Spacing="8">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <TextBlock Classes="fieldLabel" Text="Puerto" Margin="0" VerticalAlignment="Center" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.puerto}" Margin="0" VerticalAlignment="Center" />
                                                 <TextBox Text="{Binding WebOverlayPortText}" Width="90" />
-                                                <Button Classes="secondary" Margin="0" Content="Aplicar" Command="{Binding ApplyWebCommand}" />
+                                                <Button Classes="secondary" Margin="0" Content="{i18n:Tr studio.aplicar}" Command="{Binding ApplyWebCommand}" />
                                             </StackPanel>
                                             <TextBlock Classes="caption" Text="{Binding WebOverlayStatus}" TextWrapping="Wrap" />
                                             <!-- Dominio de HiveShock: apunta a 127.0.0.1, así OBS no necesita IPs. -->
@@ -358,13 +359,13 @@
                                                             <TextBlock FontWeight="SemiBold"
                                                                        Text="{Binding WebOverlayDomain, StringFormat='Direcciones con {0}'}" />
                                                             <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                                       Text="Apunta a este equipo (127.0.0.1): es lo mismo que la IP, pero más fácil de leer. Con «otro PC de la red local» se usa la IP del equipo." />
+                                                                       Text="{i18n:Tr studio.apunta_a_este_equipo_127}" />
                                                         </StackPanel>
                                                     </DockPanel>
                                                     <DockPanel>
-                                                        <Button DockPanel.Dock="Left" Classes="secondary" Margin="0,0,8,0" Content="Comprobar"
+                                                        <Button DockPanel.Dock="Left" Classes="secondary" Margin="0,0,8,0" Content="{i18n:Tr studio.comprobar}"
                                                                 Command="{Binding CheckDomainCommand}" IsEnabled="{Binding !CheckingDomain}"
-                                                                ToolTip.Tip="Mira si el dominio llega a este equipo desde tu red" />
+                                                                ToolTip.Tip="{i18n:Tr studio.mira_si_el_dominio_llega}" />
                                                         <TextBlock Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"
                                                                    Text="{Binding WebOverlayDomainStatus}"
                                                                    Classes.ok="{Binding WebOverlayDomainOk}" Classes.warn="{Binding WebOverlayDomainWarn}" />
@@ -373,51 +374,51 @@
                                             </Border>
                                             <StackPanel IsVisible="{Binding WebOverlayRunning}" Spacing="6">
                                                 <Grid ColumnDefinitions="80,*,Auto">
-                                                    <TextBlock Classes="fieldLabel" Text="Alertas" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.alertas}" Margin="0" VerticalAlignment="Center" />
                                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding AlertsUrl}" IsReadOnly="True" />
-                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding AlertsUrl}">
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
                                                 </Grid>
                                                 <Grid ColumnDefinitions="80,*,Auto">
-                                                    <TextBlock Classes="fieldLabel" Text="Regalos" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.regalos}" Margin="0" VerticalAlignment="Center" />
                                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GiftsUrl}" IsReadOnly="True" />
-                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GiftsUrl}">
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
                                                 </Grid>
                                                 <Grid ColumnDefinitions="80,*,Auto">
-                                                    <TextBlock Classes="fieldLabel" Text="Metas" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.metas}" Margin="0" VerticalAlignment="Center" />
                                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GoalsUrl}" IsReadOnly="True" />
-                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GoalsUrl}">
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
                                                 </Grid>
                                                 <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding SupportsDeath}">
-                                                    <TextBlock Classes="fieldLabel" Text="Contador" Margin="0" VerticalAlignment="Center" />
+                                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.contador}" Margin="0" VerticalAlignment="Center" />
                                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding CounterUrl}" IsReadOnly="True" />
-                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding CounterUrl}">
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
                                                 </Grid>
                                                 <Grid ColumnDefinitions="80,*,Auto">
                                                     <TextBlock Classes="fieldLabel" Text="Twitch" Margin="0" VerticalAlignment="Center"
-                                                               ToolTip.Tip="Alertas de bits y puntos del canal" />
+                                                               ToolTip.Tip="{i18n:Tr studio.alertas_de_bits_y_puntos_2}" />
                                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchAlertsUrl}" IsReadOnly="True" />
-                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchAlertsUrl}">
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
                                                 </Grid>
                                                 <Grid ColumnDefinitions="80,*,Auto">
-                                                    <TextBlock Classes="fieldLabel" Text="Panel Twitch" Margin="0" VerticalAlignment="Center"
-                                                               TextWrapping="Wrap" ToolTip.Tip="Meta de bits, top y últimos canjes" />
+                                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.panel_twitch}" Margin="0" VerticalAlignment="Center"
+                                                               TextWrapping="Wrap" ToolTip.Tip="{i18n:Tr studio.meta_de_bits_top_y}" />
                                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchBoardUrl}" IsReadOnly="True" />
-                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchBoardUrl}">
                                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                                     </Button>
@@ -426,31 +427,31 @@
                                                     <Button Classes="secondary" Margin="0,0,8,0" Command="{Binding TestAlertCommand}">
                                                         <StackPanel Classes="btnContent">
                                                             <ctl:Icon Data="{StaticResource Icon.Send}" />
-                                                            <TextBlock Text="Probar alerta" />
+                                                            <TextBlock Text="{i18n:Tr studio.probar_alerta}" />
                                                         </StackPanel>
                                                     </Button>
                                                     <Button Classes="secondary" Margin="0,0,8,0" Command="{Binding ExportDesignsCommand}"
-                                                            ToolTip.Tip="Guarda el aspecto y el diseño de todos los overlays en un archivo (para la app Android u otro PC)">
+                                                            ToolTip.Tip="{i18n:Tr studio.guarda_el_aspecto_y_el}">
                                                         <StackPanel Classes="btnContent">
                                                             <ctl:Icon Data="{StaticResource Icon.Upload}" />
-                                                            <TextBlock Text="Exportar diseños" />
+                                                            <TextBlock Text="{i18n:Tr studio.exportar_disenos}" />
                                                         </StackPanel>
                                                     </Button>
                                                     <Button Classes="secondary" Command="{Binding ImportDesignsCommand}"
-                                                            ToolTip.Tip="Carga los diseños exportados desde la app Android u otro PC">
+                                                            ToolTip.Tip="{i18n:Tr studio.carga_los_disenos_exportados_desde}">
                                                         <StackPanel Classes="btnContent">
                                                             <ctl:Icon Data="{StaticResource Icon.Download}" />
-                                                            <TextBlock Text="Importar diseños" />
+                                                            <TextBlock Text="{i18n:Tr studio.importar_disenos}" />
                                                         </StackPanel>
                                                     </Button>
                                                 </WrapPanel>
                                                 <Border Classes="callout" Margin="0,4,0,0">
                                                     <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
-                                                               Text="Extras en la dirección de alertas: ?sonido=1 (aviso sonoro), ?duracion=8 (segundos), ?tipos=gift o ?tipos=follow. En cualquiera: ?escala=1.2, ?fondo=0 (sin tarjeta) y ?opacidad=0.8 (transparencia de todo el overlay)." />
+                                                               Text="{i18n:Tr studio.extras_en_la_direccion_de}" />
                                                 </Border>
                                             </StackPanel>
                                         </StackPanel>
-                                        <CheckBox Content="Permitir verlos desde otro PC de la red local" IsChecked="{Binding WebOverlayLan}"
+                                        <CheckBox Content="{i18n:Tr studio.permitir_verlos_desde_otro_pc}" IsChecked="{Binding WebOverlayLan}"
                                                   Margin="0,10,0,0" />
                                     </StackPanel>
                                 </Border>
@@ -458,20 +459,20 @@
                                 <!-- Ventanas -->
                                 <Border Classes="section">
                                     <StackPanel>
-                                        <TextBlock Classes="h2" Text="Ventanas en pantalla" />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr studio.ventanas_en_pantalla}" />
                                         <TextBlock Classes="caption" Margin="0,2,0,12"
-                                                   Text="Ventanas aparte para capturar en OBS. Arrástralas donde quieras." />
+                                                   Text="{i18n:Tr studio.ventanas_aparte_para_capturar_en}" />
                                         <StackPanel Spacing="6">
-                                            <CheckBox Content="Mostrar panel de regalos en pantalla" IsChecked="{Binding ShowGiftsOnStream}" />
-                                            <CheckBox Content="Mostrar metas en pantalla" IsChecked="{Binding ShowGoalsOnStream}" />
-                                            <CheckBox Content="Mostrar alertas en pantalla" IsChecked="{Binding ShowAlertsOnStream}" />
-                                            <CheckBox Content="Mostrar alertas de Twitch (bits y puntos) en pantalla" IsChecked="{Binding ShowTwitchAlertsOnStream}" />
-                                            <CheckBox Content="Mostrar panel de Twitch (meta de bits, top y canjes) en pantalla" IsChecked="{Binding ShowTwitchBoardOnStream}" />
-                                            <CheckBox Content="Mostrar contador en pantalla" IsChecked="{Binding ShowCounterOnStream}"
+                                            <CheckBox Content="{i18n:Tr studio.mostrar_panel_de_regalos_en}" IsChecked="{Binding ShowGiftsOnStream}" />
+                                            <CheckBox Content="{i18n:Tr studio.mostrar_metas_en_pantalla}" IsChecked="{Binding ShowGoalsOnStream}" />
+                                            <CheckBox Content="{i18n:Tr studio.mostrar_alertas_en_pantalla}" IsChecked="{Binding ShowAlertsOnStream}" />
+                                            <CheckBox Content="{i18n:Tr studio.mostrar_alertas_de_twitch_bits}" IsChecked="{Binding ShowTwitchAlertsOnStream}" />
+                                            <CheckBox Content="{i18n:Tr studio.mostrar_panel_de_twitch_meta}" IsChecked="{Binding ShowTwitchBoardOnStream}" />
+                                            <CheckBox Content="{i18n:Tr studio.mostrar_contador_en_pantalla}" IsChecked="{Binding ShowCounterOnStream}"
                                                       IsVisible="{Binding SupportsDeath}" />
                                         </StackPanel>
                                         <Grid ColumnDefinitions="Auto,*,48" Margin="0,14,0,0">
-                                            <TextBlock Classes="fieldLabel" Text="Tamaño" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.tamano}" Margin="0,0,12,0" VerticalAlignment="Center" />
                                             <Slider Grid.Column="1" Minimum="1.0" Maximum="3.0" TickFrequency="0.1" IsSnapToTickEnabled="True"
                                                     Value="{Binding OverlayScale}" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
@@ -487,9 +488,9 @@
                             <DockPanel>
                                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer"
+                                        <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr common.restablecer}"
                                                 Command="{Binding ResetOverlayLookCommand}" />
-                                        <TextBlock Classes="h2" Text="Aspecto" VerticalAlignment="Center" />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr studio.aspecto}" VerticalAlignment="Center" />
                                     </DockPanel>
                                 </Border>
                                 <Border DockPanel.Dock="Top" Margin="14,14,14,0" Padding="18,14" CornerRadius="10" Height="170"
@@ -511,7 +512,7 @@
                                                        Foreground="{Binding PreviewTitleBrush}"
                                                        HorizontalAlignment="{Binding PreviewAlign}"
                                                        IsVisible="{Binding ShowGiftsTitle}" />
-                                            <TextBlock Text="Rosa"
+                                            <TextBlock Text="{i18n:Tr studio.rosa}"
                                                        FontSize="{Binding OverlayGiftNameSize}"
                                                        FontWeight="SemiBold"
                                                        Foreground="{Binding PreviewGiftBrush}"
@@ -521,131 +522,131 @@
                                 </Border>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel Margin="14,16,14,16">
-                                        <TextBlock Classes="overline" Text="TEXTOS" Margin="0,0,0,10" />
+                                        <TextBlock Classes="overline" Text="{i18n:Tr common.textos}" Margin="0,0,0,10" />
                                         <StackPanel Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Título del contador" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.titulo_del_contador}" />
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="4" Margin="6,0,0,0">
-                                                    <Button Classes="ghost" Content="Vidas" Command="{Binding UseTitleVidasCommand}" />
-                                                    <Button Classes="ghost" Content="Muertes" Command="{Binding UseTitleMuertesCommand}" />
+                                                    <Button Classes="ghost" Content="{i18n:Tr studio.vidas}" Command="{Binding UseTitleVidasCommand}" />
+                                                    <Button Classes="ghost" Content="{i18n:Tr studio.muertes}" Command="{Binding UseTitleMuertesCommand}" />
                                                 </StackPanel>
-                                                <TextBox Text="{Binding CounterTitleText}" PlaceholderText="Muertes" />
+                                                <TextBox Text="{Binding CounterTitleText}" PlaceholderText="{i18n:Tr studio.muertes}" />
                                             </DockPanel>
                                         </StackPanel>
                                         <StackPanel Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Título del panel de regalos" />
-                                            <TextBox Text="{Binding GiftsTitleText}" PlaceholderText="Regalos" />
-                                            <CheckBox Content="Mostrar el título del panel" IsChecked="{Binding ShowGiftsTitle}" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.titulo_del_panel_de_regalos}" />
+                                            <TextBox Text="{Binding GiftsTitleText}" PlaceholderText="{i18n:Tr common.regalos}" />
+                                            <CheckBox Content="{i18n:Tr studio.mostrar_el_titulo_del_panel}" IsChecked="{Binding ShowGiftsTitle}" />
                                         </StackPanel>
 
-                                        <TextBlock Classes="overline" Text="TAMAÑOS" Margin="0,6,0,10" />
+                                        <TextBlock Classes="overline" Text="{i18n:Tr studio.tamanos}" Margin="0,6,0,10" />
                                         <Grid ColumnDefinitions="110,*,40" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,14">
-                                            <TextBlock Grid.Row="0" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Número" />
+                                            <TextBlock Grid.Row="0" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr studio.numero}" />
                                             <Slider Grid.Row="0" Grid.Column="1" Minimum="28" Maximum="140" TickFrequency="2" IsSnapToTickEnabled="True"
                                                     Value="{Binding OverlayNumberSize}" />
                                             <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                                        Text="{Binding OverlayNumberSize, StringFormat={}{0:0}}" />
-                                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Títulos" />
+                                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.titulos}" />
                                             <Slider Grid.Row="1" Grid.Column="1" Minimum="10" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True"
                                                     Value="{Binding OverlayTitleSize}" />
                                             <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                                        Text="{Binding OverlayTitleSize, StringFormat={}{0:0}}" />
-                                            <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Nombres de regalo" />
+                                            <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr studio.nombres_de_regalo}" />
                                             <Slider Grid.Row="2" Grid.Column="1" Minimum="10" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True"
                                                     Value="{Binding OverlayGiftNameSize}" />
                                             <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                                        Text="{Binding OverlayGiftNameSize, StringFormat={}{0:0}}" />
                                         </Grid>
 
-                                        <TextBlock Classes="overline" Text="COLORES" Margin="0,0,0,10" />
-                                        <TextBlock Classes="fieldLabel" Text="Número" />
+                                        <TextBlock Classes="overline" Text="{i18n:Tr studio.colores}" Margin="0,0,0,10" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.numero}" />
                                         <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsNumberColorTheme}" Background="{DynamicResource TextBrush}"
                                                         Command="{Binding SetNumberColorCommand}" CommandParameter="theme" />
-                                                <TextBlock Text="Tema" />
+                                                <TextBlock Text="{i18n:Tr studio.tema}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsNumberColorGold}" Background="#EBA00A"
                                                         Command="{Binding SetNumberColorCommand}" CommandParameter="#EBA00A" />
-                                                <TextBlock Text="Oro" />
+                                                <TextBlock Text="{i18n:Tr studio.oro}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsNumberColorBlue}" Background="#075BAA"
                                                         Command="{Binding SetNumberColorCommand}" CommandParameter="#075BAA" />
-                                                <TextBlock Text="Azul" />
+                                                <TextBlock Text="{i18n:Tr studio.azul}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsNumberColorWhite}" Background="#F7F7F7"
                                                         Command="{Binding SetNumberColorCommand}" CommandParameter="#F7F7F7" />
-                                                <TextBlock Text="Blanco" />
+                                                <TextBlock Text="{i18n:Tr studio.blanco}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsNumberColorBlack}" Background="#0E1520"
                                                         Command="{Binding SetNumberColorCommand}" CommandParameter="#0E1520" />
-                                                <TextBlock Text="Negro" />
+                                                <TextBlock Text="{i18n:Tr studio.negro}" />
                                             </StackPanel>
                                             <ctl:ColorPickerButton Color="{Binding OverlayNumberColor}" Known="#EBA00A,#075BAA,#F7F7F7,#0E1520" />
                                         </WrapPanel>
-                                        <TextBlock Classes="fieldLabel" Text="Títulos" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.titulos}" />
                                         <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsTitleColorTheme}" Background="{DynamicResource MutedBrush}"
                                                         Command="{Binding SetTitleColorCommand}" CommandParameter="theme" />
-                                                <TextBlock Text="Tema" />
+                                                <TextBlock Text="{i18n:Tr studio.tema}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsTitleColorGold}" Background="#EBA00A"
                                                         Command="{Binding SetTitleColorCommand}" CommandParameter="#EBA00A" />
-                                                <TextBlock Text="Oro" />
+                                                <TextBlock Text="{i18n:Tr studio.oro}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsTitleColorWhite}" Background="#F7F7F7"
                                                         Command="{Binding SetTitleColorCommand}" CommandParameter="#F7F7F7" />
-                                                <TextBlock Text="Blanco" />
+                                                <TextBlock Text="{i18n:Tr studio.blanco}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsTitleColorBlack}" Background="#0E1520"
                                                         Command="{Binding SetTitleColorCommand}" CommandParameter="#0E1520" />
-                                                <TextBlock Text="Negro" />
+                                                <TextBlock Text="{i18n:Tr studio.negro}" />
                                             </StackPanel>
                                             <ctl:ColorPickerButton Color="{Binding OverlayTitleColor}" Known="#EBA00A,#F7F7F7,#0E1520" />
                                         </WrapPanel>
-                                        <TextBlock Classes="fieldLabel" Text="Nombres de regalo" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.nombres_de_regalo}" />
                                         <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,14">
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsGiftColorTheme}" Background="{DynamicResource TextBrush}"
                                                         Command="{Binding SetGiftColorCommand}" CommandParameter="theme" />
-                                                <TextBlock Text="Tema" />
+                                                <TextBlock Text="{i18n:Tr studio.tema}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsGiftColorGold}" Background="#EBA00A"
                                                         Command="{Binding SetGiftColorCommand}" CommandParameter="#EBA00A" />
-                                                <TextBlock Text="Oro" />
+                                                <TextBlock Text="{i18n:Tr studio.oro}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsGiftColorWhite}" Background="#F7F7F7"
                                                         Command="{Binding SetGiftColorCommand}" CommandParameter="#F7F7F7" />
-                                                <TextBlock Text="Blanco" />
+                                                <TextBlock Text="{i18n:Tr studio.blanco}" />
                                             </StackPanel>
                                             <StackPanel Classes="swatch">
                                                 <Button Classes="swatch" Classes.selected="{Binding IsGiftColorBlack}" Background="#0E1520"
                                                         Command="{Binding SetGiftColorCommand}" CommandParameter="#0E1520" />
-                                                <TextBlock Text="Negro" />
+                                                <TextBlock Text="{i18n:Tr studio.negro}" />
                                             </StackPanel>
                                             <ctl:ColorPickerButton Color="{Binding OverlayGiftColor}" Known="#EBA00A,#F7F7F7,#0E1520" />
                                         </WrapPanel>
 
-                                        <TextBlock Classes="overline" Text="POSICIÓN Y FONDO" Margin="0,0,0,10" />
+                                        <TextBlock Classes="overline" Text="{i18n:Tr studio.posicion_y_fondo}" Margin="0,0,0,10" />
                                         <WrapPanel Margin="0,0,0,8">
-                                            <RadioButton Classes="chip" Content="Al centro" IsChecked="{Binding OverlayAlignCenter}" GroupName="OvAlign" />
-                                            <RadioButton Classes="chip" Content="A la izquierda" IsChecked="{Binding OverlayAlignLeft}" GroupName="OvAlign" />
+                                            <RadioButton Classes="chip" Content="{i18n:Tr studio.al_centro}" IsChecked="{Binding OverlayAlignCenter}" GroupName="OvAlign" />
+                                            <RadioButton Classes="chip" Content="{i18n:Tr studio.a_la_izquierda}" IsChecked="{Binding OverlayAlignLeft}" GroupName="OvAlign" />
                                         </WrapPanel>
-                                        <CheckBox Content="Mostrar fondo (apágalo si usas chroma key)"
+                                        <CheckBox Content="{i18n:Tr studio.mostrar_fondo_apagalo_si_usas}"
                                                   IsChecked="{Binding OverlayShowBackground}" Margin="0,0,0,8" />
                                         <Grid ColumnDefinitions="110,*,48" IsVisible="{Binding OverlayShowBackground}">
-                                            <TextBlock Classes="fieldLabel" Text="Opacidad fondo" Margin="0" VerticalAlignment="Center"
-                                                       ToolTip.Tip="La de todos los overlays. Cada overlay puede tener la suya en su sección (Opacidad)." />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr studio.opacidad_fondo}" Margin="0" VerticalAlignment="Center"
+                                                       ToolTip.Tip="{i18n:Tr studio.la_de_todos_los_overlays}" />
                                             <Slider Grid.Column="1" Minimum="0.2" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"
                                                     Value="{Binding OverlayBackgroundOpacity}" />
                                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"

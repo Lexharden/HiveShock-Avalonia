@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -55,7 +56,7 @@ public sealed partial class StepListViewModel : ViewModelBase
     public bool CanAdd => Rows.Count < EffectPlan.MaxSteps - 1;
 
     /// <summary>«+2 efectos» para listas; vacío si no hay extras.</summary>
-    public string Summary => Rows.Count == 0 ? "" : Rows.Count == 1 ? "+1 efecto" : $"+{Rows.Count} efectos";
+    public string Summary => Rows.Count == 0 ? "" : Loc.Instance.Plural("steps.summary", Rows.Count);
 
     /// <summary>Sustituye los pasos por una copia de <paramref name="steps"/> (sin tocar los originales).</summary>
     public void Load(IEnumerable<EditableGiftStep> steps)

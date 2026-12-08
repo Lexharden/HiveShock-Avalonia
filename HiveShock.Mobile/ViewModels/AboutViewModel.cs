@@ -5,6 +5,7 @@ using HiveShock.Configuration;
 using HiveShock.Logging;
 using HiveShock.Mobile.Services;
 using HiveShock.Updates;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -14,7 +15,10 @@ public sealed partial class AboutViewModel : ObservableObject
     public string Developer => ProductInfo.Vendor;
     public string WebsiteUrl => ProductInfo.Website;
     public string KoFiUrl => ProductInfo.KoFiUrl;
-    public string VersionLabel => $"Versión {ReadVersion()}";
+    /// <summary>Cambió el idioma: los textos calculados se vuelven a pedir.</summary>
+    public void Relocalize() => OnPropertyChanged(string.Empty);
+
+    public string VersionLabel => Loc.T("mobile.ui.version_label", ReadVersion());
 
     private static readonly TimeSpan AutoCheckEvery = TimeSpan.FromHours(20);
 
@@ -37,7 +41,7 @@ public sealed partial class AboutViewModel : ObservableObject
         await CheckUpdateAsync().ConfigureAwait(true);
     }
 
-    [ObservableProperty] private string _updateText = "Comprueba si hay una versión nueva.";
+    [ObservableProperty] private string _updateText = Loc.T("mobile.ui.comprueba_si_hay_una_version");
     [ObservableProperty] private bool _updateAvailable;
     [ObservableProperty] private bool _checking;
     [ObservableProperty] private string _newVersion = "";
@@ -56,7 +60,7 @@ public sealed partial class AboutViewModel : ObservableObject
 
         Checking = true;
         UpdateAvailable = false;
-        UpdateText = "Buscando…";
+        UpdateText = Loc.T("mobile.ui.buscando");
         try
         {
             _updates ??= new UpdateService(new HttpClient(), ReadVersion(), new UpdateOptions { CheckOnStart = false });
@@ -65,22 +69,22 @@ public sealed partial class AboutViewModel : ObservableObject
             {
                 _updateUrl = release.HtmlUrl;
                 UpdateAvailable = true;
-                UpdateText = $"Hay una versión nueva: {release.Version}";
+                UpdateText = Loc.T("mobile.ui.update_available", release.Version);
                 NewVersion = release.Version;
             }
             else if (_updates.State == UpdateState.Failed)
             {
-                UpdateText = string.IsNullOrWhiteSpace(_updates.Error) ? "No se pudo comprobar." : _updates.Error;
+                UpdateText = string.IsNullOrWhiteSpace(_updates.Error) ? Loc.T("mobile.ui.no_se_pudo_comprobar") : _updates.Error;
             }
             else
             {
-                UpdateText = "Tienes la última versión.";
+                UpdateText = Loc.T("mobile.ui.tienes_la_ultima_version");
             }
         }
         catch (Exception ex)
         {
             BridgeLog.Warn($"Actualizaciones: {ex.Message}");
-            UpdateText = "No se pudo comprobar. Revisa tu conexión.";
+            UpdateText = Loc.T("mobile.ui.no_se_pudo_comprobar_revisa");
         }
         finally
         {

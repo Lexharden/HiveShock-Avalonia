@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -23,7 +24,7 @@ public sealed class TwitchDeviceDialog : Window
         var root = new StackPanel { Margin = new Thickness(22) };
         root.Children.Add(new TextBlock
         {
-            Text = "Escribe este código en la página que se abrió:",
+            Text = Loc.T("twitch_device.prompt"),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 12),
         });
@@ -37,7 +38,7 @@ public sealed class TwitchDeviceDialog : Window
         root.Children.Add(_code);
         _hint = new TextBlock
         {
-            Text = "Si el navegador no abre, ve a twitch.tv/activate",
+            Text = Loc.T("twitch_device.fallback"),
             TextWrapping = TextWrapping.Wrap,
             Opacity = 0.8,
             FontSize = 12,
@@ -47,7 +48,7 @@ public sealed class TwitchDeviceDialog : Window
 
         var cancel = new Button
         {
-            Content = "Cancelar",
+            Content = Loc.T("common.cancel"),
             Classes = { "secondary" },
             HorizontalAlignment = HorizontalAlignment.Right,
             IsCancel = true,
@@ -62,6 +63,6 @@ public sealed class TwitchDeviceDialog : Window
     public void ShowStart(TwitchDeviceStart start)
     {
         _code.Text = start.UserCode;
-        _hint.Text = $"Se abre el navegador. Si no, ve a {start.VerificationUri}";
+        _hint.Text = Loc.T("twitch_device.opening", start.VerificationUri);
     }
 }

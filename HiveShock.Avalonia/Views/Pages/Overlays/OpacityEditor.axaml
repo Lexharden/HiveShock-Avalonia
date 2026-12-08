@@ -1,17 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              x:Class="HiveShock.Avalonia.Views.Pages.Overlays.OpacityEditor"
              x:DataType="vm:OpacitySettings">
     <!-- Mismo bloque en todos los diseñadores: opacidad del overlay entero y del fondo. -->
     <StackPanel>
-        <TextBlock Classes="overline" Text="OPACIDAD" Margin="0,6,0,10" />
+        <TextBlock Classes="overline" Text="{i18n:Tr designer.opacity_editor.opacidad}" Margin="0,6,0,10" />
         <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,6">
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Classes="fieldLabel" Margin="0" Text="Overlay" />
+                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr designer.opacity_editor.overlay}" />
             </StackPanel>
             <Slider Grid.Column="1" Minimum="0.1" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                    Value="{Binding Opacity}" ToolTip.Tip="Todo el overlay: fondo, textos e imágenes" />
+                    Value="{Binding Opacity}" ToolTip.Tip="{i18n:Tr designer.opacity_editor.todo_el_overlay_fondo_textos}" />
             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                        Text="{Binding Opacity, StringFormat={}{0:P0}}" />
         </Grid>
@@ -21,12 +22,12 @@
             <Button Classes="ghost" Margin="0" Content="70 %" Command="{Binding PresetCommand}" CommandParameter="0.7" />
             <Button Classes="ghost" Margin="0" Content="50 %" Command="{Binding PresetCommand}" CommandParameter="0.5" />
         </WrapPanel>
-        <CheckBox Content="Fondo con opacidad propia" IsChecked="{Binding OwnBackground}" Margin="0,0,0,4"
-                  ToolTip.Tip="Si no, el fondo usa la opacidad de Overlays → General" />
+        <CheckBox Content="{i18n:Tr designer.opacity_editor.fondo_con_opacidad_propia}" IsChecked="{Binding OwnBackground}" Margin="0,0,0,4"
+                  ToolTip.Tip="{i18n:Tr designer.opacity_editor.si_no_el_fondo_usa}" />
         <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="Solo el fondo de las tarjetas: los textos e imágenes no pierden nitidez." />
+                   Text="{i18n:Tr designer.opacity_editor.solo_el_fondo_de_las}" />
         <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,12" IsVisible="{Binding OwnBackground}">
-            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Fondo" />
+            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr designer.opacity_editor.fondo}" />
             <Slider Grid.Column="1" Minimum="0.05" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
                     Value="{Binding BackgroundOpacity}" />
             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"

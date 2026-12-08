@@ -9,6 +9,7 @@ using Avalonia.Styling;
 using HiveShock.Avalonia.Services;
 using HiveShock.Avalonia.Themes;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Overlays;
 
@@ -160,7 +161,7 @@ public sealed class TwitchAlertView : Grid
 
         var who = new TextBlock
         {
-            Text = string.IsNullOrWhiteSpace(a.User) ? "Alguien" : a.User,
+            Text = string.IsNullOrWhiteSpace(a.User) ? Loc.T("sample.someone") : a.User,
             FontSize = (minimal ? 22 : 30) * u,
             FontWeight = FontWeight.Black,
             Foreground = new SolidColorBrush(accent),

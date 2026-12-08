@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
@@ -10,8 +11,8 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
             <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="10" ctl:Tour.Key="twitch.account">
                 <ToggleSwitch IsChecked="{Binding Studio.TwitchEnabled}" IsEnabled="{Binding Studio.CanEditSetup}"
-                              OnContent="Activo en este directo" OffContent="Desactivado"
-                              ToolTip.Tip="Si está desactivado, HiveShock no se conecta al chat de Twitch." />
+                              OnContent="{i18n:Tr common.activo_en_este_directo}" OffContent="{i18n:Tr common.desactivado}"
+                              ToolTip.Tip="{i18n:Tr twitch.si_esta_desactivado_hiveshock_no}" />
                 <Border Classes="pill ok" Padding="10,4" IsVisible="{Binding Studio.TwitchHasAccount}">
                     <TextBlock FontSize="12" Text="{Binding Studio.TwitchLogin, StringFormat=@{0}}" />
                 </Border>
@@ -21,10 +22,10 @@
                         IsVisible="{Binding !Studio.TwitchHasAccount}">
                     <StackPanel Classes="btnContent">
                         <ctl:Icon Data="{StaticResource Icon.Twitch}" />
-                        <TextBlock Text="Entrar con Twitch" />
+                        <TextBlock Text="{i18n:Tr twitch.entrar_con_twitch}" />
                     </StackPanel>
                 </Button>
-                <Button Classes="secondary" Margin="0" Content="Salir"
+                <Button Classes="secondary" Margin="0" Content="{i18n:Tr twitch.salir}"
                         Command="{Binding Studio.DisconnectTwitchCommand}"
                         IsEnabled="{Binding Studio.CanEditSetup}"
                         IsVisible="{Binding Studio.TwitchHasAccount}" />
@@ -48,29 +49,29 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Chat}" />
-                        <TextBlock Text="Chat" />
+                        <TextBlock Text="{i18n:Tr common.chat}" />
                     </StackPanel>
                 </TabItem.Header>
                 <DockPanel Margin="0,12,0,0">
                     <Border DockPanel.Dock="Top" Classes="section" Padding="14,10" Margin="0,0,0,12">
                         <WrapPanel ItemSpacing="20" LineSpacing="8" VerticalAlignment="Center">
                             <ToggleSwitch IsChecked="{Binding Events.TwitchChatEnabled}"
-                                          OnContent="Comandos activados" OffContent="Comandos desactivados" />
+                                          OnContent="{i18n:Tr common.comandos_activados}" OffContent="{i18n:Tr common.comandos_desactivados}" />
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Classes="fieldLabel" Margin="0" Text="Prefijo" VerticalAlignment="Center" />
+                                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr common.prefijo}" VerticalAlignment="Center" />
                                 <TextBox Text="{Binding Events.TwitchChatPrefix}" Width="56" HorizontalContentAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
-                                        ToolTip.Tip="Segundos que cada espectador espera entre dos comandos.">
-                                <TextBlock Classes="fieldLabel" Margin="0" Text="Espera por espectador" VerticalAlignment="Center" />
+                                        ToolTip.Tip="{i18n:Tr common.segundos_que_cada_espectador_espera}">
+                                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr common.espera_por_espectador}" VerticalAlignment="Center" />
                                 <TextBox Text="{Binding Events.TwitchChatCooldownText}" Width="56" HorizontalContentAlignment="Center" />
-                                <TextBlock Classes="caption" Text="s" VerticalAlignment="Center" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr common.s}" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
-                                        ToolTip.Tip="Segundos mínimos entre dos comandos de cualquier espectador.">
-                                <TextBlock Classes="fieldLabel" Margin="0" Text="Espera entre todos" VerticalAlignment="Center" />
+                                        ToolTip.Tip="{i18n:Tr common.segundos_minimos_entre_dos_comandos}">
+                                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr common.espera_entre_todos}" VerticalAlignment="Center" />
                                 <TextBox Text="{Binding Events.TwitchChatGlobalGapText}" Width="56" HorizontalContentAlignment="Center" />
-                                <TextBlock Classes="caption" Text="s" VerticalAlignment="Center" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr common.s}" VerticalAlignment="Center" />
                             </StackPanel>
                         </WrapPanel>
                     </Border>
@@ -86,15 +87,15 @@
                                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="2">
-                                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddTwitchCommandCommand}" ToolTip.Tip="Añadir comando (Ctrl+N)">
+                                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddTwitchCommandCommand}" ToolTip.Tip="{i18n:Tr common.anadir_comando_ctrl_n}">
                                                 <ctl:Icon Data="{StaticResource Icon.Plus}" />
                                             </Button>
-                                            <Button Classes="icon" Command="{Binding Events.RemoveTwitchCommandCommand}" ToolTip.Tip="Eliminar el comando seleccionado (Supr)">
+                                            <Button Classes="icon" Command="{Binding Events.RemoveTwitchCommandCommand}" ToolTip.Tip="{i18n:Tr common.eliminar_el_comando_seleccionado_supr}">
                                                 <ctl:Icon Data="{StaticResource Icon.Trash}" />
                                             </Button>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <TextBlock Classes="h2" Text="Comandos" />
+                                            <TextBlock Classes="h2" Text="{i18n:Tr common.comandos}" />
                                             <Border Classes="pill">
                                                 <TextBlock Text="{Binding Events.TwitchChatCommands.Count}" />
                                             </Border>
@@ -106,7 +107,7 @@
                                         <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Command="{Binding Events.SaveCommand}">
                                             <StackPanel Classes="btnContent">
                                                 <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                                <TextBlock Text="Guardar" />
+                                                <TextBlock Text="{i18n:Tr common.guardar}" />
                                             </StackPanel>
                                         </Button>
                                         <ctl:SaveStatusChip DataContext="{Binding Events.SaveStatus}" />
@@ -121,7 +122,7 @@
                                              ctl:ListGestures.Reorder="True">
                                             <ListBox.ContextFlyout>
                                                 <MenuFlyout>
-                                                    <MenuItem Header="Eliminar" Command="{Binding Events.RemoveTwitchCommandCommand}">
+                                                    <MenuItem Header="{i18n:Tr common.eliminar}" Command="{Binding Events.RemoveTwitchCommandCommand}">
                                                         <MenuItem.Icon>
                                                             <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                                         </MenuItem.Icon>
@@ -156,8 +157,8 @@
                                     </ListBox>
                                     <StackPanel Classes="empty" IsVisible="{Binding !Events.TwitchChatCommands.Count}">
                                         <ctl:Icon Data="{StaticResource Icon.Chat}" />
-                                        <TextBlock Classes="h2" Text="Sin comandos" />
-                                        <TextBlock Classes="caption" Text="Crea uno con + y elige qué hace en el juego." />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr common.sin_comandos}" />
+                                        <TextBlock Classes="caption" Text="{i18n:Tr twitch.crea_uno_con_y_elige}" />
                                     </StackPanel>
                                 </Panel>
                             </DockPanel>
@@ -169,8 +170,8 @@
                             <Panel>
                                 <StackPanel Classes="empty" IsVisible="{Binding Events.SelectedTwitchCommand, Converter={x:Static ObjectConverters.IsNull}}">
                                     <ctl:Icon Data="{StaticResource Icon.Chat}" />
-                                    <TextBlock Classes="h2" Text="Elige un comando" />
-                                    <TextBlock Classes="caption" Text="Selecciona un comando de la lista para editarlo." />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr common.elige_un_comando}" />
+                                    <TextBlock Classes="caption" Text="{i18n:Tr common.selecciona_un_comando_de_la}" />
                                 </StackPanel>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                                               IsVisible="{Binding Events.SelectedTwitchCommand, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -178,11 +179,11 @@
                                                 x:DataType="vm:ChatCommandRowViewModel">
                                         <UniformGrid Classes="formRow">
                                             <StackPanel Grid.Column="0" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Palabra que escribe el espectador" />
-                                                <TextBox Text="{Binding Word}" PlaceholderText="p. ej. saltar" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.palabra_que_escribe_el_espectador}" />
+                                                <TextBox Text="{Binding Word}" PlaceholderText="{i18n:Tr common.p_ej_saltar}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding $parent[UserControl].((vm:TwitchViewModel)DataContext).Events.EffectsWithNone}"
                                                           SelectedValue="{Binding Effect}"
@@ -204,7 +205,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Gem}" />
-                        <TextBlock Text="Bits" />
+                        <TextBlock Text="{i18n:Tr twitch.bits}" />
                     </StackPanel>
                 </TabItem.Header>
                 <Grid Margin="0,12,0,0">
@@ -218,15 +219,15 @@
                             <Border DockPanel.Dock="Top" Classes="paneHeader">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="2">
-                                        <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddBitsRuleCommand}" ToolTip.Tip="Añadir regla de bits (Ctrl+N)">
+                                        <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddBitsRuleCommand}" ToolTip.Tip="{i18n:Tr twitch.anadir_regla_de_bits_ctrl}">
                                             <ctl:Icon Data="{StaticResource Icon.Plus}" />
                                         </Button>
-                                        <Button Classes="icon" Command="{Binding Events.RemoveBitsRuleCommand}" ToolTip.Tip="Eliminar la regla seleccionada (Supr)">
+                                        <Button Classes="icon" Command="{Binding Events.RemoveBitsRuleCommand}" ToolTip.Tip="{i18n:Tr twitch.eliminar_la_regla_seleccionada_supr}">
                                             <ctl:Icon Data="{StaticResource Icon.Trash}" />
                                         </Button>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                        <TextBlock Classes="h2" Text="Reglas de bits" />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr twitch.reglas_de_bits}" />
                                         <Border Classes="pill">
                                             <TextBlock Text="{Binding Events.TwitchBits.Count}" />
                                         </Border>
@@ -238,7 +239,7 @@
                                     <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Command="{Binding Events.SaveCommand}">
                                         <StackPanel Classes="btnContent">
                                             <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                            <TextBlock Text="Guardar" />
+                                            <TextBlock Text="{i18n:Tr common.guardar}" />
                                         </StackPanel>
                                     </Button>
                                     <ctl:SaveStatusChip DataContext="{Binding Events.SaveStatus}" />
@@ -252,7 +253,7 @@
                                          ctl:ListGestures.DeleteCommand="{Binding Events.RemoveBitsRuleCommand}">
                                         <ListBox.ContextFlyout>
                                             <MenuFlyout>
-                                                <MenuItem Header="Eliminar" Command="{Binding Events.RemoveBitsRuleCommand}">
+                                                <MenuItem Header="{i18n:Tr common.eliminar}" Command="{Binding Events.RemoveBitsRuleCommand}">
                                                     <MenuItem.Icon>
                                                         <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                                     </MenuItem.Icon>
@@ -267,14 +268,14 @@
                                                     <TextBlock Text="{Binding StepSummary}" />
                                                 </Border>
                                                 <Border DockPanel.Dock="Right" Classes="pill" Margin="8,0,0,0" IsVisible="{Binding !ShowInOverlay}"
-                                                        ToolTip.Tip="No sale en la tabla «Bits y efectos» del panel de Twitch">
-                                                    <TextBlock Text="Oculto en OBS" />
+                                                        ToolTip.Tip="{i18n:Tr twitch.no_sale_en_la_tabla}">
+                                                    <TextBlock Text="{i18n:Tr twitch.oculto_en_obs}" />
                                                 </Border>
                                                 <StackPanel Spacing="2">
                                                     <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
-                                                        <Run Text="Desde " Foreground="{DynamicResource FaintBrush}" />
+                                                        <Run Text="{i18n:Tr twitch.desde}" Foreground="{DynamicResource FaintBrush}" />
                                                         <Run Text="{Binding MinText}" />
-                                                        <Run Text=" bits" Foreground="{DynamicResource FaintBrush}" />
+                                                        <Run Text="{i18n:Tr twitch.bits_2}" Foreground="{DynamicResource FaintBrush}" />
                                                         <Run Text="  " />
                                                         <Run Text="{Binding OverlayNameText}" Foreground="{DynamicResource AccentBrush}" FontWeight="Normal" />
                                                     </TextBlock>
@@ -293,8 +294,8 @@
                                 </ListBox>
                                 <StackPanel Classes="empty" IsVisible="{Binding !Events.TwitchBits.Count}">
                                     <ctl:Icon Data="{StaticResource Icon.Gem}" />
-                                    <TextBlock Classes="h2" Text="Sin reglas de bits" />
-                                    <TextBlock Classes="caption" Text="Elige qué pasa en el juego a partir de cierta cantidad de bits." />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr twitch.sin_reglas_de_bits}" />
+                                    <TextBlock Classes="caption" Text="{i18n:Tr twitch.elige_que_pasa_en_el}" />
                                 </StackPanel>
                             </Panel>
                         </DockPanel>
@@ -306,8 +307,8 @@
                         <Panel>
                             <StackPanel Classes="empty" IsVisible="{Binding Events.SelectedBitsRule, Converter={x:Static ObjectConverters.IsNull}}">
                                 <ctl:Icon Data="{StaticResource Icon.Gem}" />
-                                <TextBlock Classes="h2" Text="Elige una regla" />
-                                <TextBlock Classes="caption" Text="Selecciona una regla de la lista para editarla." />
+                                <TextBlock Classes="h2" Text="{i18n:Tr twitch.elige_una_regla}" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr twitch.selecciona_una_regla_de_la}" />
                             </StackPanel>
                             <ScrollViewer VerticalScrollBarVisibility="Auto"
                                           IsVisible="{Binding Events.SelectedBitsRule, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -315,11 +316,11 @@
                                             x:DataType="vm:BitsRowViewModel">
                                     <Grid ColumnDefinitions="Auto,16,*">
                                         <StackPanel Grid.Column="0" Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="A partir de (bits)" />
-                                            <TextBox Text="{Binding MinText}" Width="140" PlaceholderText="mín. bits" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr twitch.a_partir_de_bits}" />
+                                            <TextBox Text="{Binding MinText}" Width="140" PlaceholderText="{i18n:Tr twitch.min_bits}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                             <ComboBox HorizontalAlignment="Stretch"
                                                       ItemsSource="{Binding $parent[UserControl].((vm:TwitchViewModel)DataContext).Events.EffectsWithNone}"
                                                       SelectedValue="{Binding Effect}"
@@ -333,16 +334,16 @@
                                             <DockPanel>
                                                 <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="" OffContent="" MinWidth="0" />
                                                 <StackPanel Spacing="2">
-                                                    <TextBlock Text="En el overlay de OBS" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{i18n:Tr twitch.en_el_overlay_de_obs}" FontWeight="SemiBold" />
                                                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                               Text="Sale en la tabla «Bits y efectos» del panel de Twitch. Apagado, el tramo sigue funcionando pero no se enseña." />
+                                                               Text="{i18n:Tr twitch.sale_en_la_tabla_bits}" />
                                                 </StackPanel>
                                             </DockPanel>
                                             <StackPanel Classes="field" Margin="0">
-                                                <TextBlock Classes="fieldLabel" Text="Nombre en el overlay" />
-                                                <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Vacío = el nombre del efecto" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr twitch.nombre_en_el_overlay}" />
+                                                <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="{i18n:Tr twitch.vacio_el_nombre_del_efecto}" />
                                                 <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                           Text="Lo que se lee en la tabla «Bits y efectos» y en la alerta, p. ej. «Zombi sorpresa». La alerta lo usa aunque la fila esté oculta." />
+                                                           Text="{i18n:Tr twitch.lo_que_se_lee_en}" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -358,7 +359,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Sparkle}" />
-                        <TextBlock Text="Recompensas" />
+                        <TextBlock Text="{i18n:Tr twitch.recompensas}" />
                     </StackPanel>
                 </TabItem.Header>
                 <DockPanel Margin="0,12,0,0">
@@ -371,35 +372,35 @@
                                         IsVisible="{Binding Events.ChannelRewardsNeedRelogin}">
                                     <StackPanel Classes="btnContent">
                                         <ctl:Icon Data="{StaticResource Icon.Twitch}" />
-                                        <TextBlock Text="Volver a entrar con Twitch" />
+                                        <TextBlock Text="{i18n:Tr twitch.volver_a_entrar_con_twitch}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Classes="primary" Margin="0"
                                         Command="{Binding Events.CreateTwitchRewardCommand}"
                                         IsVisible="{Binding Events.ChannelRewardsCanManage}"
                                         IsEnabled="{Binding !Events.ChannelRewardsBusy}"
-                                        ToolTip.Tip="Crea la recompensa en tu canal. Las creadas desde HiveShock devuelven los puntos si el efecto no llega y se pausan cuando no estás conectado.">
+                                        ToolTip.Tip="{i18n:Tr twitch.crea_la_recompensa_en_tu}">
                                     <StackPanel Classes="btnContent">
                                         <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                                        <TextBlock Text="Crear en Twitch" />
+                                        <TextBlock Text="{i18n:Tr twitch.crear_en_twitch}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Classes="secondary" Margin="0"
                                         Command="{Binding Events.RefreshChannelRewardsCommand}"
                                         IsEnabled="{Binding !Events.ChannelRewardsBusy}"
                                         IsVisible="{Binding Studio.TwitchHasAccount}"
-                                        ToolTip.Tip="Vuelve a leer las recompensas de tu canal (si creaste o cambiaste alguna en Twitch).">
+                                        ToolTip.Tip="{i18n:Tr twitch.vuelve_a_leer_las_recompensas}">
                                     <StackPanel Classes="btnContent">
                                         <ctl:Icon Data="{StaticResource Icon.Refresh}" />
-                                        <TextBlock Text="Actualizar lista" />
+                                        <TextBlock Text="{i18n:Tr twitch.actualizar_lista}" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Classes="caption" TextWrapping="Wrap"
-                                           Text="Cuando alguien canjea una recompensa de puntos de tu canal, pasa esto en el juego." />
+                                           Text="{i18n:Tr twitch.cuando_alguien_canjea_una_recompensa}" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"
-                                           Text="Las creadas con «Crear en Twitch» devuelven los puntos si el efecto no llega al juego (pausa, espectador bloqueado, juego cerrado) y se pausan solas cuando no estás conectado. Las del panel de Twitch solo reaccionan: sus puntos se gastan siempre." />
+                                           Text="{i18n:Tr twitch.las_creadas_con_crear_en}" />
                                 <TextBlock TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold" Margin="0,4,0,0"
                                            Text="{Binding Events.ChannelRewardsStatus}"
                                            IsVisible="{Binding Events.ChannelRewardsHasStatus}" />
@@ -418,15 +419,15 @@
                                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="2">
-                                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddRewardCommand}" ToolTip.Tip="Añadir recompensa (Ctrl+N)">
+                                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddRewardCommand}" ToolTip.Tip="{i18n:Tr twitch.anadir_recompensa_ctrl_n}">
                                                 <ctl:Icon Data="{StaticResource Icon.Plus}" />
                                             </Button>
-                                            <Button Classes="icon" Command="{Binding Events.RemoveRewardCommand}" ToolTip.Tip="Eliminar la recompensa seleccionada (Supr)">
+                                            <Button Classes="icon" Command="{Binding Events.RemoveRewardCommand}" ToolTip.Tip="{i18n:Tr twitch.eliminar_la_recompensa_seleccionada_supr}">
                                                 <ctl:Icon Data="{StaticResource Icon.Trash}" />
                                             </Button>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <TextBlock Classes="h2" Text="Recompensas" />
+                                            <TextBlock Classes="h2" Text="{i18n:Tr twitch.recompensas}" />
                                             <Border Classes="pill">
                                                 <TextBlock Text="{Binding Events.TwitchRewards.Count}" />
                                             </Border>
@@ -438,7 +439,7 @@
                                         <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Command="{Binding Events.SaveCommand}">
                                             <StackPanel Classes="btnContent">
                                                 <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                                <TextBlock Text="Guardar" />
+                                                <TextBlock Text="{i18n:Tr common.guardar}" />
                                             </StackPanel>
                                         </Button>
                                         <ctl:SaveStatusChip DataContext="{Binding Events.SaveStatus}" />
@@ -453,7 +454,7 @@
                                              ctl:ListGestures.Reorder="True">
                                         <ListBox.ContextFlyout>
                                             <MenuFlyout>
-                                                <MenuItem Header="Eliminar" Command="{Binding Events.RemoveRewardCommand}">
+                                                <MenuItem Header="{i18n:Tr common.eliminar}" Command="{Binding Events.RemoveRewardCommand}">
                                                     <MenuItem.Icon>
                                                         <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                                     </MenuItem.Icon>
@@ -469,12 +470,12 @@
                                                     </Border>
                                                     <Border DockPanel.Dock="Right" Classes="pill ok" Margin="8,0,0,0"
                                                             IsVisible="{Binding IsManaged}"
-                                                            ToolTip.Tip="Creada desde HiveShock: devuelve los puntos si el efecto no llega y se pausa sola.">
+                                                            ToolTip.Tip="{i18n:Tr twitch.creada_desde_hiveshock_devuelve_los}">
                                                         <TextBlock Text="HiveShock" />
                                                     </Border>
                                                     <Border DockPanel.Dock="Right" Classes="pill" Margin="8,0,0,0" IsVisible="{Binding !ShowInOverlay}"
-                                                            ToolTip.Tip="No sale en la tabla «Bits y efectos» del panel de Twitch">
-                                                        <TextBlock Text="Oculto en OBS" />
+                                                            ToolTip.Tip="{i18n:Tr twitch.no_sale_en_la_tabla}">
+                                                        <TextBlock Text="{i18n:Tr twitch.oculto_en_obs}" />
                                                     </Border>
                                                     <StackPanel Spacing="2">
                                                         <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
@@ -496,8 +497,8 @@
                                     </ListBox>
                                     <StackPanel Classes="empty" IsVisible="{Binding !Events.TwitchRewards.Count}">
                                         <ctl:Icon Data="{StaticResource Icon.Sparkle}" />
-                                        <TextBlock Classes="h2" Text="Sin recompensas" />
-                                        <TextBlock Classes="caption" Text="Añade una con + y elige qué pasa en el juego cuando la canjean." />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr twitch.sin_recompensas}" />
+                                        <TextBlock Classes="caption" Text="{i18n:Tr twitch.anade_una_con_y_elige}" />
                                     </StackPanel>
                                 </Panel>
                             </DockPanel>
@@ -509,8 +510,8 @@
                             <Panel>
                                 <StackPanel Classes="empty" IsVisible="{Binding Events.SelectedReward, Converter={x:Static ObjectConverters.IsNull}}">
                                     <ctl:Icon Data="{StaticResource Icon.Sparkle}" />
-                                    <TextBlock Classes="h2" Text="Elige una recompensa" />
-                                    <TextBlock Classes="caption" Text="Selecciona una recompensa de la lista para editarla." />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr twitch.elige_una_recompensa}" />
+                                    <TextBlock Classes="caption" Text="{i18n:Tr twitch.selecciona_una_recompensa_de_la}" />
                                 </StackPanel>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                                               IsVisible="{Binding Events.SelectedReward, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -518,16 +519,16 @@
                                                 x:DataType="vm:RewardRowViewModel">
                                         <UniformGrid Classes="formRow">
                                             <StackPanel Grid.Column="0" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Recompensa del canal" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr twitch.recompensa_del_canal}" />
                                                 <ComboBox HorizontalAlignment="Stretch"
-                                                          PlaceholderText="Elige una recompensa"
+                                                          PlaceholderText="{i18n:Tr twitch.elige_una_recompensa}"
                                                           ItemsSource="{Binding $parent[UserControl].((vm:TwitchViewModel)DataContext).Events.ChannelRewards}"
                                                           SelectedValue="{Binding RewardId}"
                                                           SelectedValueBinding="{Binding Id}"
                                                           DisplayMemberBinding="{Binding Display}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding $parent[UserControl].((vm:TwitchViewModel)DataContext).Events.EffectsWithNone}"
                                                           SelectedValue="{Binding Effect}"
@@ -538,25 +539,25 @@
                                         <Border Classes="section" Padding="12,10" Margin="0,0,0,12" IsVisible="{Binding IsManaged}">
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                                    <Button Classes="secondary" Margin="0" Content="Editar en Twitch"
+                                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr twitch.editar_en_twitch}"
                                                             Command="{Binding $parent[UserControl].((vm:TwitchViewModel)DataContext).Events.EditTwitchRewardCommand}"
                                                             IsEnabled="{Binding !$parent[UserControl].((vm:TwitchViewModel)DataContext).Events.ChannelRewardsBusy}" />
-                                                    <Button Classes="ghost" Margin="0" Content="Borrar de Twitch"
+                                                    <Button Classes="ghost" Margin="0" Content="{i18n:Tr twitch.borrar_de_twitch}"
                                                             Command="{Binding $parent[UserControl].((vm:TwitchViewModel)DataContext).Events.DeleteTwitchRewardCommand}"
                                                             IsEnabled="{Binding !$parent[UserControl].((vm:TwitchViewModel)DataContext).Events.ChannelRewardsBusy}" />
                                                 </StackPanel>
                                                 <TextBlock Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"
-                                                           Text="Creada desde HiveShock: si el efecto no llega al juego se devuelven los puntos, y se pausa sola cuando no estás conectado." />
+                                                           Text="{i18n:Tr twitch.creada_desde_hiveshock_si_el}" />
                                             </DockPanel>
                                         </Border>
                                         <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12" IsVisible="{Binding IsPanelReward}"
                                                    Foreground="{DynamicResource MutedBrush}"
-                                                   Text="Creada en el panel de Twitch: solo reacciona y sus puntos se gastan siempre. Si quieres que los devuelva, créala con «Crear en Twitch»." />
+                                                   Text="{i18n:Tr twitch.creada_en_el_panel_de}" />
                                         <StackPanel Classes="field" IsVisible="{Binding IsManual}">
-                                            <TextBlock Classes="fieldLabel" Text="O escribe el nombre exacto de la recompensa" />
-                                            <TextBox Text="{Binding Title}" PlaceholderText="p. ej. Soltar un enemigo" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr twitch.o_escribe_el_nombre_exacto}" />
+                                            <TextBox Text="{Binding Title}" PlaceholderText="{i18n:Tr twitch.p_ej_soltar_un_enemigo}" />
                                             <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                       Text="Sin elegirla de la lista se reconoce por el nombre: si la renombras en Twitch, cámbialo aquí también." />
+                                                       Text="{i18n:Tr twitch.sin_elegirla_de_la_lista}" />
                                         </StackPanel>
                                         <ctl:StepListEditor DataContext="{Binding Steps}" Margin="0,6,0,0" />
                                         <Border Classes="section" Padding="14,12" Margin="0,14,0,0">
@@ -564,16 +565,16 @@
                                                 <DockPanel>
                                                     <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="" OffContent="" MinWidth="0" />
                                                     <StackPanel Spacing="2">
-                                                        <TextBlock Text="En el overlay de OBS" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{i18n:Tr twitch.en_el_overlay_de_obs}" FontWeight="SemiBold" />
                                                         <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                                   Text="Sale en la tabla «Bits y efectos» del panel de Twitch. Apagado, la recompensa sigue funcionando pero no se enseña." />
+                                                                   Text="{i18n:Tr twitch.sale_en_la_tabla_bits_2}" />
                                                     </StackPanel>
                                                 </DockPanel>
                                                 <StackPanel Classes="field" Margin="0">
-                                                    <TextBlock Classes="fieldLabel" Text="Nombre en el overlay" />
-                                                    <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Vacío = el nombre del efecto" />
+                                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr twitch.nombre_en_el_overlay}" />
+                                                    <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="{i18n:Tr twitch.vacio_el_nombre_del_efecto}" />
                                                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                               Text="Lo que se lee en la tabla «Bits y efectos» y en la alerta, p. ej. «Zombi sorpresa». La alerta lo usa aunque la fila esté oculta." />
+                                                               Text="{i18n:Tr twitch.lo_que_se_lee_en}" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -590,7 +591,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.UserPlus}" />
-                        <TextBlock Text="Seguidores" />
+                        <TextBlock Text="{i18n:Tr twitch.seguidores}" />
                     </StackPanel>
                 </TabItem.Header>
                 <DockPanel Margin="0,12,0,0">
@@ -598,7 +599,7 @@
                         <Button DockPanel.Dock="Right" Classes="primary" Margin="0" Command="{Binding Events.SaveCommand}">
                             <StackPanel Classes="btnContent">
                                 <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                <TextBlock Text="Guardar" />
+                                <TextBlock Text="{i18n:Tr common.guardar}" />
                             </StackPanel>
                         </Button>
                         <ctl:SaveStatusChip DataContext="{Binding Events.SaveStatus}" HorizontalAlignment="Left" />
@@ -611,22 +612,22 @@
                                         <ctl:Icon Data="{StaticResource Icon.UserPlus}" Size="17" Foreground="{DynamicResource AccentTextBrush}" />
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Classes="h2" Text="Nuevo seguidor" />
-                                        <TextBlock Classes="caption" Text="Cuando alguien te sigue en Twitch" />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr common.nuevo_seguidor}" />
+                                        <TextBlock Classes="caption" Text="{i18n:Tr twitch.cuando_alguien_te_sigue_en}" />
                                     </StackPanel>
                                 </StackPanel>
                                 <StackPanel Classes="field">
-                                    <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Events.EffectsWithNone}"
                                               SelectedValue="{Binding Events.TwitchFollowEffect}"
                                               SelectedValueBinding="{Binding Id}"
                                               DisplayMemberBinding="{Binding Display}" />
                                 </StackPanel>
-                                <CheckBox Content="Solo la primera vez que sigue" Margin="0,0,0,4"
-                                          ToolTip.Tip="Evita el spam de seguir y dejar de seguir."
+                                <CheckBox Content="{i18n:Tr common.solo_la_primera_vez_que}" Margin="0,0,0,4"
+                                          ToolTip.Tip="{i18n:Tr common.evita_el_spam_de_seguir}"
                                           IsChecked="{Binding Events.FollowOncePerUser}" />
                                 <Button Classes="ghost" Padding="8,4" MinHeight="28" Margin="0,0,0,10" HorizontalAlignment="Left"
-                                        Content="Olvidar seguidores" Command="{Binding Events.ClearFollowHistoryCommand}" />
+                                        Content="{i18n:Tr common.olvidar_seguidores}" Command="{Binding Events.ClearFollowHistoryCommand}" />
                                 <ctl:StepListEditor DataContext="{Binding Events.TwitchFollowSteps}" />
                             </StackPanel>
                         </Border>

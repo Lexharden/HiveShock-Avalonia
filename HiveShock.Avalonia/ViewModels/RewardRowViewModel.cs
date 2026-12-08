@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -68,10 +69,10 @@ public sealed partial class RewardRowViewModel : ViewModelBase
         set => SetEffectId(ref _effect, value);
     }
 
-    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? "Recompensa sin nombre" : Title.Trim();
+    public string DisplayTitle => string.IsNullOrWhiteSpace(Title) ? Loc.T("reward.unnamed") : Title.Trim();
 
     /// <summary>« · 500 puntos» detrás del nombre en la lista; vacío si no se conoce el coste.</summary>
-    public string CostText => Cost > 0 ? $" · {Cost:N0} puntos" : "";
+    public string CostText => Cost > 0 ? " · " + Loc.T("reward.points", Cost) : "";
 
     /// <summary>Sin id solo se puede reconocer por el nombre: se muestra el campo para escribirlo.</summary>
     public bool IsManual => string.IsNullOrWhiteSpace(RewardId);
@@ -107,5 +108,5 @@ public sealed record RewardChoice(string Id, string Title, int Cost, bool IsActi
 {
     // Las de HiveShock se pausan solas sin directo: «pausada» no es un aviso para ellas.
     public string Display =>
-        $"{Title} · {Cost:N0} puntos{(IsManageable ? " · HiveShock" : IsActive ? "" : " (pausada o desactivada en Twitch)")}";
+        $"{Title} · {Loc.T("reward.points", Cost)}{(IsManageable ? " · HiveShock" : IsActive ? "" : " " + Loc.T("reward.inactive"))}";
 }

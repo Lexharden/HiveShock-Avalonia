@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using HiveShock.Avalonia.Services;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -15,7 +16,7 @@ public sealed class CatalogPickDialog : Window
 
     public CatalogPickDialog(IReadOnlyList<CatalogGift> items)
     {
-        Title = "Elegir un regalo";
+        Title = Loc.T("catalog_pick.title");
         Width = 560;
         Height = 480;
         MinWidth = 420;
@@ -39,7 +40,7 @@ public sealed class CatalogPickDialog : Window
             DockPanel.SetDock(image, Dock.Left);
             row.Children.Add(image);
             var diamonds = gift.Diamonds?.ToString() ?? "—";
-            var seen = gift.Seen > 0 ? $" · visto {gift.Seen} {(gift.Seen == 1 ? "vez" : "veces")}" : "";
+            var seen = gift.Seen > 0 ? " · " + Loc.Instance.Plural("catalog_pick.seen", gift.Seen) : "";
             row.Children.Add(new StackPanel
             {
                 Children =
@@ -47,7 +48,7 @@ public sealed class CatalogPickDialog : Window
                     new TextBlock { Text = gift.DisplayName, FontWeight = FontWeight.SemiBold },
                     new TextBlock
                     {
-                        Text = $"{diamonds} diamantes{seen}",
+                        Text = Loc.T("catalog_pick.diamonds", diamonds) + seen,
                         FontSize = 12,
                         Opacity = 0.75,
                     },
@@ -76,14 +77,14 @@ public sealed class CatalogPickDialog : Window
 
         var title = new TextBlock
         {
-            Text = "Catálogo de regalos",
+            Text = Loc.T("catalog_pick.heading"),
             FontSize = 15,
             FontWeight = FontWeight.SemiBold,
             Margin = new Thickness(0, 0, 0, 8),
         };
 
         var count = new TextBlock { FontSize = 12, Opacity = 0.75, Margin = new Thickness(2, 6, 0, 8) };
-        var search = new TextBox { PlaceholderText = "Buscar por nombre o ID…", Classes = { "search" } };
+        var search = new TextBox { PlaceholderText = Loc.T("catalog_pick.search"), Classes = { "search" } };
         void Filter()
         {
             var query = search.Text;
@@ -94,8 +95,8 @@ public sealed class CatalogPickDialog : Window
             }
 
             count.Text = string.IsNullOrWhiteSpace(query)
-                ? $"{items.Count} regalos"
-                : $"{visible.Count} de {items.Count} regalos";
+                ? Loc.T("catalog_pick.count", items.Count)
+                : Loc.T("catalog_pick.count_filtered", visible.Count, items.Count);
             if (visible.Count > 0)
             {
                 list.SelectedIndex = 0;
@@ -122,9 +123,9 @@ public sealed class CatalogPickDialog : Window
 
         var header = new StackPanel { Children = { title, search, count } };
 
-        var cancel = new Button { Content = "Cancelar", Classes = { "secondary" }, IsCancel = true };
+        var cancel = new Button { Content = Loc.T("common.cancel"), Classes = { "secondary" }, IsCancel = true };
         cancel.Click += (_, _) => Close(false);
-        var ok = new Button { Content = "Usar este", Classes = { "primary" }, IsDefault = true, MinWidth = 110 };
+        var ok = new Button { Content = Loc.T("catalog_pick.use"), Classes = { "primary" }, IsDefault = true, MinWidth = 110 };
         ok.Click += (_, _) => Confirm(list);
 
         var buttons = new StackPanel

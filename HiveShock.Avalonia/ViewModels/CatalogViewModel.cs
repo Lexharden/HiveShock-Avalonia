@@ -5,6 +5,7 @@ using HiveShock.Avalonia.Services;
 using HiveShock.Configuration;
 using HiveShock;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -35,6 +36,12 @@ public sealed partial class CatalogViewModel : ViewModelBase
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
+    public override void OnLanguageChanged()
+    {
+        ApplyFilter();
+        base.OnLanguageChanged();
+    }
+
     public void Load()
     {
         _shell.Runtime.ReloadCatalog();
@@ -60,8 +67,8 @@ public sealed partial class CatalogViewModel : ViewModelBase
 
         var seen = _all.Count(g => !g.IsReferenceOnly);
         Summary = query.Length == 0
-            ? $"{_all.Count} regalos · {seen} vistos en tus directos"
-            : $"{Rows.Count} de {_all.Count} regalos";
+            ? Loc.T("catalog.summary", _all.Count, seen)
+            : Loc.T("catalog_pick.count_filtered", Rows.Count, _all.Count);
     }
 
     [RelayCommand]
@@ -75,7 +82,7 @@ public sealed partial class CatalogViewModel : ViewModelBase
     {
         if (Selected == null)
         {
-            _shell.Dialogs.Info("Catálogo", "Elige un regalo para editarlo.");
+            _shell.Dialogs.Info(Loc.T("gifts.catalog_title"), Loc.T("catalog.pick_to_edit"));
             return;
         }
 
@@ -98,7 +105,7 @@ public sealed partial class CatalogViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Warn("Catálogo", ex.Message);
+            _shell.Dialogs.Warn(Loc.T("gifts.catalog_title"), ex.Message);
         }
     }
 
@@ -117,7 +124,7 @@ public sealed partial class CatalogViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Warn("Carpeta", ex.Message);
+            _shell.Dialogs.Warn(Loc.T("catalog.folder"), ex.Message);
         }
     }
 
@@ -126,7 +133,7 @@ public sealed partial class CatalogViewModel : ViewModelBase
     {
         if (Selected == null)
         {
-            _shell.Dialogs.Info("Catálogo", "Elige un regalo para usarlo en este juego.");
+            _shell.Dialogs.Info(Loc.T("gifts.catalog_title"), Loc.T("catalog.pick_to_use"));
             return;
         }
 

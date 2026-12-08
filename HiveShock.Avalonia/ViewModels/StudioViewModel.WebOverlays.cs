@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -61,7 +62,7 @@ public sealed partial class StudioViewModel
         CheckingDomain = true;
         WebOverlayDomainOk = false;
         WebOverlayDomainWarn = false;
-        WebOverlayDomainStatus = $"Comprobando {host}…";
+        WebOverlayDomainStatus = Loc.T("web.checking", host);
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
@@ -71,24 +72,24 @@ public sealed partial class StudioViewModel
             {
                 case HiveShock.Overlays.OverlayHost.Check.ThisMachine:
                     WebOverlayDomainOk = true;
-                    WebOverlayDomainStatus = $"Listo: {host} apunta a este equipo ({list}).";
+                    WebOverlayDomainStatus = Loc.T("web.domain_ok", host, list);
                     break;
                 case HiveShock.Overlays.OverlayHost.Check.Elsewhere:
                     WebOverlayDomainWarn = true;
                     WebOverlayDomainStatus =
-                        $"{host} apunta a {list}, no a este equipo. Desactiva el dominio y usa la dirección con la IP.";
+                        Loc.T("web.domain_elsewhere", host, list);
                     break;
                 default:
                     WebOverlayDomainWarn = true;
                     WebOverlayDomainStatus =
-                        $"{host} no responde en tu red. Puede que tu router o tu DNS bloqueen dominios que apuntan a 127.0.0.1 (protección «DNS rebinding»): desactiva el dominio y usa la dirección con la IP.";
+                        Loc.T("web.domain_blocked", host);
                     break;
             }
         }
         catch (OperationCanceledException)
         {
             WebOverlayDomainWarn = true;
-            WebOverlayDomainStatus = "La comprobación tardó demasiado. Revisa tu conexión e inténtalo otra vez.";
+            WebOverlayDomainStatus = Loc.T("web.domain_timeout");
         }
         finally
         {
@@ -110,7 +111,7 @@ public sealed partial class StudioViewModel
 
         if (!int.TryParse(WebOverlayPortText.Trim(), out var port) || port is < 1024 or > 65535)
         {
-            WebOverlayStatus = "El puerto debe estar entre 1024 y 65535.";
+            WebOverlayStatus = Loc.T("web.port_range");
             return;
         }
 
@@ -130,22 +131,22 @@ public sealed partial class StudioViewModel
         WebOverlayRunning = web.IsRunning;
         if (!WebOverlayEnabled)
         {
-            WebOverlayStatus = "Desactivado.";
+            WebOverlayStatus = Loc.T("web.disabled");
         }
         else if (!web.IsRunning)
         {
-            WebOverlayStatus = $"No se pudo abrir el puerto {WebOverlayPortText}: está ocupado. Prueba con otro número y pulsa Aplicar.";
+            WebOverlayStatus = Loc.T("web.port_busy", WebOverlayPortText);
         }
         else
         {
             WebOverlayStatus = web.AllowLan
-                ? "Activo en la red local. Solo funciona con la clave que lleva la dirección: no la compartas."
-                : "Activo solo en este equipo.";
+                ? Loc.T("web.active_lan")
+                : Loc.T("web.active_local");
         }
 
         if (web.IsRunning && _shell.Prefs.ResolveWebOverlayDomain() is { } domain)
         {
-            WebOverlayStatus += $" Las direcciones usan {domain}.";
+            WebOverlayStatus += " " + Loc.T("web.uses_domain", domain);
         }
 
         // El dominio apunta a 127.0.0.1: con la red local activada se usa la IP del equipo (si no, otro PC no llega).
@@ -185,14 +186,14 @@ public sealed partial class StudioViewModel
         }
 
         await _shell.Overlays.CopyAsync(url);
-        WebOverlayStatus = "Dirección copiada. En OBS: Fuentes → + → Navegador → pega la dirección.";
+        WebOverlayStatus = Loc.T("web.copied");
     }
 
     /// <summary>Guarda todos los diseños de los overlays en un archivo (para la app móvil u otro equipo).</summary>
     [RelayCommand]
     private async Task ExportDesignsAsync()
     {
-        var path = await _shell.Dialogs.PickSaveJsonAsync("Exportar diseños de los overlays", "diseños" + HiveShock.Overlays.OverlayDesignPackage.FileExtension);
+        var path = await _shell.Dialogs.PickSaveJsonAsync(Loc.T("web.export_title"), Loc.T("web.export_file") + HiveShock.Overlays.OverlayDesignPackage.FileExtension);
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
@@ -201,11 +202,11 @@ public sealed partial class StudioViewModel
         try
         {
             await File.WriteAllTextAsync(path, _shell.Prefs.ToOverlayPackage().ToJson());
-            WebOverlayStatus = $"Diseños exportados a {Path.GetFileName(path)}. En el móvil: Ajustes → Overlays → Importar.";
+            WebOverlayStatus = Loc.T("web.exported", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("No se pudo exportar", ex.Message);
+            _shell.Dialogs.Error(Loc.T("web.export_failed"), ex.Message);
         }
     }
 
@@ -213,7 +214,7 @@ public sealed partial class StudioViewModel
     [RelayCommand]
     private async Task ImportDesignsAsync()
     {
-        var path = await _shell.Dialogs.PickOpenJsonAsync("Importar diseños de los overlays");
+        var path = await _shell.Dialogs.PickOpenJsonAsync(Loc.T("web.import_title"));
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
@@ -226,18 +227,18 @@ public sealed partial class StudioViewModel
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("No se pudo leer el archivo", ex.Message);
+            _shell.Dialogs.Error(Loc.T("common.read_failed"), ex.Message);
             return;
         }
 
         if (!HiveShock.Overlays.OverlayDesignPackage.TryParse(json, out var package, out var error))
         {
-            _shell.Dialogs.Warn("No se pudo importar", error);
+            _shell.Dialogs.Warn(Loc.T("web.import_failed"), error);
             return;
         }
 
-        if (!await _shell.Dialogs.ConfirmAsync("Importar diseños",
-                "Se cambiarán el aspecto y el diseño de todos los overlays por los del archivo. ¿Seguir?"))
+        if (!await _shell.Dialogs.ConfirmAsync(Loc.T("web.import_confirm_title"),
+                Loc.T("web.import_confirm")))
         {
             return;
         }
@@ -255,13 +256,13 @@ public sealed partial class StudioViewModel
         _shell.Overlays.RefreshGiftBoard(_shell.Prefs, _shell.Gifts.Models);
         _shell.Overlays.RefreshDesigns(_shell.Prefs);
         RefreshOverlayPreviews();
-        WebOverlayStatus = "Diseños importados.";
+        WebOverlayStatus = Loc.T("web.imported");
     }
 
     [RelayCommand]
     private void TestAlert()
     {
-        _shell.Overlays.PushAlert("gift", "Espectador", "Rosa", 3, null, 1);
-        _shell.Overlays.PushAlert("follow", "Espectador", "", 1, null, null);
+        _shell.Overlays.PushAlert("gift", Loc.T("sample.viewer"), Loc.T("sample.gift"), 3, null, 1);
+        _shell.Overlays.PushAlert("follow", Loc.T("sample.viewer"), "", 1, null, null);
     }
 }

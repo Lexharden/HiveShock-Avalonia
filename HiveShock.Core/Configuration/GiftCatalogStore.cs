@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Configuration;
 
@@ -232,7 +233,7 @@ public sealed class GiftCatalogStore
     {
         if (string.IsNullOrWhiteSpace(nameEn) && string.IsNullOrWhiteSpace(nameEs))
         {
-            throw new ArgumentException("Pon al menos un nombre (EN o ES).");
+            throw new ArgumentException(Loc.T("error.catalog_name_missing"));
         }
 
         var incoming = new CatalogGift
@@ -245,7 +246,7 @@ public sealed class GiftCatalogStore
         var key = KeyOf(incoming);
         if (string.IsNullOrWhiteSpace(key))
         {
-            throw new ArgumentException("Pon al menos un nombre (EN o ES).");
+            throw new ArgumentException(Loc.T("error.catalog_name_missing"));
         }
 
         lock (_gate)

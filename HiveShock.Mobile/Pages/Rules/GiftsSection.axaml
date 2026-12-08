@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
@@ -7,41 +8,41 @@
     <ScrollViewer>
         <StackPanel Margin="16,6,16,24">
             <TextBlock Classes="caption" Margin="0,0,0,12"
-                       Text="Qué pasa en el juego cuando llega cada regalo de TikTok. Los cambios se guardan solos." />
+                       Text="{i18n:Tr mobile.gifts_section.que_pasa_en_el_juego}" />
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,0,0,12">
                 <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                         Command="{Binding OpenCatalogCommand}">
                     <StackPanel Classes="btn">
                         <ctl:Icon Data="{StaticResource Icon.Search}" />
-                        <TextBlock Text="Del catálogo" />
+                        <TextBlock Text="{i18n:Tr tik_tok.del_catalogo}" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                         Command="{Binding NewGiftCommand}">
                     <StackPanel Classes="btn">
                         <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                        <TextBlock Text="Escribirlo" />
+                        <TextBlock Text="{i18n:Tr mobile.gifts_section.escribirlo}" />
                     </StackPanel>
                 </Button>
             </Grid>
 
             <Border Classes="callout" IsVisible="{Binding CanUndoDelete}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Classes="ghost" Content="Deshacer" Command="{Binding UndoDeleteCommand}" />
+                    <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr shell.deshacer}" Command="{Binding UndoDeleteCommand}" />
                     <TextBlock Classes="body" VerticalAlignment="Center" Text="{Binding UndoText}" />
                 </DockPanel>
             </Border>
             <Border Classes="callout warn" IsVisible="{Binding HasMissing}">
                 <TextBlock Classes="body"
-                           Text="Algunos regalos apuntan a un efecto que este juego no tiene (marcados en amarillo). Ábrelos y elige otro." />
+                           Text="{i18n:Tr mobile.gifts_section.algunos_regalos_apuntan_a_un}" />
             </Border>
 
             <StackPanel IsVisible="{Binding IsEmpty}" Margin="0,24" Spacing="8" HorizontalAlignment="Center">
                 <ctl:Icon Data="{StaticResource Icon.Gift}" Size="40" Foreground="{DynamicResource FaintBrush}" HorizontalAlignment="Center" />
-                <TextBlock Classes="h2" Text="Aún no hay regalos" HorizontalAlignment="Center" />
+                <TextBlock Classes="h2" Text="{i18n:Tr mobile.gifts_section.aun_no_hay_regalos}" HorizontalAlignment="Center" />
                 <TextBlock Classes="caption" TextAlignment="Center" MaxWidth="280"
-                           Text="Añade uno desde el catálogo de TikTok y elige qué hace en el juego." />
+                           Text="{i18n:Tr mobile.gifts_section.anade_uno_desde_el_catalogo}" />
             </StackPanel>
 
             <TextBlock Classes="overline" Text="{Binding CountText}" IsVisible="{Binding !IsEmpty}" />

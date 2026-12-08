@@ -1,3 +1,5 @@
+using HiveShock.Localization;
+
 namespace HiveShock.Configuration;
 
 /// <summary>Contenido de <c>hidden-profiles.json</c>: ids de los perfiles del catálogo que el usuario quitó de la lista.</summary>
@@ -47,12 +49,12 @@ public static class HiddenProfileStore
     {
         if (target.IsCustom)
         {
-            throw new InvalidOperationException("Los perfiles propios no se ocultan: se borran.");
+            throw new InvalidOperationException(Loc.T("error.profile_hide_own"));
         }
 
         if (!visible.Any(p => !SameId(p.Id, target.Id)))
         {
-            throw new InvalidOperationException("Es el único perfil que queda en la lista: no se puede ocultar.");
+            throw new InvalidOperationException(Loc.T("error.profile_hide_last"));
         }
     }
 

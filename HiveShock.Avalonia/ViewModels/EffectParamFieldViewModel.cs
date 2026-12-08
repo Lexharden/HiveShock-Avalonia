@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -29,8 +30,8 @@ public sealed partial class EffectParamFieldViewModel : ObservableObject
 
     public string Hint =>
         string.Equals(_def.Unit, "hearts", StringComparison.OrdinalIgnoreCase)
-            ? "Vacío = valor por defecto del efecto"
-            : "Vacío = valor por defecto del efecto";
+            ? Loc.T("effect_param.empty_default")
+            : Loc.T("effect_param.empty_default");
 
     [ObservableProperty] private string _valueText = "";
 

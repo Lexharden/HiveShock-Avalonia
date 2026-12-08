@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
@@ -15,16 +16,16 @@
             <!-- Cuenta -->
             <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="10" ctl:Tour.Key="tiktok.account">
                 <ToggleSwitch IsChecked="{Binding Studio.TikTokEnabled}" IsEnabled="{Binding Studio.CanEditSetup}"
-                              OnContent="Activo en este directo" OffContent="Desactivado"
-                              ToolTip.Tip="Si está desactivado, HiveShock no se conecta al directo de TikTok." />
+                              OnContent="{i18n:Tr common.activo_en_este_directo}" OffContent="{i18n:Tr common.desactivado}"
+                              ToolTip.Tip="{i18n:Tr tik_tok.si_esta_desactivado_hiveshock_no}" />
                 <TextBox Width="200" Text="{Binding Studio.Channel}" IsEnabled="{Binding Studio.CanEditSetup}"
-                         PlaceholderText="tu usuario, sin @">
+                         PlaceholderText="{i18n:Tr tik_tok.tu_usuario_sin}">
                     <TextBox.InnerLeftContent>
                         <TextBlock Text="@" Margin="10,0,0,0" VerticalAlignment="Center"
                                    Foreground="{DynamicResource FaintBrush}" />
                     </TextBox.InnerLeftContent>
                 </TextBox>
-                <Button Classes="secondary" Margin="0" Content="Guardar"
+                <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.guardar}"
                         Command="{Binding Studio.SaveChannelCommand}" IsEnabled="{Binding Studio.CanEditSetup}" />
             </StackPanel>
 
@@ -51,7 +52,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Gift}" />
-                        <TextBlock Text="Regalos" />
+                        <TextBlock Text="{i18n:Tr common.regalos}" />
                     </StackPanel>
                 </TabItem.Header>
                 <ContentControl Content="{Binding Gifts}" />
@@ -62,7 +63,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Book}" />
-                        <TextBlock Text="Catálogo" />
+                        <TextBlock Text="{i18n:Tr tik_tok.catalogo}" />
                     </StackPanel>
                 </TabItem.Header>
                 <ContentControl Content="{Binding Catalog}" Margin="0,12,0,0" ctl:Tour.Key="tiktok.catalog" />
@@ -73,7 +74,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Chat}" />
-                        <TextBlock Text="Chat" />
+                        <TextBlock Text="{i18n:Tr common.chat}" />
                     </StackPanel>
                 </TabItem.Header>
                 <DockPanel Margin="0,12,0,0" ctl:Tour.Key="tiktok.chat">
@@ -81,22 +82,22 @@
                     <Border DockPanel.Dock="Top" Classes="section" Padding="14,10" Margin="0,0,0,12">
                         <WrapPanel ItemSpacing="20" LineSpacing="8" VerticalAlignment="Center">
                             <ToggleSwitch IsChecked="{Binding Events.ChatEnabled}"
-                                          OnContent="Comandos activados" OffContent="Comandos desactivados" />
+                                          OnContent="{i18n:Tr common.comandos_activados}" OffContent="{i18n:Tr common.comandos_desactivados}" />
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <TextBlock Classes="fieldLabel" Margin="0" Text="Prefijo" VerticalAlignment="Center" />
+                                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr common.prefijo}" VerticalAlignment="Center" />
                                 <TextBox Text="{Binding Events.ChatPrefix}" Width="56" HorizontalContentAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
-                                        ToolTip.Tip="Segundos que cada espectador espera entre dos comandos.">
-                                <TextBlock Classes="fieldLabel" Margin="0" Text="Espera por espectador" VerticalAlignment="Center" />
+                                        ToolTip.Tip="{i18n:Tr common.segundos_que_cada_espectador_espera}">
+                                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr common.espera_por_espectador}" VerticalAlignment="Center" />
                                 <TextBox Text="{Binding Events.ChatCooldownText}" Width="56" HorizontalContentAlignment="Center" />
-                                <TextBlock Classes="caption" Text="s" VerticalAlignment="Center" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr common.s}" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
-                                        ToolTip.Tip="Segundos mínimos entre dos comandos de cualquier espectador.">
-                                <TextBlock Classes="fieldLabel" Margin="0" Text="Espera entre todos" VerticalAlignment="Center" />
+                                        ToolTip.Tip="{i18n:Tr common.segundos_minimos_entre_dos_comandos}">
+                                <TextBlock Classes="fieldLabel" Margin="0" Text="{i18n:Tr common.espera_entre_todos}" VerticalAlignment="Center" />
                                 <TextBox Text="{Binding Events.ChatGlobalGapText}" Width="56" HorizontalContentAlignment="Center" />
-                                <TextBlock Classes="caption" Text="s" VerticalAlignment="Center" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr common.s}" VerticalAlignment="Center" />
                             </StackPanel>
                         </WrapPanel>
                     </Border>
@@ -113,15 +114,15 @@
                                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="2">
-                                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddCommandCommand}" ToolTip.Tip="Añadir comando (Ctrl+N)">
+                                            <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Events.AddCommandCommand}" ToolTip.Tip="{i18n:Tr common.anadir_comando_ctrl_n}">
                                                 <ctl:Icon Data="{StaticResource Icon.Plus}" />
                                             </Button>
-                                            <Button Classes="icon" Command="{Binding Events.RemoveCommandCommand}" ToolTip.Tip="Eliminar el comando seleccionado (Supr)">
+                                            <Button Classes="icon" Command="{Binding Events.RemoveCommandCommand}" ToolTip.Tip="{i18n:Tr common.eliminar_el_comando_seleccionado_supr}">
                                                 <ctl:Icon Data="{StaticResource Icon.Trash}" />
                                             </Button>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <TextBlock Classes="h2" Text="Comandos" />
+                                            <TextBlock Classes="h2" Text="{i18n:Tr common.comandos}" />
                                             <Border Classes="pill">
                                                 <TextBlock Text="{Binding Events.ChatCommands.Count}" />
                                             </Border>
@@ -133,7 +134,7 @@
                                         <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Command="{Binding Events.SaveCommand}">
                                             <StackPanel Classes="btnContent">
                                                 <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                                <TextBlock Text="Guardar" />
+                                                <TextBlock Text="{i18n:Tr common.guardar}" />
                                             </StackPanel>
                                         </Button>
                                         <ctl:SaveStatusChip DataContext="{Binding Events.SaveStatus}" />
@@ -148,7 +149,7 @@
                                              ctl:ListGestures.Reorder="True">
                                             <ListBox.ContextFlyout>
                                                 <MenuFlyout>
-                                                    <MenuItem Header="Eliminar" Command="{Binding Events.RemoveCommandCommand}">
+                                                    <MenuItem Header="{i18n:Tr common.eliminar}" Command="{Binding Events.RemoveCommandCommand}">
                                                         <MenuItem.Icon>
                                                             <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                                         </MenuItem.Icon>
@@ -183,8 +184,8 @@
                                     </ListBox>
                                     <StackPanel Classes="empty" IsVisible="{Binding !Events.ChatCommands.Count}">
                                         <ctl:Icon Data="{StaticResource Icon.Chat}" />
-                                        <TextBlock Classes="h2" Text="Sin comandos" />
-                                        <TextBlock Classes="caption" Text="Crea uno con + (por ejemplo «saltar») y elige qué hace en el juego." />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr common.sin_comandos}" />
+                                        <TextBlock Classes="caption" Text="{i18n:Tr tik_tok.crea_uno_con_por_ejemplo}" />
                                     </StackPanel>
                                 </Panel>
                             </DockPanel>
@@ -196,8 +197,8 @@
                             <Panel>
                                 <StackPanel Classes="empty" IsVisible="{Binding Events.SelectedCommand, Converter={x:Static ObjectConverters.IsNull}}">
                                     <ctl:Icon Data="{StaticResource Icon.Chat}" />
-                                    <TextBlock Classes="h2" Text="Elige un comando" />
-                                    <TextBlock Classes="caption" Text="Selecciona un comando de la lista para editarlo." />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr common.elige_un_comando}" />
+                                    <TextBlock Classes="caption" Text="{i18n:Tr common.selecciona_un_comando_de_la}" />
                                 </StackPanel>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                                               IsVisible="{Binding Events.SelectedCommand, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -205,11 +206,11 @@
                                                 x:DataType="vm:ChatCommandRowViewModel">
                                         <UniformGrid Classes="formRow">
                                             <StackPanel Grid.Column="0" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Palabra que escribe el espectador" />
-                                                <TextBox Text="{Binding Word}" PlaceholderText="p. ej. saltar" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.palabra_que_escribe_el_espectador}" />
+                                                <TextBox Text="{Binding Word}" PlaceholderText="{i18n:Tr common.p_ej_saltar}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                                 <ComboBox HorizontalAlignment="Stretch"
                                                           ItemsSource="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).Events.EffectsWithNone}"
                                                           SelectedValue="{Binding Effect}"
@@ -231,7 +232,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Bolt}" />
-                        <TextBlock Text="Eventos" />
+                        <TextBlock Text="{i18n:Tr tik_tok.eventos}" />
                     </StackPanel>
                 </TabItem.Header>
                 <DockPanel Margin="0,12,0,0" ctl:Tour.Key="tiktok.events">
@@ -240,7 +241,7 @@
                             <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Command="{Binding Events.SaveCommand}">
                                 <StackPanel Classes="btnContent">
                                     <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                    <TextBlock Text="Guardar" />
+                                    <TextBlock Text="{i18n:Tr common.guardar}" />
                                 </StackPanel>
                             </Button>
                             <ctl:SaveStatusChip DataContext="{Binding Events.SaveStatus}" />
@@ -256,22 +257,22 @@
                                             <ctl:Icon Data="{StaticResource Icon.UserPlus}" Size="17" Foreground="{DynamicResource AccentTextBrush}" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Classes="h2" Text="Nuevo seguidor" />
-                                            <TextBlock Classes="caption" Text="Cuando alguien te sigue" />
+                                            <TextBlock Classes="h2" Text="{i18n:Tr common.nuevo_seguidor}" />
+                                            <TextBlock Classes="caption" Text="{i18n:Tr tik_tok.cuando_alguien_te_sigue}" />
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Events.EffectsWithNone}"
                                                   SelectedValue="{Binding Events.FollowEffect}"
                                                   SelectedValueBinding="{Binding Id}"
                                                   DisplayMemberBinding="{Binding Display}" />
                                     </StackPanel>
-                                    <CheckBox Content="Solo la primera vez que sigue" Margin="0,0,0,4"
-                                              ToolTip.Tip="Evita el spam de seguir y dejar de seguir."
+                                    <CheckBox Content="{i18n:Tr common.solo_la_primera_vez_que}" Margin="0,0,0,4"
+                                              ToolTip.Tip="{i18n:Tr common.evita_el_spam_de_seguir}"
                                               IsChecked="{Binding Events.FollowOncePerUser}" />
                                     <Button Classes="ghost" Padding="8,4" MinHeight="28" Margin="0,0,0,10" HorizontalAlignment="Left"
-                                            Content="Olvidar seguidores" Command="{Binding Events.ClearFollowHistoryCommand}" />
+                                            Content="{i18n:Tr common.olvidar_seguidores}" Command="{Binding Events.ClearFollowHistoryCommand}" />
                                     <ctl:StepListEditor DataContext="{Binding Events.FollowSteps}" />
                                 </StackPanel>
                             </Border>
@@ -283,17 +284,17 @@
                                             <ctl:Icon Data="{StaticResource Icon.Heart}" Size="17" Foreground="{DynamicResource DangerBrush}" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Classes="h2" Text="Likes" />
-                                            <TextBlock Classes="caption" Text="Cada cierto número de likes" />
+                                            <TextBlock Classes="h2" Text="{i18n:Tr tik_tok.likes}" />
+                                            <TextBlock Classes="caption" Text="{i18n:Tr tik_tok.cada_cierto_numero_de_likes}" />
                                         </StackPanel>
                                     </StackPanel>
                                     <Grid ColumnDefinitions="Auto,12,*">
                                         <StackPanel Grid.Column="0" Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Cada" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.cada}" />
                                             <TextBox Text="{Binding Events.LikesEveryText}" Width="80" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                             <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Events.EffectsWithNone}"
                                                       SelectedValue="{Binding Events.LikesEffect}"
                                                       SelectedValueBinding="{Binding Id}"
@@ -311,12 +312,12 @@
                                             <ctl:Icon Data="{StaticResource Icon.Share}" Size="17" Foreground="{DynamicResource StatusOkBrush}" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Classes="h2" Text="Compartir" />
-                                            <TextBlock Classes="caption" Text="Cuando alguien comparte el directo" />
+                                            <TextBlock Classes="h2" Text="{i18n:Tr tik_tok.compartir}" />
+                                            <TextBlock Classes="caption" Text="{i18n:Tr tik_tok.cuando_alguien_comparte_el_directo}" />
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Efecto" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.efecto}" />
                                         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Events.EffectsWithNone}"
                                                   SelectedValue="{Binding Events.ShareEffect}"
                                                   SelectedValueBinding="{Binding Id}"
@@ -335,7 +336,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Target}" />
-                        <TextBlock Text="Metas" />
+                        <TextBlock Text="{i18n:Tr common.metas}" />
                     </StackPanel>
                 </TabItem.Header>
                 <Grid Margin="0,12,0,0" ctl:Tour.Key="tiktok.goals">
@@ -350,15 +351,15 @@
                             <Border DockPanel.Dock="Top" Classes="paneHeader">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="2">
-                                        <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Goals.AddCommand}" ToolTip.Tip="Añadir meta (Ctrl+N)">
+                                        <Button Classes="icon" ctl:Hotkey.Gesture="Ctrl+N" Command="{Binding Goals.AddCommand}" ToolTip.Tip="{i18n:Tr tik_tok.anadir_meta_ctrl_n}">
                                             <ctl:Icon Data="{StaticResource Icon.Plus}" />
                                         </Button>
-                                        <Button Classes="icon" Command="{Binding Goals.RemoveCommand}" ToolTip.Tip="Eliminar la meta seleccionada (Supr)">
+                                        <Button Classes="icon" Command="{Binding Goals.RemoveCommand}" ToolTip.Tip="{i18n:Tr tik_tok.eliminar_la_meta_seleccionada_supr}">
                                             <ctl:Icon Data="{StaticResource Icon.Trash}" />
                                         </Button>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                        <TextBlock Classes="h2" Text="Metas entre todos" />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr tik_tok.metas_entre_todos}" />
                                         <Border Classes="pill">
                                             <TextBlock Text="{Binding Goals.Rows.Count}" />
                                         </Border>
@@ -370,7 +371,7 @@
                                     <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Command="{Binding Goals.SaveCommand}">
                                         <StackPanel Classes="btnContent">
                                             <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                            <TextBlock Text="Guardar" />
+                                            <TextBlock Text="{i18n:Tr common.guardar}" />
                                         </StackPanel>
                                     </Button>
                                     <ctl:SaveStatusChip DataContext="{Binding Goals.SaveStatus}" />
@@ -384,18 +385,18 @@
                                          ctl:ListGestures.Reorder="True">
                                         <ListBox.ContextFlyout>
                                             <MenuFlyout>
-                                                <MenuItem Header="Sumar 1 de prueba" Command="{Binding Goals.SimulateCommand}">
+                                                <MenuItem Header="{i18n:Tr tik_tok.sumar_1_de_prueba}" Command="{Binding Goals.SimulateCommand}">
                                                     <MenuItem.Icon>
                                                         <ctl:Icon Data="{StaticResource Icon.Plus}" Size="16" />
                                                     </MenuItem.Icon>
                                                 </MenuItem>
-                                                <MenuItem Header="Poner a cero" Command="{Binding Goals.ResetSelectedCommand}">
+                                                <MenuItem Header="{i18n:Tr common.poner_a_cero}" Command="{Binding Goals.ResetSelectedCommand}">
                                                     <MenuItem.Icon>
                                                         <ctl:Icon Data="{StaticResource Icon.Refresh}" Size="16" />
                                                     </MenuItem.Icon>
                                                 </MenuItem>
                                                 <Separator />
-                                                <MenuItem Header="Eliminar" Command="{Binding Goals.RemoveCommand}">
+                                                <MenuItem Header="{i18n:Tr common.eliminar}" Command="{Binding Goals.RemoveCommand}">
                                                     <MenuItem.Icon>
                                                         <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                                     </MenuItem.Icon>
@@ -425,8 +426,8 @@
                                 </ListBox>
                                 <StackPanel Classes="empty" IsVisible="{Binding !Goals.Rows.Count}">
                                     <ctl:Icon Data="{StaticResource Icon.Target}" />
-                                    <TextBlock Classes="h2" Text="Sin metas" />
-                                    <TextBlock Classes="caption" Text="Una meta junta regalos de todos los espectadores y lanza un efecto al llenarse." />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr tik_tok.sin_metas}" />
+                                    <TextBlock Classes="caption" Text="{i18n:Tr tik_tok.una_meta_junta_regalos_de}" />
                                 </StackPanel>
                             </Panel>
                         </DockPanel>
@@ -438,32 +439,32 @@
                         <Panel>
                             <StackPanel Classes="empty" IsVisible="{Binding Goals.Selected, Converter={x:Static ObjectConverters.IsNull}}">
                                 <ctl:Icon Data="{StaticResource Icon.Target}" />
-                                <TextBlock Classes="h2" Text="Elige una meta" />
-                                <TextBlock Classes="caption" Text="Selecciona una meta de la lista para editarla." />
+                                <TextBlock Classes="h2" Text="{i18n:Tr tik_tok.elige_una_meta}" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr tik_tok.selecciona_una_meta_de_la}" />
                             </StackPanel>
                             <DockPanel IsVisible="{Binding Goals.Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <Border DockPanel.Dock="Top" Classes="paneHeader" Padding="16,10">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Classes="bar">
                                             <Button Classes="secondary" Margin="0" Command="{Binding Goals.ResetSelectedCommand}"
-                                                    ToolTip.Tip="Vuelve a poner el progreso de esta meta a cero.">
+                                                    ToolTip.Tip="{i18n:Tr tik_tok.vuelve_a_poner_el_progreso}">
                                                 <StackPanel Classes="btnContent">
                                                     <ctl:Icon Data="{StaticResource Icon.Refresh}" />
-                                                    <TextBlock Text="Poner a cero" />
+                                                    <TextBlock Text="{i18n:Tr common.poner_a_cero}" />
                                                 </StackPanel>
                                             </Button>
                                             <Button Classes="primary" Margin="0" Command="{Binding Goals.SimulateCommand}"
-                                                    ToolTip.Tip="Suma un regalo a la meta, como si llegara uno de verdad.">
+                                                    ToolTip.Tip="{i18n:Tr tik_tok.suma_un_regalo_a_la}">
                                                 <StackPanel Classes="btnContent">
                                                     <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                                                    <TextBlock Text="Sumar 1 de prueba" />
+                                                    <TextBlock Text="{i18n:Tr tik_tok.sumar_1_de_prueba}" />
                                                 </StackPanel>
                                             </Button>
                                         </StackPanel>
                                         <StackPanel VerticalAlignment="Center" Spacing="2">
                                             <TextBlock Classes="h2" FontSize="16" Text="{Binding Goals.Selected.Label}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Classes="caption">
-                                                <Run Text="Progreso: " />
+                                                <Run Text="{i18n:Tr tik_tok.progreso}" />
                                                 <Run Text="{Binding Goals.Selected.ProgressText}" FontWeight="SemiBold" />
                                             </TextBlock>
                                         </StackPanel>
@@ -474,30 +475,30 @@
                                                 x:DataType="vm:GoalRowViewModel">
                                         <Grid ColumnDefinitions="*,16,Auto">
                                             <StackPanel Grid.Column="0" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Nombre de la meta" />
-                                                <TextBox Text="{Binding Label}" PlaceholderText="p. ej. Lluvia de rosas" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.nombre_de_la_meta}" />
+                                                <TextBox Text="{Binding Label}" PlaceholderText="{i18n:Tr tik_tok.p_ej_lluvia_de_rosas}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Classes="field">
-                                                <TextBlock Classes="fieldLabel" Text="Regalos necesarios" />
+                                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.regalos_necesarios}" />
                                                 <TextBox Text="{Binding NeedText}" Width="120" />
                                             </StackPanel>
                                         </Grid>
                                         <StackPanel Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Regalos que cuentan (nombres o IDs, separados por coma)" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.regalos_que_cuentan_nombres_o}" />
                                             <DockPanel>
                                                 <Button DockPanel.Dock="Right" Classes="secondary" Margin="8,0,0,0"
                                                         Command="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).Goals.AddGiftFromCatalogCommand}"
                                                         CommandParameter="{Binding}">
                                                     <StackPanel Classes="btnContent">
                                                         <ctl:Icon Data="{StaticResource Icon.Book}" />
-                                                        <TextBlock Text="Del catálogo" />
+                                                        <TextBlock Text="{i18n:Tr tik_tok.del_catalogo}" />
                                                     </StackPanel>
                                                 </Button>
                                                 <TextBox Text="{Binding GiftsText}" />
                                             </DockPanel>
                                         </StackPanel>
                                         <StackPanel Classes="field">
-                                            <TextBlock Classes="fieldLabel" Text="Efecto al llenarse" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.efecto_al_llenarse}" />
                                             <ComboBox HorizontalAlignment="Stretch"
                                                       ItemsSource="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).Goals.EffectsWithNone}"
                                                       SelectedValue="{Binding Effect}"
@@ -507,8 +508,8 @@
                                         <ctl:StepListEditor DataContext="{Binding Steps}" Margin="0,0,0,14" />
                                         <Border Classes="divider" Margin="0,0,0,12" />
                                         <StackPanel Spacing="6">
-                                            <CheckBox Content="Cada regalo también dispara su propio efecto" IsChecked="{Binding AlsoInstant}" />
-                                            <CheckBox Content="Se puede volver a llenar en este directo" IsChecked="{Binding Repeat}" />
+                                            <CheckBox Content="{i18n:Tr tik_tok.cada_regalo_tambien_dispara_su}" IsChecked="{Binding AlsoInstant}" />
+                                            <CheckBox Content="{i18n:Tr tik_tok.se_puede_volver_a_llenar}" IsChecked="{Binding Repeat}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </ScrollViewer>
@@ -519,80 +520,80 @@
             </TabItem>
 
             <!-- ============================== Perfil (técnico) -->
-            <TabItem ToolTip.Tip="Valores técnicos del perfil (profile.json y effects.json). Solo si sabes lo que haces.">
+            <TabItem ToolTip.Tip="{i18n:Tr tik_tok.valores_tecnicos_del_perfil_profile}">
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Code}" />
-                        <TextBlock Text="Avanzado" />
+                        <TextBlock Text="{i18n:Tr tik_tok.avanzado}" />
                     </StackPanel>
                 </TabItem.Header>
                 <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
                         <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,8"
-                                   Text="profile.json y effects.json del perfil activo. Desconecta para poder guardar." />
+                                   Text="{i18n:Tr tik_tok.profile_json_y_effects_json}" />
 
                         <Border Margin="0,0,0,12" Padding="12,10" CornerRadius="10"
                                 Background="{DynamicResource CardAltBrush}"
                                 BorderBrush="{DynamicResource BrandGoldBrush}" BorderThickness="1">
                             <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextBrush}">
-                                <Run FontWeight="Bold" Foreground="{DynamicResource BrandGoldBrush}" Text="Atención: " />
-                                <Run Text="estos son los valores técnicos que conectan HiveShock con el juego (puertos, IDs de efecto, qué cuenta como enemigo, etc.). Cambiarlos sin saber para qué sirven puede hacer que el puente deje de funcionar con este juego. Cada sección empieza bloqueada: marca &quot;Desbloquear para editar&quot; antes de tocar algo." />
+                                <Run FontWeight="Bold" Foreground="{DynamicResource BrandGoldBrush}" Text="{i18n:Tr tik_tok.atencion}" />
+                                <Run Text="{i18n:Tr tik_tok.estos_son_los_valores_tecnicos}" />
                             </TextBlock>
                         </Border>
 
                         <Border Classes="card" Margin="0,0,0,12">
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,4">
-                                    <CheckBox DockPanel.Dock="Right" Content="Desbloquear para editar"
+                                    <CheckBox DockPanel.Dock="Right" Content="{i18n:Tr tik_tok.desbloquear_para_editar}"
                                               IsChecked="{Binding ProfileEditor.ProfileSectionUnlocked}"
                                               IsEnabled="{Binding ProfileEditor.CanEdit}" />
-                                    <TextBlock Classes="sectionTitle" Text="DATOS DEL PERFIL" Margin="0" VerticalAlignment="Center" />
+                                    <TextBlock Classes="sectionTitle" Text="{i18n:Tr tik_tok.datos_del_perfil}" Margin="0" VerticalAlignment="Center" />
                                 </DockPanel>
-                                <TextBlock Classes="fieldLabel" Text="Nombre" Margin="0,8,0,0" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.nombre}" Margin="0,8,0,0" />
                                 <TextBox Text="{Binding ProfileEditor.DisplayName}"
                                          IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
-                                <TextBlock Classes="fieldLabel" Text="Descripción" Margin="0,8,0,0" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.descripcion}" Margin="0,8,0,0" />
                                 <TextBox Text="{Binding ProfileEditor.Description}" AcceptsReturn="True"
                                          TextWrapping="Wrap" MinHeight="48"
                                          IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
-                                <TextBlock Classes="fieldLabel" Text="Notas de ayuda" Margin="0,8,0,0" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.notas_de_ayuda}" Margin="0,8,0,0" />
                                 <TextBox Text="{Binding ProfileEditor.HelpNotes}" AcceptsReturn="True"
                                          TextWrapping="Wrap" MinHeight="48"
                                          IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
                                 <WrapPanel Margin="0,10,0,0" ItemSpacing="8">
                                     <DockPanel Margin="0,0,16,8" Width="200">
-                                        <TextBlock Classes="fieldLabel" Text="Puerto juego" Width="110"
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.puerto_juego}" Width="110"
                                                    VerticalAlignment="Center" Margin="0" />
                                         <TextBox Text="{Binding ProfileEditor.GamePortText}"
                                                  IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
                                     </DockPanel>
                                     <DockPanel Margin="0,0,16,8" Width="180">
-                                        <TextBlock Classes="fieldLabel" Text="Puerto pruebas" Width="110"
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.puerto_pruebas}" Width="110"
                                                    VerticalAlignment="Center" Margin="0" />
                                         <TextBox Text="{Binding ProfileEditor.TestPortText}"
                                                  IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,8" Width="180">
-                                        <TextBlock Classes="fieldLabel" Text="Puerto eventos" Width="110"
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.puerto_eventos}" Width="110"
                                                    VerticalAlignment="Center" Margin="0" />
                                         <TextBox Text="{Binding ProfileEditor.EventPortText}"
                                                  IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
                                     </DockPanel>
                                 </WrapPanel>
                                 <WrapPanel Margin="0,4,0,0" ItemSpacing="20">
-                                    <CheckBox Content="Contador de muertes" IsChecked="{Binding ProfileEditor.SupportsDeathEvents}"
+                                    <CheckBox Content="{i18n:Tr tik_tok.contador_de_muertes}" IsChecked="{Binding ProfileEditor.SupportsDeathEvents}"
                                               IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
-                                    <CheckBox Content="Borrar partida" IsChecked="{Binding ProfileEditor.SupportsDeleteSave}"
+                                    <CheckBox Content="{i18n:Tr tik_tok.borrar_partida}" IsChecked="{Binding ProfileEditor.SupportsDeleteSave}"
                                               IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
-                                    <CheckBox Content="Rescatar" IsChecked="{Binding ProfileEditor.SupportsRescue}"
+                                    <CheckBox Content="{i18n:Tr tik_tok.rescatar}" IsChecked="{Binding ProfileEditor.SupportsRescue}"
                                               IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
                                 </WrapPanel>
 
-                                <TextBlock Classes="sectionTitle" Text="ETIQUETAS (nombre para mostrar de cada efecto)" Margin="0,16,0,0" />
+                                <TextBlock Classes="sectionTitle" Text="{i18n:Tr tik_tok.etiquetas_nombre_para_mostrar_de}" Margin="0,16,0,0" />
                                 <WrapPanel Margin="0,4,0,4">
-                                    <Button Classes="secondary" Content="Añadir" Command="{Binding ProfileEditor.AddLabelCommand}"
+                                    <Button Classes="secondary" Content="{i18n:Tr tik_tok.anadir}" Command="{Binding ProfileEditor.AddLabelCommand}"
                                             IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
-                                    <Button Classes="secondary" Content="Quitar" Command="{Binding ProfileEditor.RemoveLabelCommand}"
+                                    <Button Classes="secondary" Content="{i18n:Tr tik_tok.quitar}" Command="{Binding ProfileEditor.RemoveLabelCommand}"
                                             IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
                                 </WrapPanel>
                                 <ListBox ItemsSource="{Binding ProfileEditor.Labels}"
@@ -602,9 +603,9 @@
                                         <DataTemplate x:DataType="vm:LabelRow">
                                             <DockPanel>
                                                 <TextBox DockPanel.Dock="Left" Width="200" Margin="0,0,8,0"
-                                                         Text="{Binding Key}" PlaceholderText="ID del efecto"
+                                                         Text="{Binding Key}" PlaceholderText="{i18n:Tr tik_tok.id_del_efecto}"
                                                          IsEnabled="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).ProfileEditor.CanEditProfile}" />
-                                                <TextBox Text="{Binding Value}" PlaceholderText="nombre para mostrar"
+                                                <TextBox Text="{Binding Value}" PlaceholderText="{i18n:Tr tik_tok.nombre_para_mostrar}"
                                                          IsEnabled="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).ProfileEditor.CanEditProfile}" />
                                             </DockPanel>
                                         </DataTemplate>
@@ -612,14 +613,14 @@
                                 </ListBox>
 
                                 <ctl:SaveStatusChip DataContext="{Binding ProfileEditor.SaveStatus}" HorizontalAlignment="Left" Margin="0,12,0,0" />
-                                <Button Classes="primary" Content="Guardar profile.json" Margin="0,12,0,0"
+                                <Button Classes="primary" Content="{i18n:Tr tik_tok.guardar_profile_json}" Margin="0,12,0,0"
                                         HorizontalAlignment="Left" Command="{Binding ProfileEditor.SaveProfileCommand}"
                                         IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
                                 <WrapPanel Margin="0,8,0,0">
-                                    <Button Classes="secondary" Content="Importar profile.json…"
+                                    <Button Classes="secondary" Content="{i18n:Tr tik_tok.importar_profile_json}"
                                             Command="{Binding ProfileEditor.ImportProfileCommand}"
                                             IsEnabled="{Binding ProfileEditor.CanEditProfile}" />
-                                    <Button Classes="secondary" Content="Exportar profile.json…"
+                                    <Button Classes="secondary" Content="{i18n:Tr tik_tok.exportar_profile_json}"
                                             Command="{Binding ProfileEditor.ExportProfileCommand}" />
                                 </WrapPanel>
                             </StackPanel>
@@ -628,18 +629,18 @@
                         <Border Classes="card">
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,4">
-                                    <CheckBox DockPanel.Dock="Right" Content="Desbloquear para editar"
+                                    <CheckBox DockPanel.Dock="Right" Content="{i18n:Tr tik_tok.desbloquear_para_editar}"
                                               IsChecked="{Binding ProfileEditor.EffectsSectionUnlocked}"
                                               IsEnabled="{Binding ProfileEditor.CanEdit}" />
-                                    <TextBlock Classes="sectionTitle" Text="EFECTOS (comandos que se mandan al juego)"
+                                    <TextBlock Classes="sectionTitle" Text="{i18n:Tr tik_tok.efectos_comandos_que_se_mandan}"
                                                Margin="0" VerticalAlignment="Center" />
                                 </DockPanel>
                                 <Grid ColumnDefinitions="1.1*,8,*" Margin="0,8,0,0">
                                     <StackPanel Grid.Column="0">
                                         <WrapPanel>
-                                            <Button Classes="secondary" Content="Nuevo" Command="{Binding ProfileEditor.AddEffectCommand}"
+                                            <Button Classes="secondary" Content="{i18n:Tr tik_tok.nuevo}" Command="{Binding ProfileEditor.AddEffectCommand}"
                                                     IsEnabled="{Binding ProfileEditor.CanEditEffects}" />
-                                            <Button Classes="secondary" Content="Quitar" Command="{Binding ProfileEditor.RemoveEffectCommand}"
+                                            <Button Classes="secondary" Content="{i18n:Tr tik_tok.quitar}" Command="{Binding ProfileEditor.RemoveEffectCommand}"
                                                     IsEnabled="{Binding ProfileEditor.CanEditEffects}" />
                                         </WrapPanel>
                                         <ListBox ItemsSource="{Binding ProfileEditor.Effects}"
@@ -652,8 +653,8 @@
                                                         IsEnabled="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).ProfileEditor.CanEditEffects}">
                                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10"
                                                                     VerticalAlignment="Center">
-                                                            <CheckBox Content="Enemigo" IsChecked="{Binding IsEnemy}" />
-                                                            <CheckBox Content="Solo uno a la vez" IsChecked="{Binding IsSingleton}" />
+                                                            <CheckBox Content="{i18n:Tr tik_tok.enemigo}" IsChecked="{Binding IsEnemy}" />
+                                                            <CheckBox Content="{i18n:Tr tik_tok.solo_uno_a_la_vez}" IsChecked="{Binding IsSingleton}" />
                                                         </StackPanel>
                                                         <TextBox Text="{Binding Id}" />
                                                     </DockPanel>
@@ -663,11 +664,11 @@
                                     </StackPanel>
                                     <Border Grid.Column="2">
                                         <StackPanel DataContext="{Binding ProfileEditor.SelectedEffect}">
-                                            <TextBlock Classes="fieldLabel" Text="Propiedades del comando" />
+                                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr tik_tok.propiedades_del_comando}" />
                                             <WrapPanel Margin="0,4,0,4">
-                                                <Button Classes="secondary" Content="Añadir" Command="{Binding AddPropertyCommand}"
+                                                <Button Classes="secondary" Content="{i18n:Tr tik_tok.anadir}" Command="{Binding AddPropertyCommand}"
                                                         IsEnabled="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).ProfileEditor.CanEditEffects}" />
-                                                <Button Classes="secondary" Content="Quitar" Command="{Binding RemovePropertyCommand}"
+                                                <Button Classes="secondary" Content="{i18n:Tr tik_tok.quitar}" Command="{Binding RemovePropertyCommand}"
                                                         IsEnabled="{Binding $parent[UserControl].((vm:TikTokViewModel)DataContext).ProfileEditor.CanEditEffects}" />
                                             </WrapPanel>
                                             <ListBox ItemsSource="{Binding Properties}"
@@ -688,8 +689,8 @@
                                                                 </ComboBox.ItemTemplate>
                                                             </ComboBox>
                                                             <TextBox DockPanel.Dock="Left" Width="130" Margin="0,0,8,0"
-                                                                     Text="{Binding Key}" PlaceholderText="clave" />
-                                                            <TextBox Text="{Binding Value}" PlaceholderText="valor" />
+                                                                     Text="{Binding Key}" PlaceholderText="{i18n:Tr tik_tok.clave}" />
+                                                            <TextBox Text="{Binding Value}" PlaceholderText="{i18n:Tr tik_tok.valor}" />
                                                         </DockPanel>
                                                     </DataTemplate>
                                                 </ListBox.ItemTemplate>
@@ -698,14 +699,14 @@
                                     </Border>
                                 </Grid>
                                 <ctl:SaveStatusChip DataContext="{Binding ProfileEditor.SaveStatus}" HorizontalAlignment="Left" Margin="0,12,0,0" />
-                                <Button Classes="primary" Content="Guardar effects.json" Margin="0,12,0,0"
+                                <Button Classes="primary" Content="{i18n:Tr tik_tok.guardar_effects_json}" Margin="0,12,0,0"
                                         HorizontalAlignment="Left" Command="{Binding ProfileEditor.SaveEffectsCommand}"
                                         IsEnabled="{Binding ProfileEditor.CanEditEffects}" />
                                 <WrapPanel Margin="0,8,0,0">
-                                    <Button Classes="secondary" Content="Importar effects.json…"
+                                    <Button Classes="secondary" Content="{i18n:Tr tik_tok.importar_effects_json}"
                                             Command="{Binding ProfileEditor.ImportEffectsCommand}"
                                             IsEnabled="{Binding ProfileEditor.CanEditEffects}" />
-                                    <Button Classes="secondary" Content="Exportar effects.json…"
+                                    <Button Classes="secondary" Content="{i18n:Tr tik_tok.exportar_effects_json}"
                                             Command="{Binding ProfileEditor.ExportEffectsCommand}" />
                                 </WrapPanel>
                             </StackPanel>
@@ -719,7 +720,7 @@
                 <TabItem.Header>
                     <StackPanel Classes="tabHeader">
                         <ctl:Icon Data="{StaticResource Icon.Bug}" />
-                        <TextBlock Text="Diagnóstico" />
+                        <TextBlock Text="{i18n:Tr tik_tok.diagnostico}" />
                     </StackPanel>
                 </TabItem.Header>
                 <ContentControl Content="{Binding Diagnostics}" Margin="0,12,0,0" />

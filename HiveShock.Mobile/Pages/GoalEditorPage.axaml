@@ -1,10 +1,11 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.GoalEditorPage"
              x:DataType="vm:EventsMapViewModel"
-             Header="Meta">
+             Header="{i18n:Tr goals.default_name}">
     <ScrollViewer>
         <StackPanel Margin="16,12,16,32">
             <StackPanel DataContext="{Binding SelectedGoal}" x:DataType="vm:GoalMapRow">
@@ -22,36 +23,37 @@
                 <Border Classes="card">
                     <StackPanel Spacing="12">
                         <StackPanel>
-                            <TextBlock Classes="label" Text="Nombre" />
+                            <TextBlock Classes="label" Text="{i18n:Tr common.nombre}" />
                             <TextBox Text="{Binding Label}" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Classes="label" Text="Regalos que cuentan (nombres, separados por coma)" />
-                            <TextBox Text="{Binding GiftsText}" PlaceholderText="Rosa, Corazón" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.goal_editor.regalos_que_cuentan_nombres_separados}" />
+                            <TextBox Text="{Binding GiftsText}" PlaceholderText="{i18n:Tr mobile.goal_editor.rosa_corazon}" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Classes="label" Text="Cuántos hacen falta entre todos" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.goal_editor.cuantos_hacen_falta_entre_todos}" />
                             <TextBox Text="{Binding NeedText}" TextInputOptions.ContentType="Digits" Width="120"
                                      HorizontalAlignment="Left" HorizontalContentAlignment="Center" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Classes="label" Text="Qué pasa al completarla" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.goal_editor.que_pasa_al_completarla}" />
                             <ComboBox ItemsSource="{Binding $parent[ContentPage].((vm:EventsMapViewModel)DataContext).EffectsWithNone}"
                                       SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
                                       DisplayMemberBinding="{Binding Display}" />
                         </StackPanel>
+                        <ctl:EffectStepsEditor DataContext="{Binding $parent[ContentPage].((vm:EventsMapViewModel)DataContext).SelectedGoalSteps}" />
                         <DockPanel>
                             <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding AlsoInstant}" />
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="También el efecto de cada regalo" FontWeight="SemiBold" />
-                                <TextBlock Classes="caption" Text="Cada regalo hace lo suyo además de sumar a la meta." />
+                                <TextBlock Text="{i18n:Tr mobile.goal_editor.tambien_el_efecto_de_cada}" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr mobile.goal_editor.cada_regalo_hace_lo_suyo}" />
                             </StackPanel>
                         </DockPanel>
                         <DockPanel>
                             <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Repeat}" />
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Repetir" FontWeight="SemiBold" />
-                                <TextBlock Classes="caption" Text="Al completarla vuelve a empezar desde cero." />
+                                <TextBlock Text="{i18n:Tr mobile.goal_editor.repetir}" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr mobile.goal_editor.al_completarla_vuelve_a_empezar}" />
                             </StackPanel>
                         </DockPanel>
                     </StackPanel>
@@ -62,13 +64,13 @@
                 <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding SimulateGoalCommand}">
                     <StackPanel Classes="btn">
                         <ctl:Icon Data="{StaticResource Icon.Play}" />
-                        <TextBlock Text="Simular uno" />
+                        <TextBlock Text="{i18n:Tr mobile.goal_editor.simular_uno}" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ResetGoalCommand}">
                     <StackPanel Classes="btn">
                         <ctl:Icon Data="{StaticResource Icon.Undo}" />
-                        <TextBlock Text="Poner a cero" />
+                        <TextBlock Text="{i18n:Tr common.poner_a_cero}" />
                     </StackPanel>
                 </Button>
             </Grid>
@@ -77,16 +79,16 @@
                     Command="{Binding RemoveGoalCommand}" IsVisible="{Binding !ConfirmingGoalDelete}">
                 <StackPanel Classes="btn">
                     <ctl:Icon Data="{StaticResource Icon.Trash}" />
-                    <TextBlock Text="Borrar esta meta" />
+                    <TextBlock Text="{i18n:Tr mobile.goal_editor.borrar_esta_meta}" />
                 </StackPanel>
             </Button>
             <Border Classes="callout danger" IsVisible="{Binding ConfirmingGoalDelete}">
                 <StackPanel Spacing="10">
-                    <TextBlock Classes="body" Text="¿Borrar esta meta?" />
+                    <TextBlock Classes="body" Text="{i18n:Tr mobile.goal_editor.borrar_esta_meta_2}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        <Button Content="{i18n:Tr common.cancel}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Command="{Binding CancelGoalDeleteCommand}" />
-                        <Button Grid.Column="1" Classes="danger" Content="Borrar" HorizontalAlignment="Stretch"
+                        <Button Grid.Column="1" Classes="danger" Content="{i18n:Tr mobile.goal_editor.borrar}" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" Command="{Binding RemoveGoalCommand}" />
                     </Grid>
                 </StackPanel>

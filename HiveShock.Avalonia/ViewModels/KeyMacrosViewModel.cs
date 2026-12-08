@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using HiveShock.Avalonia.Services;
 using HiveShock.Input;
 using HiveShock.Platform.Windows;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -24,13 +25,14 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
     private readonly DispatcherTimer _statusTimer;
     private KeyStepRow? _capturing;
     private bool _capturingHotkey;
+    private bool _hotkeyProblemShown;
     private int _statusBusy;
 
     public KeyMacrosViewModel(MainViewModel shell)
     {
         _shell = shell;
         SaveStatus = new SaveStatusViewModel(shell.Prefs);
-        _saver = new AutoSaver(SaveStatus, SaveToDisk, "Teclas");
+        _saver = new AutoSaver(SaveStatus, SaveToDisk, "common.teclas");
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _statusTimer.Tick += (_, _) => RefreshStatus();
 
@@ -150,13 +152,13 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
         var models = Macros.Select(m => m.ToModel()).ToList();
         if (models.Any(m => m.Id.Length == 0))
         {
-            throw new InvalidOperationException("Hay una macro sin ID.");
+            throw new InvalidOperationException(Loc.T("keys.macro_without_id"));
         }
 
         var duplicate = models.GroupBy(m => m.Id, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1);
         if (duplicate != null)
         {
-            throw new InvalidOperationException($"Dos macros usan el ID «{duplicate.Key}».");
+            throw new InvalidOperationException(Loc.T("keys.duplicate_id", duplicate.Key));
         }
 
         var target = CurrentTarget();
@@ -167,11 +169,13 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
         var problems = _shell.Runtime.HotkeyProblems;
         if (problems.Count > 0)
         {
-            Message = "Atajos con problema: " + string.Join(" · ", problems.Select(p => $"{p.Key}: {p.Value}"));
+            Message = Loc.T("keys.hotkey_problems", string.Join(" · ", problems.Select(p => $"{p.Key}: {p.Value}")));
+            _hotkeyProblemShown = true;
         }
-        else if (Message.StartsWith("Atajos con problema", StringComparison.Ordinal))
+        else if (_hotkeyProblemShown)
         {
             Message = "";
+            _hotkeyProblemShown = false;
         }
 
         Revalidate();
@@ -213,7 +217,7 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
         var id = SelectedMacro.Id.Trim();
         if (id.Length > 0 && Macros.Count(m => string.Equals(m.Id.Trim(), id, StringComparison.OrdinalIgnoreCase)) > 1)
         {
-            errors.Insert(0, $"Otra macro ya usa el ID «{id}».");
+            errors.Insert(0, Loc.T("keys.id_in_use", id));
         }
 
         if (id.Length > 0 && _shell.Runtime.HotkeyProblems.TryGetValue(id, out var hotkeyProblem))
@@ -233,7 +237,7 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
             n++;
         }
 
-        var row = new KeyMacroRow { Id = $"teclas_{n}", Label = "Nueva macro" };
+        var row = new KeyMacroRow { Id = $"teclas_{n}", Label = Loc.T("keys.new_macro") };
         row.Steps.Add(new KeyStepRow { Key = "Space" });
         AddRow(row);
         SelectedMacro = row;
@@ -256,7 +260,7 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
         }
 
         copy.Id = $"{SelectedMacro.Id}_{n}";
-        copy.Label = $"{SelectedMacro.Label} (copia)";
+        copy.Label = Loc.T("keys.copy_of", SelectedMacro.Label);
         AddRow(copy);
         SelectedMacro = copy;
         _saver.NotifyChanged();
@@ -265,7 +269,7 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
     [RelayCommand]
     private void RemoveMacro() =>
         _shell.Undo.RemoveWithUndo(Macros, UndoBarViewModel.Targets(SelectedMacros, SelectedMacro),
-            m => $"Macro «{m.Label}» eliminada", n => $"{n} macros eliminadas", m => SelectedMacro = m,
+            m => Loc.T("keys.macro_removed", m.Label), n => Loc.T("keys.macros_removed", n), m => SelectedMacro = m,
             () => OnPropertyChanged(nameof(HasMacros)));
 
     [RelayCommand]
@@ -331,7 +335,7 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
 
     public bool IsCapturing => _capturing != null || _capturingHotkey;
 
-    public string HotkeyCaptureLabel => _capturingHotkey ? "Pulsa el atajo…" : "Capturar";
+    public string HotkeyCaptureLabel => _capturingHotkey ? Loc.T("keys.press_hotkey") : Loc.T("keys.capture");
 
     /// <summary>La página recibió una tecla mientras se capturaba. True si se consumió.</summary>
     public bool CompleteCapture(global::Avalonia.Input.Key key, global::Avalonia.Input.KeyModifiers modifiers)
@@ -349,7 +353,7 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
         var name = Services.KeyNames.From(key);
         if (name is null)
         {
-            Message = "Esa tecla no está soportada; elígela de la lista.";
+            Message = Loc.T("keys.key_unsupported");
             CancelCapture();
             return true;
         }
@@ -386,7 +390,7 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
 
         if (name is null || mods == 0 || !HotkeyCombo.TryParse(HotkeyCombo.Format(mods, name), out var combo))
         {
-            Message = "El atajo necesita Ctrl, Alt, Shift o Win más una tecla (p. ej. Ctrl+Alt+F5).";
+            Message = Loc.T("keys.hotkey_needs_modifier");
             return true;
         }
 
@@ -438,14 +442,14 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
         _saver.FlushIfDirty();
         if (CurrentTarget().IsEmpty)
         {
-            Message = "Primero indica la ventana del juego (arriba).";
+            Message = Loc.T("keys.window_first");
             return;
         }
 
         var errors = _shell.Runtime.TestKeyMacro(SelectedMacro.ToModel());
         Message = errors.Count == 0
-            ? "Enviando teclas a la ventana del juego…"
-            : "No se puede probar: " + errors[0];
+            ? Loc.T("keys.sending")
+            : Loc.T("keys.cannot_test", errors[0]);
     }
 
     [RelayCommand]
@@ -465,13 +469,13 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
         var target = CurrentTarget();
         if (!IsSupported)
         {
-            WindowStatusText = "Este sistema no puede enviar teclas a otra ventana (solo Windows).";
+            WindowStatusText = Loc.T("keys.unsupported_os");
             return;
         }
 
         if (target.IsEmpty)
         {
-            WindowStatusText = "Sin ventana: elige el juego en la lista o escribe el nombre de su proceso.";
+            WindowStatusText = Loc.T("keys.no_window");
             return;
         }
 
@@ -488,11 +492,11 @@ public sealed partial class KeyMacrosViewModel : ViewModelBase
                 var status = _shell.Runtime.GetGameWindowStatus(target);
                 var text = status switch
                 {
-                    WindowStatus.Ready => "🟢 Lista: el juego está abierto.",
-                    WindowStatus.Minimized => "🟡 Minimizada: se restaurará al enviar teclas.",
-                    WindowStatus.Elevated => "⚠ El juego corre como administrador. Ejecuta HiveShock como administrador para poder enviarle teclas.",
-                    WindowStatus.NotFound => "🔴 No se encuentra la ventana. ¿Está abierto el juego?",
-                    _ => "Este sistema no puede enviar teclas.",
+                    WindowStatus.Ready => Loc.T("keys.window_ready"),
+                    WindowStatus.Minimized => Loc.T("keys.window_minimized"),
+                    WindowStatus.Elevated => Loc.T("keys.window_elevated"),
+                    WindowStatus.NotFound => Loc.T("keys.window_not_found"),
+                    _ => Loc.T("keys.window_unsupported"),
                 };
                 Dispatcher.UIThread.Post(() => WindowStatusText = text);
             }

@@ -1,10 +1,14 @@
 using System.Text;
 using HiveShock.Hosting;
+using HiveShock.Localization;
 using HiveShock.Logging;
 using HiveShock.Ui;
 
 Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 Console.InputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+
+// El idioma (el guardado o HIVESHOCK_LANG) va antes que cualquier texto. El registro siempre va en español.
+var languageChosen = LanguageStore.ApplyAtStartup();
 
 await using var runtime = BridgeRuntime.Create(args);
 var options = runtime.Options;
@@ -21,6 +25,12 @@ if (options.ListEffectsOnly)
 
 if (!options.SkipMenu)
 {
+    // Primera vez con menú: elegir idioma (Enter = el del sistema).
+    if (!languageChosen)
+    {
+        LanguageStore.Choose(LanguagePrompt.Ask() ?? LanguageStore.SystemSuggestion());
+    }
+
     var menu = new ConsoleMenu(
         runtime,
         runtime.Effects,
@@ -42,31 +52,31 @@ var mode = options.DevMode
 
 Console.WriteLine("=================================================");
 Console.WriteLine("  HiveShock");
-Console.WriteLine("  Lo que pasa en tu live llega al juego");
+Console.WriteLine("  " + Loc.T("cli.tagline"));
 Console.WriteLine("  Dev Yafel GH");
 Console.WriteLine("=================================================");
-Console.WriteLine($"Perfil {runtime.Profile.DisplayName} ({runtime.Profile.Id})");
+Console.WriteLine($"{Loc.T("cli.status.profile")} {runtime.Profile.DisplayName} ({runtime.Profile.Id})");
 if (mode == BridgeRunMode.Sdk)
 {
-    Console.WriteLine("Modo   Pruebas");
-    Console.WriteLine($"Pruebas 127.0.0.1:{options.TestPort}");
+    Console.WriteLine($"{Loc.T("cli.mode"),-7}{Loc.T("cli.mode_test")}");
+    Console.WriteLine($"{Loc.T("cli.mode_test"),-7} 127.0.0.1:{options.TestPort}");
 }
 else if (mode == BridgeRunMode.Capture)
 {
-    Console.WriteLine("Modo   Captura");
+    Console.WriteLine($"{Loc.T("cli.mode"),-7}{Loc.T("cli.mode_capture")}");
     Console.WriteLine($"TikTok  @{options.TikTokUniqueId}");
-    Console.WriteLine($"Catálogo  {runtime.Catalog.Count}");
+    Console.WriteLine($"{Loc.T("cli.status.catalog")}  {runtime.Catalog.Count}");
 }
 else
 {
-    Console.WriteLine("Modo   En vivo");
+    Console.WriteLine($"{Loc.T("cli.mode"),-7}{Loc.T("cli.mode_live")}");
     Console.WriteLine($"TikTok  @{options.TikTokUniqueId} ({(options.TikTokEnabled ? "on" : "off")})");
     Console.WriteLine($"Twitch  @{options.TwitchUserLogin} ({(options.TwitchEnabled ? "on" : "off")})");
 }
 
 if (mode != BridgeRunMode.Capture)
 {
-    Console.WriteLine($"Juego  {options.GameHost}:{options.GamePort}{(options.DryRun ? "  dry-run" : "")}");
+    Console.WriteLine($"{Loc.T("cli.status.game"),-7}{options.GameHost}:{options.GamePort}{(options.DryRun ? "  dry-run" : "")}");
 }
 
 if (mode == BridgeRunMode.Live)
@@ -76,7 +86,7 @@ if (mode == BridgeRunMode.Live)
 }
 
 Console.WriteLine();
-Console.WriteLine("Ctrl+C para detener.");
+Console.WriteLine(Loc.T("cli.ctrl_c"));
 Console.WriteLine();
 
 Console.CancelKeyPress += (_, e) =>

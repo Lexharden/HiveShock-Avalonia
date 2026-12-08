@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -10,9 +11,9 @@
         <!-- Dos overlays: alertas (bits y puntos) y el panel fijo (meta de bits, top y canjes). -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
             <RadioButton Classes="chip" GroupName="TwitchPane" IsChecked="{Binding TwitchPaneAlerts}"
-                         Content="Alertas · bits y puntos" />
+                         Content="{i18n:Tr designer.twitch.alertas_bits_y_puntos}" />
             <RadioButton Classes="chip" GroupName="TwitchPane" IsChecked="{Binding TwitchPaneBoard}"
-                         Content="Panel · meta, top y canjes" />
+                         Content="{i18n:Tr designer.twitch.panel_meta_top_y_canjes}" />
         </StackPanel>
 
         <Panel>
@@ -30,19 +31,19 @@
                             <StackPanel Spacing="10">
                                 <DockPanel>
                                     <WrapPanel DockPanel.Dock="Right" ItemSpacing="6" LineSpacing="6" MaxWidth="360" HorizontalAlignment="Right">
-                                        <Button Classes="secondary" Margin="0" Content="1 bit" Command="{Binding TestAlertCommand}" CommandParameter="small"
-                                                ToolTip.Tip="Gema gris" />
-                                        <Button Classes="secondary" Margin="0" Content="100 bits" Command="{Binding TestAlertCommand}" CommandParameter="bits"
-                                                ToolTip.Tip="Gema morada, con mensaje" />
-                                        <Button Classes="secondary" Margin="0" Content="Bits grandes" Command="{Binding TestAlertCommand}" CommandParameter="big"
-                                                ToolTip.Tip="Con confeti (supera el umbral de bits grandes)" />
-                                        <Button Classes="secondary" Margin="0" Content="Canje" Command="{Binding TestAlertCommand}" CommandParameter="redeem"
-                                                ToolTip.Tip="Canje de puntos del canal con mensaje" />
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.1_bit}" Command="{Binding TestAlertCommand}" CommandParameter="small"
+                                                ToolTip.Tip="{i18n:Tr designer.twitch.gema_gris}" />
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.100_bits}" Command="{Binding TestAlertCommand}" CommandParameter="bits"
+                                                ToolTip.Tip="{i18n:Tr designer.twitch.gema_morada_con_mensaje}" />
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.bits_grandes}" Command="{Binding TestAlertCommand}" CommandParameter="big"
+                                                ToolTip.Tip="{i18n:Tr designer.twitch.con_confeti_supera_el_umbral}" />
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.canje}" Command="{Binding TestAlertCommand}" CommandParameter="redeem"
+                                                ToolTip.Tip="{i18n:Tr designer.twitch.canje_de_puntos_del_canal}" />
                                     </WrapPanel>
                                     <StackPanel Spacing="2">
-                                        <TextBlock Classes="h2" Text="Vista previa en vivo" />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr common.vista_previa_en_vivo}" />
                                         <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                   Text="Prueba una alerta: sale aquí, en OBS y en la ventana. No suma al panel." />
+                                                   Text="{i18n:Tr designer.twitch.prueba_una_alerta_sale_aqui}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <Border Classes="stage" Height="300" Padding="0">
@@ -55,32 +56,32 @@
 
                         <Border Classes="section" DataContext="{Binding TwitchAlertDesigner}" x:DataType="vm:TwitchAlertDesignerViewModel">
                             <StackPanel Spacing="8">
-                                <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr common.plantillas_rapidas}" />
                                 <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                    <Button Classes="secondary" Margin="0" Content="Gemas" Command="{Binding ApplyPresetCommand}" CommandParameter="gemas" />
-                                    <Button Classes="secondary" Margin="0" Content="Impacto (centro)" Command="{Binding ApplyPresetCommand}" CommandParameter="impacto" />
-                                    <Button Classes="secondary" Margin="0" Content="Discreta" Command="{Binding ApplyPresetCommand}" CommandParameter="discreta" />
-                                    <Button Classes="secondary" Margin="0" Content="Todo morado" Command="{Binding ApplyPresetCommand}" CommandParameter="morado" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.gemas}" Command="{Binding ApplyPresetCommand}" CommandParameter="gemas" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.impacto_centro}" Command="{Binding ApplyPresetCommand}" CommandParameter="impacto" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.discreta}" Command="{Binding ApplyPresetCommand}" CommandParameter="discreta" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.todo_morado}" Command="{Binding ApplyPresetCommand}" CommandParameter="morado" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
 
                         <Border Classes="section">
                             <StackPanel Spacing="8">
-                                <TextBlock Classes="h2" Text="En directo" />
-                                <CheckBox Content="Mostrar las alertas de Twitch en una ventana aparte (captura de ventana, sin sonido)"
+                                <TextBlock Classes="h2" Text="{i18n:Tr common.en_directo}" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.mostrar_las_alertas_de_twitch}"
                                           IsChecked="{Binding ShowTwitchAlertsOnStream}" />
                                 <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
-                                    <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.obs_web}" Margin="0" VerticalAlignment="Center" />
                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchAlertsUrl}" IsReadOnly="True" />
-                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchAlertsUrl}">
                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                     </Button>
                                 </Grid>
                                 <Border Classes="callout">
                                     <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
-                                               Text="Salen con cualquier cheer o canje, tenga o no efecto en el juego. Los canjes necesitan haber entrado con Twitch después de activar las recompensas. Extras: ?tipos=bits o ?tipos=redeem, ?sonido=1, ?duracion=8, ?posicion=top|center|bottom, ?estilo=banner|card|minimal, ?opacidad=0.8." />
+                                               Text="{i18n:Tr designer.twitch.salen_con_cualquier_cheer_o}" />
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -91,37 +92,37 @@
                     <DockPanel>
                         <Border DockPanel.Dock="Top" Classes="paneHeader">
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
-                                <TextBlock Classes="h2" Text="Diseño de las alertas de Twitch" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr common.restablecer}" Command="{Binding ResetCommand}" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr designer.twitch.diseno_de_las_alertas_de}" VerticalAlignment="Center" />
                             </DockPanel>
                         </Border>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="14,16,14,16">
-                                <TextBlock Classes="overline" Text="ASPECTO" Margin="0,0,0,10" />
-                                <TextBlock Classes="fieldLabel" Text="Estilo" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr common.aspecto}" Margin="0,0,0,10" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.estilo}" />
                                 <ctl:ChoiceChips ItemsSource="{Binding Style.Options}" Margin="0,0,0,8" />
-                                <TextBlock Classes="fieldLabel" Text="Posición" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.posicion}" />
                                 <ctl:ChoiceChips ItemsSource="{Binding Position.Options}" Margin="0,0,0,8" />
-                                <TextBlock Classes="fieldLabel" Text="Entrada" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.entrada}" />
                                 <ctl:ChoiceChips ItemsSource="{Binding Enter.Options}" Margin="0,0,0,8" />
                                 <Grid ColumnDefinitions="120,*,48" RowDefinitions="Auto,Auto" Margin="0,0,0,10">
-                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Duración" />
+                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.duracion}" />
                                     <Slider Grid.Column="1" Minimum="2" Maximum="30" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding DurationSeconds}" />
                                     <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding DurationSeconds, StringFormat={}{0:0.#} s}" />
-                                    <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Tamaño icono" />
+                                    <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr designer.twitch.tamano_icono}" />
                                     <Slider Grid.Row="1" Grid.Column="1" Minimum="40" Maximum="220" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding IconSize}" />
                                     <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding IconSize, StringFormat={}{0:0}}" />
                                 </Grid>
 
-                                <TextBlock Classes="overline" Text="BITS" Margin="0,6,0,10" />
-                                <CheckBox Content="Avisar de los bits" IsChecked="{Binding ShowBits}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.bits}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.avisar_de_los_bits}" IsChecked="{Binding ShowBits}" Margin="0,0,0,8" />
                                 <StackPanel IsVisible="{Binding ShowBits}">
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Texto (bajo el nombre)" />
-                                        <TextBox Text="{Binding BitsText}" PlaceholderText="envió {bits} bits" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.texto_bajo_el_nombre}" />
+                                        <TextBox Text="{Binding BitsText}" PlaceholderText="{i18n:Tr designer.twitch.envio_bits_bits}" />
                                         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{}{bits} = cuántos bits." />
                                     </StackPanel>
-                                    <CheckBox Content="Color según la gema (gris, morado, verde, azul, rojo)" IsChecked="{Binding TierColors}" Margin="0,0,0,6" />
+                                    <CheckBox Content="{i18n:Tr designer.twitch.color_segun_la_gema_gris}" IsChecked="{Binding TierColors}" Margin="0,0,0,6" />
                                     <ItemsControl ItemsSource="{Binding Tiers}" Margin="0,0,0,10" IsVisible="{Binding TierColors}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -138,7 +139,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <StackPanel IsVisible="{Binding !TierColors}" Margin="0,0,0,10">
-                                        <TextBlock Classes="fieldLabel" Text="Color de los bits" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.color_de_los_bits}" />
                                         <WrapPanel ItemSpacing="12" LineSpacing="8">
                                             <ctl:ChoiceSwatches ItemsSource="{Binding BitsColor.Options}" />
                                             <ctl:ColorPickerButton Group="{Binding BitsColor}" />
@@ -146,60 +147,60 @@
                                     </StackPanel>
                                     <Grid ColumnDefinitions="*,130" RowDefinitions="Auto,Auto" RowSpacing="8" Margin="0,0,0,12">
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Mínimo de bits" FontWeight="SemiBold" />
-                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="0 = todos." />
+                                            <TextBlock Text="{i18n:Tr designer.twitch.minimo_de_bits}" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr designer.twitch.0_todos}" />
                                         </StackPanel>
                                         <NumericUpDown Grid.Column="1" Minimum="0" Maximum="1000000" Increment="10" FormatString="0" Value="{Binding MinBits}" />
                                         <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Bits grandes desde" FontWeight="SemiBold" />
-                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Confeti y +50 % de tiempo. 0 = nunca." />
+                                            <TextBlock Text="{i18n:Tr designer.twitch.bits_grandes_desde}" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr common.confeti_y_50_de_tiempo}" />
                                         </StackPanel>
                                         <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1000000" Increment="100" FormatString="0" Value="{Binding BigBits}" />
                                     </Grid>
                                 </StackPanel>
 
-                                <TextBlock Classes="overline" Text="PUNTOS DEL CANAL" Margin="0,6,0,10" />
-                                <CheckBox Content="Avisar de los canjes de recompensas" IsChecked="{Binding ShowRedemptions}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.puntos_del_canal}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.avisar_de_los_canjes_de}" IsChecked="{Binding ShowRedemptions}" Margin="0,0,0,8" />
                                 <StackPanel IsVisible="{Binding ShowRedemptions}">
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Texto (bajo el nombre)" />
-                                        <TextBox Text="{Binding RedeemText}" PlaceholderText="canjeó {reward}" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.texto_bajo_el_nombre}" />
+                                        <TextBox Text="{Binding RedeemText}" PlaceholderText="{i18n:Tr designer.twitch.canjeo_reward}" />
                                         <TextBlock Classes="caption" TextWrapping="Wrap"
                                                    Text="{}{reward} = la recompensa, {cost} = sus puntos. Sin {cost}, el coste sale aparte en una píldora." />
                                     </StackPanel>
-                                    <CheckBox Content="Enseñar el coste en puntos" IsChecked="{Binding ShowCost}" Margin="0,0,0,8" />
-                                    <TextBlock Classes="fieldLabel" Text="Color de los canjes" />
+                                    <CheckBox Content="{i18n:Tr designer.twitch.ensenar_el_coste_en_puntos}" IsChecked="{Binding ShowCost}" Margin="0,0,0,8" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.color_de_los_canjes}" />
                                     <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,10">
                                         <ctl:ChoiceSwatches ItemsSource="{Binding RedeemColor.Options}" />
                                         <ctl:ColorPickerButton Group="{Binding RedeemColor}" />
                                     </WrapPanel>
                                     <Grid ColumnDefinitions="*,130" Margin="0,0,0,12">
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Coste mínimo" FontWeight="SemiBold" />
-                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="Puntos. 0 = todas las recompensas." />
+                                            <TextBlock Text="{i18n:Tr designer.twitch.coste_minimo}" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr designer.twitch.puntos_0_todas_las_recompensas}" />
                                         </StackPanel>
                                         <NumericUpDown Grid.Column="1" Minimum="0" Maximum="10000000" Increment="100" FormatString="0" Value="{Binding MinCost}" />
                                     </Grid>
                                 </StackPanel>
 
-                                <TextBlock Classes="overline" Text="EFECTO EN EL JUEGO" Margin="0,6,0,10" />
-                                <CheckBox Content="Enseñar qué efecto lanza (según tus reglas de Twitch)" IsChecked="{Binding ShowEffect}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.efecto_en_el_juego}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.ensenar_que_efecto_lanza_segun}" IsChecked="{Binding ShowEffect}" Margin="0,0,0,8" />
                                 <StackPanel Classes="field" IsVisible="{Binding ShowEffect}">
-                                    <TextBlock Classes="fieldLabel" Text="Texto ({effect} = el efecto)" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.texto_effect_el_efecto}" />
                                     <TextBox Text="{Binding EffectText}" PlaceholderText="{}{effect}" />
                                 </StackPanel>
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
-                                           Text="Los bits usan el tramo más alto que alcanzan; los canjes, la regla de su recompensa. Sin efecto no se enseña nada." />
+                                           Text="{i18n:Tr designer.twitch.los_bits_usan_el_tramo}" />
 
-                                <TextBlock Classes="overline" Text="MENSAJE" Margin="0,6,0,10" />
-                                <CheckBox Content="Enseñar el mensaje del cheer o lo que escribió al canjear" IsChecked="{Binding ShowMessage}" Margin="0,0,0,4" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.mensaje}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.ensenar_el_mensaje_del_cheer}" IsChecked="{Binding ShowMessage}" Margin="0,0,0,4" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,12"
-                                           Text="Los «Cheer100» del mensaje se quitan (ya se cuentan en los bits). El estilo mínimo no lo enseña." />
+                                           Text="{i18n:Tr designer.twitch.los_cheer100_del_mensaje_se}" />
 
-                                <TextBlock Classes="overline" Text="SONIDO (PÁGINA WEB)" Margin="0,6,0,10" />
-                                <CheckBox Content="Aviso sonoro en la fuente de navegador" IsChecked="{Binding Sound}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr common.sonido_pagina_web}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr common.aviso_sonoro_en_la_fuente}" IsChecked="{Binding Sound}" Margin="0,0,0,8" />
                                 <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,12" IsVisible="{Binding Sound}">
-                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Volumen" />
+                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.volumen}" />
                                     <Slider Grid.Column="1" Minimum="0.05" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Volume}" />
                                     <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Volume, StringFormat={}{0:P0}}" />
                                 </Grid>
@@ -225,16 +226,16 @@
                             <StackPanel Spacing="10">
                                 <DockPanel>
                                     <WrapPanel DockPanel.Dock="Right" ItemSpacing="6" LineSpacing="6" MaxWidth="380" HorizontalAlignment="Right">
-                                        <Button Classes="secondary" Margin="0" Content="+100 bits" Command="{Binding SimulateCommand}" CommandParameter="bits"
-                                                ToolTip.Tip="Solo en la vista previa" />
-                                        <Button Classes="secondary" Margin="0" Content="Completar meta" Command="{Binding SimulateCommand}" CommandParameter="goal"
-                                                ToolTip.Tip="Llena la barra para ver la celebración (solo en la vista previa)" />
-                                        <Button Classes="secondary" Margin="0" Content="Canje" Command="{Binding SimulateCommand}" CommandParameter="redeem"
-                                                ToolTip.Tip="Solo en la vista previa" />
-                                        <Button Classes="ghost" Margin="0" Content="Ver lo real" Command="{Binding StopSimulationCommand}" />
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.100_bits_2}" Command="{Binding SimulateCommand}" CommandParameter="bits"
+                                                ToolTip.Tip="{i18n:Tr designer.twitch.solo_en_la_vista_previa}" />
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.completar_meta}" Command="{Binding SimulateCommand}" CommandParameter="goal"
+                                                ToolTip.Tip="{i18n:Tr designer.twitch.llena_la_barra_para_ver}" />
+                                        <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.canje}" Command="{Binding SimulateCommand}" CommandParameter="redeem"
+                                                ToolTip.Tip="{i18n:Tr designer.twitch.solo_en_la_vista_previa}" />
+                                        <Button Classes="ghost" Margin="0" Content="{i18n:Tr designer.twitch.ver_lo_real}" Command="{Binding StopSimulationCommand}" />
                                     </WrapPanel>
                                     <StackPanel Spacing="2">
-                                        <TextBlock Classes="h2" Text="Vista previa en vivo" />
+                                        <TextBlock Classes="h2" Text="{i18n:Tr common.vista_previa_en_vivo}" />
                                         <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Summary}" />
                                     </StackPanel>
                                 </DockPanel>
@@ -248,12 +249,12 @@
 
                         <Border Classes="section" DataContext="{Binding TwitchBoardDesigner}" x:DataType="vm:TwitchBoardDesignerViewModel">
                             <StackPanel Spacing="8">
-                                <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr common.plantillas_rapidas}" />
                                 <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                    <Button Classes="secondary" Margin="0" Content="Completo" Command="{Binding ApplyPresetCommand}" CommandParameter="completo" />
-                                    <Button Classes="secondary" Margin="0" Content="Solo meta" Command="{Binding ApplyPresetCommand}" CommandParameter="meta" />
-                                    <Button Classes="secondary" Margin="0" Content="Barra inferior" Command="{Binding ApplyPresetCommand}" CommandParameter="barra" />
-                                    <Button Classes="secondary" Margin="0" Content="Ranking" Command="{Binding ApplyPresetCommand}" CommandParameter="ranking" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.completo}" Command="{Binding ApplyPresetCommand}" CommandParameter="completo" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.solo_meta}" Command="{Binding ApplyPresetCommand}" CommandParameter="meta" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.barra_inferior}" Command="{Binding ApplyPresetCommand}" CommandParameter="barra" />
+                                    <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.ranking}" Command="{Binding ApplyPresetCommand}" CommandParameter="ranking" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -261,25 +262,25 @@
                         <Border Classes="section">
                             <StackPanel Spacing="8">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Right" Classes="secondary" Margin="0" Content="Reiniciar sesión"
+                                    <Button DockPanel.Dock="Right" Classes="secondary" Margin="0" Content="{i18n:Tr designer.twitch.reiniciar_sesion}"
                                             DataContext="{Binding TwitchBoardDesigner}" x:DataType="vm:TwitchBoardDesignerViewModel"
                                             Command="{Binding ResetSessionCommand}"
-                                            ToolTip.Tip="Pone a cero la meta de bits, el top y los canjes (p. ej. al empezar otro directo)" />
-                                    <TextBlock Classes="h2" Text="En directo" VerticalAlignment="Center" />
+                                            ToolTip.Tip="{i18n:Tr designer.twitch.pone_a_cero_la_meta}" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr common.en_directo}" VerticalAlignment="Center" />
                                 </DockPanel>
-                                <CheckBox Content="Mostrar el panel de Twitch en una ventana aparte (captura de ventana)"
+                                <CheckBox Content="{i18n:Tr designer.twitch.mostrar_el_panel_de_twitch}"
                                           IsChecked="{Binding ShowTwitchBoardOnStream}" />
                                 <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
-                                    <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.obs_web}" Margin="0" VerticalAlignment="Center" />
                                     <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding TwitchBoardUrl}" IsReadOnly="True" />
-                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                                    <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                             Command="{Binding CopyUrlCommand}" CommandParameter="{Binding TwitchBoardUrl}">
                                         <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                                     </Button>
                                 </Grid>
                                 <Border Classes="callout">
                                     <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
-                                               Text="Los bits y canjes se guardan: cerrar HiveShock no pierde la meta. Extras: ?bloques=efectos,meta,top,canjes (los que quieras), ?meta=2000, ?disposicion=fila|columna, ?filas=4 y ?rotar=5 (tabla de efectos; 0 = sin rotar), ?transicion=fade|slide|zoom|flip|none, ?opacidad=0.8, ?fondo=0." />
+                                               Text="{i18n:Tr designer.twitch.los_bits_y_canjes_se}" />
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -290,168 +291,168 @@
                     <DockPanel>
                         <Border DockPanel.Dock="Top" Classes="paneHeader">
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
-                                <TextBlock Classes="h2" Text="Diseño del panel de Twitch" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr common.restablecer}" Command="{Binding ResetCommand}" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr designer.twitch.diseno_del_panel_de_twitch}" VerticalAlignment="Center" />
                             </DockPanel>
                         </Border>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="14,16,14,16">
-                                <TextBlock Classes="overline" Text="DISPOSICIÓN" Margin="0,0,0,10" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.disposicion}" Margin="0,0,0,10" />
                                 <ctl:ChoiceChips ItemsSource="{Binding Layout.Options}" Margin="0,0,0,12" />
 
-                                <TextBlock Classes="overline" Text="META DE BITS" Margin="0,6,0,10" />
-                                <CheckBox Content="Mostrar la meta de bits" IsChecked="{Binding ShowGoal}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.meta_de_bits}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.mostrar_la_meta_de_bits}" IsChecked="{Binding ShowGoal}" Margin="0,0,0,8" />
                                 <StackPanel IsVisible="{Binding ShowGoal}">
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Título" />
-                                        <TextBox Text="{Binding GoalTitle}" PlaceholderText="Meta de bits" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.titulo}" />
+                                        <TextBox Text="{Binding GoalTitle}" PlaceholderText="{i18n:Tr designer.twitch.meta_de_bits_2}" />
                                     </StackPanel>
                                     <Grid ColumnDefinitions="*,130" Margin="0,0,0,8">
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Objetivo" FontWeight="SemiBold" />
-                                            <TextBlock Classes="caption" Text="Bits para llenar la barra." />
+                                            <TextBlock Text="{i18n:Tr designer.twitch.objetivo}" FontWeight="SemiBold" />
+                                            <TextBlock Classes="caption" Text="{i18n:Tr designer.twitch.bits_para_llenar_la_barra}" />
                                         </StackPanel>
                                         <NumericUpDown Grid.Column="1" Minimum="1" Maximum="10000000" Increment="100" FormatString="0" Value="{Binding GoalTarget}" />
                                     </Grid>
-                                    <CheckBox Content="Seguir contando al pasar la meta (120 %…)" IsChecked="{Binding GoalOverflow}" Margin="0,0,0,6" />
-                                    <CheckBox Content="Barra del color de la gema del total" IsChecked="{Binding TierColors}" Margin="0,0,0,6" />
-                                    <CheckBox Content="Brillo que recorre la barra" IsChecked="{Binding BarShine}" Margin="0,0,0,8" />
+                                    <CheckBox Content="{i18n:Tr designer.twitch.seguir_contando_al_pasar_la}" IsChecked="{Binding GoalOverflow}" Margin="0,0,0,6" />
+                                    <CheckBox Content="{i18n:Tr designer.twitch.barra_del_color_de_la}" IsChecked="{Binding TierColors}" Margin="0,0,0,6" />
+                                    <CheckBox Content="{i18n:Tr common.brillo_que_recorre_la_barra}" IsChecked="{Binding BarShine}" Margin="0,0,0,8" />
                                     <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Grosor barra" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.grosor_barra}" />
                                         <Slider Grid.Column="1" Minimum="3" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BarThickness}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding BarThickness, StringFormat={}{0:0}}" />
                                     </Grid>
-                                    <TextBlock Classes="fieldLabel" Text="Al completarla" />
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.al_completarla}" />
                                     <ctl:ChoiceChips ItemsSource="{Binding Celebrate.Options}" Margin="0,0,0,12" />
                                 </StackPanel>
 
-                                <TextBlock Classes="overline" Text="BITS Y EFECTOS" Margin="0,6,0,10" />
-                                <CheckBox Content="Mostrar qué hace cada tramo de bits y cada recompensa" IsChecked="{Binding ShowMenu}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.bits_y_efectos}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.mostrar_que_hace_cada_tramo}" IsChecked="{Binding ShowMenu}" Margin="0,0,0,8" />
                                 <StackPanel IsVisible="{Binding ShowMenu}">
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Título" />
-                                        <TextBox Text="{Binding MenuTitle}" PlaceholderText="Bits y efectos" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.titulo}" />
+                                        <TextBox Text="{Binding MenuTitle}" PlaceholderText="{i18n:Tr designer.twitch.bits_y_efectos_2}" />
                                     </StackPanel>
-                                    <CheckBox Content="Tramos de bits" IsChecked="{Binding MenuBits}" Margin="0,0,0,4" />
-                                    <CheckBox Content="Recompensas de puntos del canal" IsChecked="{Binding MenuRewards}" Margin="0,0,0,6" />
+                                    <CheckBox Content="{i18n:Tr designer.twitch.tramos_de_bits}" IsChecked="{Binding MenuBits}" Margin="0,0,0,4" />
+                                    <CheckBox Content="{i18n:Tr designer.twitch.recompensas_de_puntos_del_canal}" IsChecked="{Binding MenuRewards}" Margin="0,0,0,6" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,0,0,10" Text="{Binding MenuSummary}" />
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Filas a la vista" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.filas_a_la_vista}" />
                                         <Slider Grid.Column="1" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MenuCount}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MenuCount, StringFormat={}{0:0}}" />
                                     </Grid>
                                     <DockPanel Margin="0,0,0,8">
                                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding MenuRotate}" OnContent="" OffContent="" MinWidth="0" />
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="Turnar las filas que no caben" FontWeight="SemiBold" />
+                                            <TextBlock Text="{i18n:Tr designer.twitch.turnar_las_filas_que_no}" FontWeight="SemiBold" />
                                             <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                       Text="Como el panel de regalos: si hay más tramos o recompensas que filas, se cambian por páginas. Desactivado: solo se ven las primeras." />
+                                                       Text="{i18n:Tr designer.twitch.como_el_panel_de_regalos}" />
                                         </StackPanel>
                                     </DockPanel>
                                     <StackPanel IsVisible="{Binding MenuRotate}">
                                         <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Cada" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.cada}" />
                                         <Slider Grid.Column="1" Minimum="2" Maximum="60" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding MenuRotateSeconds}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MenuRotateSeconds, StringFormat={}{0:0.#} s}" />
                                         </Grid>
-                                        <TextBlock Classes="fieldLabel" Text="Transición" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.transicion}" />
                                         <ctl:ChoiceChips ItemsSource="{Binding MenuTransition.Options}" Margin="0,0,0,10" />
                                         <StackPanel IsVisible="{Binding MenuHasTransition}">
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Duración" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.duracion}" />
                                         <Slider Grid.Column="1" Minimum="150" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True" Value="{Binding MenuTransitionMs}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding MenuTransitionMs, StringFormat={}{0:0} ms}" />
                                     </Grid>
                                         </StackPanel>
-                                        <CheckBox Content="Barra de progreso hasta el siguiente cambio" IsChecked="{Binding MenuShowProgress}" Margin="0,0,0,6" />
-                                        <CheckBox Content="Si alguien activa una fila que no está a la vista, mostrarla al momento" IsChecked="{Binding MenuJumpToHit}" Margin="0,0,0,12" />
+                                        <CheckBox Content="{i18n:Tr common.barra_de_progreso_hasta_el}" IsChecked="{Binding MenuShowProgress}" Margin="0,0,0,6" />
+                                        <CheckBox Content="{i18n:Tr designer.twitch.si_alguien_activa_una_fila}" IsChecked="{Binding MenuJumpToHit}" Margin="0,0,0,12" />
                                     </StackPanel>
                                 </StackPanel>
 
-                                <TextBlock Classes="overline" Text="TOP DE BITS" Margin="0,6,0,10" />
-                                <CheckBox Content="Mostrar el top de bits" IsChecked="{Binding ShowTop}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.top_de_bits}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.mostrar_el_top_de_bits}" IsChecked="{Binding ShowTop}" Margin="0,0,0,8" />
                                 <StackPanel IsVisible="{Binding ShowTop}">
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Título" />
-                                        <TextBox Text="{Binding TopTitle}" PlaceholderText="Top bits" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.titulo}" />
+                                        <TextBox Text="{Binding TopTitle}" PlaceholderText="{i18n:Tr designer.twitch.top_bits}" />
                                     </StackPanel>
                                     <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,12">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Puestos" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr designer.twitch.puestos}" />
                                         <Slider Grid.Column="1" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TopCount}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding TopCount, StringFormat={}{0:0}}" />
                                     </Grid>
                                 </StackPanel>
 
-                                <TextBlock Classes="overline" Text="ÚLTIMOS CANJES" Margin="0,6,0,10" />
-                                <CheckBox Content="Mostrar los últimos canjes de puntos" IsChecked="{Binding ShowRedeems}" Margin="0,0,0,8" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.ultimos_canjes}" Margin="0,6,0,10" />
+                                <CheckBox Content="{i18n:Tr designer.twitch.mostrar_los_ultimos_canjes_de}" IsChecked="{Binding ShowRedeems}" Margin="0,0,0,8" />
                                 <StackPanel IsVisible="{Binding ShowRedeems}">
                                     <StackPanel Classes="field">
-                                        <TextBlock Classes="fieldLabel" Text="Título" />
-                                        <TextBox Text="{Binding RedeemTitle}" PlaceholderText="Últimos canjes" />
+                                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.titulo}" />
+                                        <TextBox Text="{Binding RedeemTitle}" PlaceholderText="{i18n:Tr designer.twitch.ultimos_canjes_2}" />
                                     </StackPanel>
                                     <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="A la vista" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.a_la_vista}" />
                                         <Slider Grid.Column="1" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding RedeemCount}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding RedeemCount, StringFormat={}{0:0}}" />
                                     </Grid>
-                                    <CheckBox Content="Enseñar el coste en puntos" IsChecked="{Binding ShowCost}" Margin="0,0,0,12" />
+                                    <CheckBox Content="{i18n:Tr designer.twitch.ensenar_el_coste_en_puntos}" IsChecked="{Binding ShowCost}" Margin="0,0,0,12" />
                                 </StackPanel>
 
-                                <TextBlock Classes="overline" Text="LETRA Y COLORES" Margin="0,6,0,10" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.letra_y_colores}" Margin="0,6,0,10" />
                                 <DockPanel Margin="0,0,0,8">
                                     <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding CustomFonts}" OnContent="" OffContent="" MinWidth="0" />
                                     <StackPanel Spacing="2">
-                                        <TextBlock Text="Tamaños de letra propios" FontWeight="SemiBold" />
+                                        <TextBlock Text="{i18n:Tr designer.twitch.tamanos_de_letra_propios}" FontWeight="SemiBold" />
                                         <TextBlock Classes="caption" TextWrapping="Wrap"
-                                                   Text="Desactivado: usa los tamaños generales de los overlays." />
+                                                   Text="{i18n:Tr designer.twitch.desactivado_usa_los_tamanos_generales}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <StackPanel IsVisible="{Binding CustomFonts}">
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Títulos" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.titulos}" />
                                         <Slider Grid.Column="1" Minimum="10" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TitleSize}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding TitleSize, StringFormat={}{0:0}}" />
                                     </Grid>
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Filas" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr designer.twitch.filas}" />
                                         <Slider Grid.Column="1" Minimum="10" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding TextSize}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding TextSize, StringFormat={}{0:0}}" />
                                     </Grid>
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Número meta" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr designer.twitch.numero_meta}" />
                                         <Slider Grid.Column="1" Minimum="14" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding NumberSize}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding NumberSize, StringFormat={}{0:0}}" />
                                     </Grid>
                                 </StackPanel>
-                                <TextBlock Classes="fieldLabel" Text="Color de los títulos" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.color_de_los_titulos}" />
                                 <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,10">
                                     <ctl:ChoiceSwatches ItemsSource="{Binding TitleColor.Options}" />
                                     <ctl:ColorPickerButton Group="{Binding TitleColor}" />
                                 </WrapPanel>
-                                <TextBlock Classes="fieldLabel" Text="Color de nombres y efectos" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.color_de_nombres_y_efectos}" />
                                 <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,10">
                                     <ctl:ChoiceSwatches ItemsSource="{Binding TextColor.Options}" />
                                     <ctl:ColorPickerButton Group="{Binding TextColor}" />
                                 </WrapPanel>
-                                <TextBlock Classes="fieldLabel" Text="Color del número de la meta" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.twitch.color_del_numero_de_la}" />
                                 <WrapPanel ItemSpacing="12" LineSpacing="8" Margin="0,0,0,12">
                                     <ctl:ChoiceSwatches ItemsSource="{Binding NumberColor.Options}" />
                                     <ctl:ColorPickerButton Group="{Binding NumberColor}" />
                                 </WrapPanel>
 
-                                <TextBlock Classes="overline" Text="BLOQUES" Margin="0,6,0,10" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr designer.twitch.bloques}" Margin="0,6,0,10" />
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Ancho" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr designer.twitch.ancho}" />
                                         <Slider Grid.Column="1" Minimum="160" Maximum="600" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding BlockWidth}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding BlockWidth, StringFormat={}{0:0}}" />
                                     </Grid>
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Separación" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.separacion}" />
                                         <Slider Grid.Column="1" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Gap}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Gap, StringFormat={}{0:0}}" />
                                     </Grid>
                                     <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,12">
-                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Esquinas" />
+                                        <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.esquinas}" />
                                         <Slider Grid.Column="1" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding CornerRadius}" />
                                         <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding CornerRadius, StringFormat={}{0:0}}" />
                                     </Grid>
@@ -459,7 +460,7 @@
 
                                 <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
-                                <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                                <TextBlock Classes="overline" Text="{i18n:Tr common.color_de_acento}" Margin="0,6,0,10" />
                                 <WrapPanel ItemSpacing="12" LineSpacing="8">
                                     <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
                                     <ctl:ColorPickerButton Group="{Binding Accent}" />

@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using HiveShock.Avalonia.Services;
 using HiveShock.Avalonia.ViewModels;
 using HiveShock.Avalonia.Views.Dialogs;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views;
 
@@ -193,7 +194,7 @@ public partial class MainWindow : Window
         // Lo pendiente se guarda ya: con la ventana escondida es fácil olvidarse y apagar el equipo.
         if (!AutoSaver.FlushAll(out var error))
         {
-            vm.LastActivityLine = $"No se pudo guardar: {error}";
+            vm.LastActivityLine = Loc.T("save.failed_plain", error);
         }
 
         if (TrayService.IsSupported)
@@ -283,8 +284,8 @@ public partial class MainWindow : Window
             if (!AutoSaver.FlushAll(out var pendingError))
             {
                 var closeAnyway = await vm.Dialogs.ConfirmAsync(
-                    "Cambios sin guardar",
-                    $"No se pudo guardar: {pendingError}{Environment.NewLine}{Environment.NewLine}Si cierras ahora se perderán. ¿Cerrar igualmente?");
+                    Loc.T("save.pending_manual"),
+                    Loc.T("save.close_anyway", pendingError));
                 if (!closeAnyway)
                 {
                     _isClosing = false;

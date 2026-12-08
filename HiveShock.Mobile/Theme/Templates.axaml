@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:i18n="using:HiveShock.Localization"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:HiveShock.Mobile.ViewModels">
+    <!-- Un parámetro de un efecto: etiqueta, rango y número (vacío = el valor por defecto del juego). -->
+    <DataTemplate x:Key="EffectParamFieldTemplate" x:DataType="vm:EffectParamField">
+        <Grid ColumnDefinitions="*,96" RowDefinitions="Auto,Auto" ColumnSpacing="10" Margin="0,0,0,8">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="caption" Text="{Binding Range}" />
+            </StackPanel>
+            <TextBox Grid.Column="1" Text="{Binding ValueText}" TextInputOptions.ContentType="Number"
+                     HorizontalContentAlignment="Center" PlaceholderText="{i18n:Tr mobile.steps.default}" />
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="caption danger" Margin="0,4,0,0"
+                       IsVisible="{Binding IsInvalid}" Text="{i18n:Tr mobile.overlay_designer.escribe_un_numero_valido}" />
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>
