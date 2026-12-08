@@ -4,6 +4,8 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-07
+
 ### Idiomas
 * **HiveShock ya está en español, inglés y portugués (Brasil).** La primera vez que se abre, la app pregunta el idioma (con el del sistema ya propuesto). Se cambia cuando quieras: en el escritorio en **Preferencias**, en el móvil en **Ajustes → Idioma** y en la consola con la opción **[9] Idioma**. El cambio se aplica al momento, sin reiniciar.
 * **Los nombres de los efectos también se traducen:** «Congelar» sale como «Freeze», «Enemigo — Murciélago» como «Enemy — Bat», y lo mismo con los parámetros (Corazones, Fuerza…) y la ayuda de cada juego. Los nombres propios (Keese, Stalfos, Goomba…) quedan igual, y lo que hayas escrito tú en un perfil se enseña tal cual.
