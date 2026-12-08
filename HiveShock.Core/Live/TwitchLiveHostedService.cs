@@ -1,6 +1,7 @@
 using HiveShock.Configuration;
 using HiveShock.Logging;
 using Microsoft.Extensions.Hosting;
+using HiveShock.Localization;
 
 namespace HiveShock.Live;
 
@@ -49,7 +50,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
         }
 
         _hub.Set(LivePortIds.Twitch, "Twitch", LivePortStatus.Connecting, "");
-        BridgeLog.Info($"Twitch conectando @{_options.TwitchUserLogin}");
+        BridgeLog.Info($"Twitch conectando @{_options.TwitchUserLogin}", Activity.Of(Activity.TwitchConnecting));
 
         var backoff = new ReconnectBackoff();
         while (!stoppingToken.IsCancellationRequested)
@@ -58,7 +59,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
             try
             {
                 await ConnectOnceAsync(stoppingToken, () => reachedLive = true).ConfigureAwait(false);
-                _hub.Set(LivePortIds.Twitch, "Twitch", LivePortStatus.Connecting, "Reintentando…");
+                _hub.Set(LivePortIds.Twitch, "Twitch", LivePortStatus.Connecting, Loc.T("ports.retrying"));
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -70,13 +71,13 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
             }
             catch (Exception ex)
             {
-                BridgeLog.Warn($"Twitch: {ex.Message}");
+                BridgeLog.Warn($"Twitch: {ex.Message}", Activity.Of(Activity.TwitchDropped));
                 _hub.Set(LivePortIds.Twitch, "Twitch", LivePortStatus.Error, ex.Message);
             }
 
             _gap.NoteDown();
             var wait = backoff.NextDelay(reachedLive);
-            BridgeLog.Warn($"Twitch desconectado. Reintento en {wait.TotalSeconds:0}s");
+            BridgeLog.Warn($"Twitch desconectado. Reintento en {wait.TotalSeconds:0}s", Activity.Of(Activity.TwitchDropped));
             try
             {
                 await Task.Delay(wait, stoppingToken).ConfigureAwait(false);
@@ -122,11 +123,11 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
             }
 
             var launched = _router.RecoverTwitchRedemptions(pending, ct);
-            BridgeLog.Info($"Twitch: {pending.Count} canje(s) pendiente(s) de antes de conectar; se lanzan {launched}.");
+            BridgeLog.Info($"Twitch: {pending.Count} canje(s) pendiente(s) de antes de conectar; se lanzan {launched}.", Activity.Of(Activity.TwitchPendingRedemptions, pending.Count));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            BridgeLog.Warn($"Twitch recompensas: no se pudieron recuperar los canjes pendientes ({ex.Message}).");
+            BridgeLog.Warn($"Twitch recompensas: no se pudieron recuperar los canjes pendientes ({ex.Message}).", Activity.TwitchRewardsProblem(TwitchRewardsIssue.Redemption));
         }
     }
 
@@ -137,7 +138,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
         var refresh = _options.TwitchRefreshToken ?? "";
         if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(access))
         {
-            throw new InvalidOperationException("Falta la sesión de Twitch.");
+            throw new InvalidOperationException(Loc.T("error.twitch_no_session"));
         }
 
         using var auth = new TwitchAuthClient();
@@ -150,7 +151,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                BridgeLog.Warn($"Twitch token: {ex.Message}");
+                BridgeLog.Warn($"Twitch token: {ex.Message}", Activity.Of(Activity.TwitchDropped));
             }
         }
 
@@ -164,7 +165,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                BridgeLog.Warn($"Twitch recompensas: no se pudieron leer las recompensas de HiveShock ({ex.Message}).");
+                BridgeLog.Warn($"Twitch recompensas: no se pudieron leer las recompensas de HiveShock ({ex.Message}).", Activity.TwitchRewardsProblem(TwitchRewardsIssue.Setup));
             }
         }
 
@@ -199,7 +200,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
                 var gap = _gap.NoteUp();
                 var note = gap is { } g ? ConnectionGap.Describe("Twitch", g) : "";
                 _hub.Set(LivePortIds.Twitch, "Twitch", LivePortStatus.Live, note);
-                BridgeLog.Info($"Twitch conectado @{_options.TwitchUserLogin}");
+                BridgeLog.Info($"Twitch conectado @{_options.TwitchUserLogin}", Activity.Of(Activity.TwitchLive));
                 if (gap is { } cut)
                 {
                     BridgeLog.Warn(note);
@@ -245,7 +246,7 @@ public sealed class TwitchLiveHostedService : BackgroundService, ILivePort
         if (Interlocked.Exchange(ref _redemptionScopeWarned, 1) == 0)
         {
             BridgeLog.Warn(
-                "Twitch recompensas: falta un permiso nuevo. Sal y vuelve a entrar con Twitch para usar los puntos del canal.");
+                "Twitch recompensas: falta un permiso nuevo. Sal y vuelve a entrar con Twitch para usar los puntos del canal.", Activity.TwitchRewardsProblem(TwitchRewardsIssue.Permission));
         }
 
         return false;

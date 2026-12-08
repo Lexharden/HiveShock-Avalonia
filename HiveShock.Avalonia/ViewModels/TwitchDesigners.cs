@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Avalonia.Services;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -14,27 +15,27 @@ public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
     public TwitchAlertDesignerViewModel(MainViewModel shell) : base(shell)
     {
         Position = Watch(new ChoiceGroup(AlertDesign.PositionTop)
-            .Add("Arriba", AlertDesign.PositionTop)
-            .Add("Centro", AlertDesign.PositionCenter)
-            .Add("Abajo", AlertDesign.PositionBottom));
+            .Add("choice.arriba", AlertDesign.PositionTop)
+            .Add("choice.centro", AlertDesign.PositionCenter)
+            .Add("choice.abajo", AlertDesign.PositionBottom));
         Style = Watch(new ChoiceGroup(AlertDesign.StyleBanner)
-            .Add("Banner", AlertDesign.StyleBanner, "Gema o puntos a la izquierda y texto al lado")
-            .Add("Tarjeta", AlertDesign.StyleCard, "Icono grande arriba y texto centrado")
-            .Add("Mínima", AlertDesign.StyleMinimal, "Una píldora de texto (sin mensaje)"));
+            .Add("choice.banner", AlertDesign.StyleBanner, "choice_tip.gema_o_puntos_a_la")
+            .Add("choice.tarjeta", AlertDesign.StyleCard, "choice_tip.icono_grande_arriba_y_texto")
+            .Add("choice.minima", AlertDesign.StyleMinimal, "choice_tip.una_pildora_de_texto_sin"));
         Enter = Watch(new ChoiceGroup(AlertDesign.EnterPop)
-            .Add("Rebotar", AlertDesign.EnterPop)
-            .Add("Caer", AlertDesign.EnterDrop)
-            .Add("Deslizar", AlertDesign.EnterSlide)
-            .Add("Aparecer", AlertDesign.EnterFade));
+            .Add("choice.rebotar", AlertDesign.EnterPop)
+            .Add("choice.caer", AlertDesign.EnterDrop)
+            .Add("choice.deslizar", AlertDesign.EnterSlide)
+            .Add("choice.aparecer", AlertDesign.EnterFade));
         BitsColor = Watch(ChoiceGroup.Accents(""));
         RedeemColor = Watch(new ChoiceGroup("")
-            .AddColor("Twitch", "", TwitchAlertDesign.TwitchPurple)
-            .AddColor("Rosa", "#FF4F9A")
-            .AddColor("Cian", "#25D9F5")
-            .AddColor("Lima", "#7BE35A")
-            .AddColor("Oro", "#EBA00A")
-            .AddColor("Rojo", "#FF5A4F")
-            .AddColor("Blanco", "#F7F7F7"));
+            .AddColor("choice.twitch", "", TwitchAlertDesign.TwitchPurple)
+            .AddColor("color.pink", "#FF4F9A")
+            .AddColor("color.cyan", "#25D9F5")
+            .AddColor("color.lime", "#7BE35A")
+            .AddColor("choice.oro", "#EBA00A")
+            .AddColor("color.red", "#FF5A4F")
+            .AddColor("color.white", "#F7F7F7"));
     }
 
     public ChoiceGroup Position { get; }
@@ -159,10 +160,10 @@ public sealed partial class TwitchAlertDesignerViewModel : OverlayDesignerBase
         var big = Math.Max(Current().BigBits, 5000);
         var request = kind switch
         {
-            "bits" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Espectador", 100, null, "Cheer100 ¡vamos con todo!", Effect(100)),
-            "big" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "SuperFan", big, null, "Cheer5000 ¡qué buen directo!", Effect(big)),
-            "small" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "Nuevo", 1, null, null, Effect(1)),
-            _ => TwitchAlertRequest.Create(TwitchOverlayKinds.Redeem, "Espectador", 500, reward?.Title ?? "Hidratarse", "¡Bebe agua!",
+            "bits" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, Loc.T("sample.viewer"), 100, null, Loc.T("sample.cheer_message"), Effect(100)),
+            "big" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, "SuperFan", big, null, Loc.T("sample.cheer_big_message"), Effect(big)),
+            "small" => TwitchAlertRequest.Create(TwitchOverlayKinds.Bits, Loc.T("sample.new_viewer"), 1, null, null, Effect(1)),
+            _ => TwitchAlertRequest.Create(TwitchOverlayKinds.Redeem, Loc.T("sample.viewer"), 500, reward?.Title ?? Loc.T("sample.reward_hydrate"), Loc.T("sample.reward_message"),
                 reward?.Effect ?? ""),
         };
         Test = request;
@@ -202,26 +203,26 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
     public TwitchBoardDesignerViewModel(MainViewModel shell) : base(shell)
     {
         Layout = Watch(new ChoiceGroup(TwitchBoardDesign.LayoutColumn)
-            .Add("En columna", TwitchBoardDesign.LayoutColumn, "Un bloque debajo de otro (lateral)")
-            .Add("En fila", TwitchBoardDesign.LayoutRow, "Bloques uno al lado de otro (borde inferior)"));
+            .Add("choice.en_columna", TwitchBoardDesign.LayoutColumn, "choice_tip.un_bloque_debajo_de_otro")
+            .Add("choice.en_fila", TwitchBoardDesign.LayoutRow, "choice_tip.bloques_uno_al_lado_de"));
         Celebrate = Watch(new ChoiceGroup(GoalDesign.CelebrateConfetti)
-            .Add("Confeti", GoalDesign.CelebrateConfetti)
-            .Add("Brillo", GoalDesign.CelebrateGlow)
-            .Add("Nada", GoalDesign.CelebrateNone));
+            .Add("choice.confeti", GoalDesign.CelebrateConfetti)
+            .Add("choice.brillo", GoalDesign.CelebrateGlow)
+            .Add("choice.nada", GoalDesign.CelebrateNone));
         Accent = Watch(new ChoiceGroup("")
-            .AddColor("Twitch", "", TwitchAlertDesign.TwitchPurple)
-            .AddColor("Rosa", "#FF4F9A")
-            .AddColor("Cian", "#25D9F5")
-            .AddColor("Lima", "#7BE35A")
-            .AddColor("Oro", "#EBA00A")
-            .AddColor("Rojo", "#FF5A4F")
-            .AddColor("Blanco", "#F7F7F7"));
+            .AddColor("choice.twitch", "", TwitchAlertDesign.TwitchPurple)
+            .AddColor("color.pink", "#FF4F9A")
+            .AddColor("color.cyan", "#25D9F5")
+            .AddColor("color.lime", "#7BE35A")
+            .AddColor("choice.oro", "#EBA00A")
+            .AddColor("color.red", "#FF5A4F")
+            .AddColor("color.white", "#F7F7F7"));
         MenuTransition = Watch(new ChoiceGroup(GiftBoard.TransitionFade)
-            .Add("Desvanecer", GiftBoard.TransitionFade)
-            .Add("Deslizar", GiftBoard.TransitionSlide)
-            .Add("Zoom", GiftBoard.TransitionZoom)
-            .Add("Girar", GiftBoard.TransitionFlip)
-            .Add("Sin efecto", GiftBoard.TransitionNone));
+            .Add("choice.desvanecer", GiftBoard.TransitionFade)
+            .Add("choice.deslizar", GiftBoard.TransitionSlide)
+            .Add("choice.zoom", GiftBoard.TransitionZoom)
+            .Add("choice.girar", GiftBoard.TransitionFlip)
+            .Add("choice.sin_efecto", GiftBoard.TransitionNone));
         MenuTransition.Changed += () => OnPropertyChanged(nameof(MenuHasTransition));
         TitleColor = Watch(TextColors());
         TextColor = Watch(TextColors());
@@ -230,13 +231,13 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
 
     /// <summary>Colores de texto: «General» (el de Overlays → General) y unos cuantos fijos.</summary>
     private static ChoiceGroup TextColors() => new ChoiceGroup("")
-        .AddColor("General", "", "#8A93A3")
-        .AddColor("Blanco", "#FFFFFF")
-        .AddColor("Hueso", "#E6E1D6")
-        .AddColor("Oro", "#FFD23F")
-        .AddColor("Twitch", TwitchAlertDesign.TwitchPurple)
-        .AddColor("Cian", "#25D9F5")
-        .AddColor("Negro", "#111111");
+        .AddColor("choice.general", "", "#8A93A3")
+        .AddColor("color.white", "#FFFFFF")
+        .AddColor("choice.hueso", "#E6E1D6")
+        .AddColor("choice.oro", "#FFD23F")
+        .AddColor("choice.twitch", TwitchAlertDesign.TwitchPurple)
+        .AddColor("color.cyan", "#25D9F5")
+        .AddColor("choice.negro", "#111111");
 
     public ChoiceGroup Layout { get; }
     public ChoiceGroup Celebrate { get; }
@@ -422,10 +423,10 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         return sample
             ?
             [
-                new TwitchMenuItem(TwitchOverlayKinds.Bits, 100, "", "Curar"),
-                new TwitchMenuItem(TwitchOverlayKinds.Bits, 500, "", "Soltar un zombi"),
-                new TwitchMenuItem(TwitchOverlayKinds.Bits, 1000, "", "Lluvia de enemigos"),
-                new TwitchMenuItem(TwitchOverlayKinds.Redeem, 0, "Hidratarse", "Curar"),
+                new TwitchMenuItem(TwitchOverlayKinds.Bits, 100, "", Loc.T("sample.effect_heal")),
+                new TwitchMenuItem(TwitchOverlayKinds.Bits, 500, "", Loc.T("sample.effect_zombie")),
+                new TwitchMenuItem(TwitchOverlayKinds.Bits, 1000, "", Loc.T("sample.effect_rain")),
+                new TwitchMenuItem(TwitchOverlayKinds.Redeem, 0, Loc.T("sample.reward_hydrate"), Loc.T("sample.effect_heal")),
             ]
             : real;
     }
@@ -446,9 +447,9 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
             .AddCheer("Lupita_88", 250)
             .AddCheer("ElProfe", 100)
             .AddCheer("Kira", 40)
-            .AddRedeem("Mateo", "Hidratarse", 100, now.AddMinutes(-3))
-            .AddRedeem("Sofía", "Cambiar de arma", 1500, now.AddMinutes(-2))
-            .AddRedeem("Leo", "Soltar un zombi", 3000, now.AddMinutes(-1));
+            .AddRedeem("Mateo", Loc.T("sample.reward_hydrate"), 100, now.AddMinutes(-3))
+            .AddRedeem("Sofía", Loc.T("sample.reward_weapon"), 1500, now.AddMinutes(-2))
+            .AddRedeem("Leo", Loc.T("sample.effect_zombie"), 3000, now.AddMinutes(-1));
     }
 
     public override void RefreshPreview()
@@ -459,18 +460,19 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         var menu = MenuOrSample(out var menuSample);
         Preview = new TwitchBoardPreview(tally, d, Shell.Prefs, 1.5, NextVersion(), menu);
         MenuSummary = menuSample
-            ? "Aún no tienes reglas de bits ni recompensas con efecto (página Twitch): la vista previa usa unas de muestra."
-            : $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Bits && !m.Hidden)} tramos de bits y " +
-              $"{menu.Count(m => m.Kind == TwitchOverlayKinds.Redeem && !m.Hidden)} recompensas con efecto, sacados de tus reglas de Twitch" +
+            ? Loc.T("twitch_board.menu_sample")
+            : Loc.T("twitch_board.menu_summary",
+                  menu.Count(m => m.Kind == TwitchOverlayKinds.Bits && !m.Hidden),
+                  menu.Count(m => m.Kind == TwitchOverlayKinds.Redeem && !m.Hidden)) +
               (menu.Count(m => m.Hidden) is var hidden and > 0
-                  ? $" ({hidden} oculto{(hidden == 1 ? "" : "s")} en la tabla)."
-                  : ".") +
-              " El nombre de cada fila y si sale se eligen en la página Twitch, en cada regla de bits o recompensa.";
+                  ? " " + Loc.Instance.Plural("twitch_board.menu_hidden", hidden)
+                  : "") +
+              " " + Loc.T("twitch_board.menu_hint");
         var real = Shell.Prefs.ResolveTwitchTally();
-        Summary = (_simulated != null ? "Simulación (no cambia lo de OBS). " : sample ? "Vista previa con datos de muestra. " : "") +
-                  $"Sesión: {real.BitsTotal:N0} bits de {real.Cheerers.Count} espectador{(real.Cheerers.Count == 1 ? "" : "es")}" +
-                  $" · {real.Redeems.Count} canje{(real.Redeems.Count == 1 ? "" : "s")} reciente{(real.Redeems.Count == 1 ? "" : "s")}" +
-                  $" · meta {d.Percent(real.BitsTotal)} %";
+        Summary = (_simulated != null ? Loc.T("twitch_board.simulating") + " " : sample ? Loc.T("common.sample_preview") + " " : "") +
+                  Loc.Instance.Plural("twitch_board.session_bits", real.Cheerers.Count, real.BitsTotal) +
+                  " · " + Loc.Instance.Plural("twitch_board.session_redeems", real.Redeems.Count) +
+                  " · " + Loc.T("twitch_board.session_goal", d.Percent(real.BitsTotal));
     }
 
     /// <summary>Llegaron bits o un canje de verdad: la vista previa vuelve a lo real.</summary>
@@ -489,7 +491,7 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
         var who = names[Random.Shared.Next(names.Length)];
         _simulated = what switch
         {
-            "redeem" => tally.AddRedeem(who, new[] { "Hidratarse", "Cambiar de arma", "Soltar un zombi" }[Random.Shared.Next(3)],
+            "redeem" => tally.AddRedeem(who, new[] { Loc.T("sample.reward_hydrate"), Loc.T("sample.reward_weapon"), Loc.T("sample.effect_zombie") }[Random.Shared.Next(3)],
                 Random.Shared.Next(1, 30) * 100),
             "goal" => tally.AddCheer(who, Math.Max(1, Current().GoalTarget - tally.BitsTotal)),
             _ => tally.AddCheer(who, 100),
@@ -506,8 +508,8 @@ public sealed partial class TwitchBoardDesignerViewModel : OverlayDesignerBase
     private async Task ResetSessionAsync()
     {
         if (!await Shell.Dialogs.ConfirmAsync(
-                "Reiniciar el panel de Twitch",
-                "Se ponen a cero los bits de la meta, el top y los últimos canjes. Los diseños no cambian."))
+                Loc.T("twitch_board.reset_title"),
+                Loc.T("twitch_board.reset_confirm")))
         {
             return;
         }

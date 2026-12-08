@@ -2,10 +2,15 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HiveShock.Input;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
-public sealed record Choice<T>(T Value, string Display);
+/// <summary>Opción de una lista: valor y clave del texto que se muestra (sigue al idioma).</summary>
+public sealed record Choice<T>(T Value, string DisplayKey)
+{
+    public string Display => Loc.T(DisplayKey);
+}
 
 /// <summary>Un paso editable de una macro. Los números se editan como texto (igual que el resto de páginas).</summary>
 public sealed partial class KeyStepRow : ObservableObject
@@ -14,10 +19,10 @@ public sealed partial class KeyStepRow : ObservableObject
 
     public static IReadOnlyList<Choice<KeyAction>> ActionChoices { get; } =
     [
-        new(KeyAction.Tap, "Pulsar"),
-        new(KeyAction.Hold, "Mantener"),
-        new(KeyAction.Down, "Dejar pulsada"),
-        new(KeyAction.Up, "Soltar"),
+        new(KeyAction.Tap, "keys.action_tap"),
+        new(KeyAction.Hold, "keys.action_hold"),
+        new(KeyAction.Down, "keys.action_down"),
+        new(KeyAction.Up, "keys.action_up"),
     ];
 
     [ObservableProperty] private string _key = "Space";
@@ -32,7 +37,7 @@ public sealed partial class KeyStepRow : ObservableObject
 
     public bool ShowRepeat => Action is KeyAction.Tap or KeyAction.Hold;
 
-    public string CaptureLabel => IsCapturing ? "Pulsa una tecla…" : "Capturar";
+    public string CaptureLabel => IsCapturing ? Loc.T("keys.press_key") : Loc.T("keys.capture");
 
     partial void OnActionChanged(KeyAction value)
     {
@@ -70,9 +75,9 @@ public sealed partial class KeyMacroRow : ObservableObject
 {
     public static IReadOnlyList<Choice<MacroOverlap>> OverlapChoices { get; } =
     [
-        new(MacroOverlap.Queue, "Ponerla en cola"),
-        new(MacroOverlap.Drop, "Ignorar si ya está en marcha"),
-        new(MacroOverlap.Replace, "Reiniciarla"),
+        new(MacroOverlap.Queue, "keys.overlap_queue"),
+        new(MacroOverlap.Drop, "keys.overlap_drop"),
+        new(MacroOverlap.Replace, "keys.overlap_replace"),
     ];
 
     [ObservableProperty] private string _id = "";

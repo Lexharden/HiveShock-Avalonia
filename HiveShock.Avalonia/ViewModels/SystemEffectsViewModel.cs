@@ -3,13 +3,14 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Hosting;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
 /// <summary>Efectos del sistema (hoy: reiniciar el equipo). Armado por sesión, con cuenta atrás visible y cancelable.</summary>
 public sealed partial class SystemEffectsViewModel : ViewModelBase
 {
-    private const string ConfirmWord = "REINICIAR";
+    private static string ConfirmWord => Loc.T("restart.confirm_word");
 
     private readonly MainViewModel _shell;
     private readonly SystemEffectService _service;
@@ -37,17 +38,16 @@ public sealed partial class SystemEffectsViewModel : ViewModelBase
 
     public bool IsCounting => _service.IsCountingDown;
 
-    public string ArmLabel => Armed ? "Desarmar el reinicio" : "Armar el reinicio";
+    public string ArmLabel => Armed ? Loc.T("restart.disarm") : Loc.T("restart.arm");
 
     public string StatusText => IsCounting
-        ? $"Reiniciando en {_service.SecondsLeft} s ({_service.TriggeredBy ?? "alguien"})"
+        ? Loc.T("restart.counting", _service.SecondsLeft, _service.TriggeredBy ?? Loc.T("restart.someone"))
         : Armed
-            ? "ARMADO en esta sesión: el regalo o comando asignado reiniciará el equipo."
-            : "Desarmado. Nada puede reiniciar el equipo.";
+            ? Loc.T("restart.armed_status")
+            : Loc.T("restart.disarmed_status");
 
     public string BannerText =>
-        $"⚠ El equipo se reiniciará en {_service.SecondsLeft} s ({_service.TriggeredBy ?? "alguien"}). " +
-        $"Cancela con {SystemEffectService.CancelHotkey} o con el botón.";
+        Loc.T("restart.banner", _service.SecondsLeft, _service.TriggeredBy ?? Loc.T("restart.someone"), SystemEffectService.CancelHotkey);
 
     partial void OnCountdownTextChanged(string value) => SaveSettings();
 
@@ -87,10 +87,8 @@ public sealed partial class SystemEffectsViewModel : ViewModelBase
 
         var seconds = _service.Settings.ClampedCountdown;
         var confirmed = await _shell.Dialogs.ConfirmTypedAsync(
-            "Armar el reinicio del equipo",
-            $"Mientras esté armado, el efecto «Reiniciar el equipo» reiniciará ESTE equipo tras una cuenta atrás de {seconds} s" +
-            $"{(Force ? " y cerrará los programas sin guardar" : "")}. Solo vale en esta sesión. " +
-            $"Escribe {ConfirmWord} para armarlo.",
+            Loc.T("restart.arm_title"),
+            Loc.T(Force ? "restart.arm_confirm_force" : "restart.arm_confirm", seconds, ConfirmWord),
             ConfirmWord);
         if (!confirmed)
         {
@@ -104,9 +102,9 @@ public sealed partial class SystemEffectsViewModel : ViewModelBase
     [RelayCommand]
     private void Preview()
     {
-        Message = _service.Trigger(SystemEffectIds.RestartPc, "tú", "prueba", preview: true)
-            ? "Cuenta atrás de prueba: no se reiniciará nada."
-            : "No se pudo iniciar la prueba (¿ya hay una cuenta atrás?).";
+        Message = _service.Trigger(SystemEffectIds.RestartPc, Loc.T("restart.you"), Loc.T("restart.test"), preview: true)
+            ? Loc.T("restart.preview_started")
+            : Loc.T("restart.preview_failed");
     }
 
     [RelayCommand]

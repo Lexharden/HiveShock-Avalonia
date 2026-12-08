@@ -2,6 +2,7 @@ using HiveShock.Configuration;
 using HiveShock.Live;
 using HiveShock.Logging;
 using HiveShock.Platform;
+using HiveShock.Localization;
 
 namespace HiveShock.Hosting;
 
@@ -13,7 +14,7 @@ public sealed partial class BridgeRuntime
     {
         if (IsRunning)
         {
-            throw new InvalidOperationException("Detén el puente para borrar el historial de seguidores.");
+            throw new InvalidOperationException(Loc.T("error.stop_before_follow_reset"));
         }
 
         FollowGate.ClearPersisted();
@@ -37,7 +38,7 @@ public sealed partial class BridgeRuntime
         var normalized = BridgeOptions.NormalizeUniqueId(uniqueId);
         if (string.IsNullOrWhiteSpace(normalized))
         {
-            throw new ArgumentException("Usuario inválido.");
+            throw new ArgumentException(Loc.T("error.invalid_user"));
         }
 
         Options.TikTokUniqueId = normalized;
@@ -67,7 +68,7 @@ public sealed partial class BridgeRuntime
         var clientId = Options.ResolvedTwitchClientId();
         if (string.IsNullOrWhiteSpace(clientId))
         {
-            throw new InvalidOperationException("Twitch no está disponible en esta copia.");
+            throw new InvalidOperationException(Loc.T("error.twitch_unavailable"));
         }
 
         using var auth = new TwitchAuthClient();
@@ -85,7 +86,7 @@ public sealed partial class BridgeRuntime
         var tokens = await auth.WaitForDeviceTokenAsync(clientId, start, ct).ConfigureAwait(false);
         var user = await auth.GetUserAsync(clientId, tokens.AccessToken, ct).ConfigureAwait(false);
         TwitchSessionStore.Persist(Options, clientId, tokens.AccessToken, tokens.RefreshToken, user.Login, user.Id);
-        BridgeLog.Info($"Twitch cuenta @{user.Login}");
+        BridgeLog.Info($"Twitch cuenta @{user.Login}", Activity.Of(Activity.TwitchAccount, user.Login));
         Options.TwitchEnabled = true;
         EnvFileWriter.Upsert(EnvFileWriter.EnsureEnvPath(), "TWITCH_ENABLED", "1");
     }
@@ -93,7 +94,7 @@ public sealed partial class BridgeRuntime
     public void LogoutTwitch()
     {
         TwitchSessionStore.Clear(Options);
-        BridgeLog.Info("Twitch: sesión cerrada.");
+        BridgeLog.Info("Twitch: sesión cerrada.", Activity.Of(Activity.TwitchSignedOut));
     }
 
     public void SetDryRun(bool value) => Options.DryRun = value;

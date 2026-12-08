@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using HiveShock.Configuration;
 using HiveShock.Hosting;
+using HiveShock.Localization;
 using HiveShock.Logging;
 using HiveShock.Networking;
 using TikTokLive.Helpers;
@@ -130,7 +131,7 @@ public sealed class LiveEffectRouter : IDisposable
         }
 
         var viewer = Viewer(viewerId.Label);
-        if (!Admit(viewerId, $"Chat {prefix}{command}"))
+        if (!Admit(viewerId, LocText.Of("viewer_what.chat", prefix + command)))
         {
             return;
         }
@@ -144,7 +145,7 @@ public sealed class LiveEffectRouter : IDisposable
         }
 
         var chatPlan = cfg.PlanFor(command, effectId);
-        BridgeLog.Info($"Chat {viewer} {prefix}{command} -> {chatPlan.Describe()}");
+        BridgeLog.Info($"Chat {viewer} {prefix}{command} -> {chatPlan.Describe()}", Activity.Of(Activity.Chat, viewer, prefix + command, chatPlan.Describe()));
         EnqueuePlan(chatPlan, viewer, $"Chat {prefix}{command}", ct, fromChat: true);
     }
 
@@ -152,7 +153,7 @@ public sealed class LiveEffectRouter : IDisposable
     /// Pregunta al guardián si este espectador puede activar un efecto (y lo anota para poder bloquearlo
     /// desde Moderación). Falso si está bloqueado o los efectos están en pausa.
     /// </summary>
-    private bool Admit(ViewerIdentity viewer, string what)
+    private bool Admit(ViewerIdentity viewer, LocText what)
     {
         var verdict = _guard.Check(viewer, what);
         if (verdict == ViewerVerdict.Allowed)
@@ -165,7 +166,7 @@ public sealed class LiveEffectRouter : IDisposable
     }
 
     /// <summary>El log se agrupa (una línea cada 5 s con el total) para que un spam no lo inunde.</summary>
-    private void NoteDenied(ViewerVerdict verdict, ViewerIdentity viewer, string what, bool record = true)
+    private void NoteDenied(ViewerVerdict verdict, ViewerIdentity viewer, LocText what, bool record = true)
     {
         if (record)
         {
@@ -182,8 +183,8 @@ public sealed class LiveEffectRouter : IDisposable
 
         Interlocked.Exchange(ref _guardDenied, 0);
         BridgeLog.Info(verdict == ViewerVerdict.Blocked
-            ? $"Bloqueado: {count} evento(s) de espectadores bloqueados ignorados (último: {viewer.Label}, {what})"
-            : $"Pausado: {count} evento(s) ignorados con los efectos en pausa (último: {viewer.Label}, {what})");
+            ? $"Bloqueado: {count} evento(s) de espectadores bloqueados ignorados (último: {viewer.Label}, {what.Spanish})"
+            : $"Pausado: {count} evento(s) ignorados con los efectos en pausa (último: {viewer.Label}, {what.Spanish})", Activity.Of(verdict == ViewerVerdict.Blocked ? Activity.IgnoredBlocked : Activity.IgnoredPaused));
     }
 
     private static void LogChatDenied(ChatAdmitResult admit, string viewer, string prefix, string command)
@@ -196,11 +197,11 @@ public sealed class LiveEffectRouter : IDisposable
         if (admit.Kind == ChatAdmitKind.Cooldown)
         {
             var who = string.IsNullOrEmpty(viewer) ? "alguien" : viewer;
-            BridgeLog.Info($"Chat {who} {prefix}{command} — espera {admit.RetrySec}s");
+            BridgeLog.Info($"Chat {who} {prefix}{command} — espera {admit.RetrySec}s", Activity.Of(Activity.ChatWait, who, admit.RetrySec));
             return;
         }
 
-        BridgeLog.Info("Chat saturado, se omiten comandos");
+        BridgeLog.Info("Chat saturado, se omiten comandos", Activity.Of(Activity.ChatFlood));
     }
 
     public void HandleFollow(ViewerIdentity viewerId, CancellationToken ct)
@@ -213,7 +214,7 @@ public sealed class LiveEffectRouter : IDisposable
         // Bloqueado: ni efecto, ni se anota como seguidor.
         if (_guard.IsBlocked(viewerId))
         {
-            NoteDenied(ViewerVerdict.Blocked, viewerId, "Follow");
+            NoteDenied(ViewerVerdict.Blocked, viewerId, LocText.Of("viewer_what.follow"));
             return;
         }
 
@@ -243,12 +244,12 @@ public sealed class LiveEffectRouter : IDisposable
             return;
         }
 
-        if (!Admit(viewerId, "Follow"))
+        if (!Admit(viewerId, LocText.Of("viewer_what.follow")))
         {
             return;
         }
 
-        BridgeLog.Info($"Follow {user} -> {followPlan.Describe()}");
+        BridgeLog.Info($"Follow {user} -> {followPlan.Describe()}", Activity.Of(Activity.Follow, user, followPlan.Describe()));
         EnqueuePlan(followPlan, user, "Follow", ct);
     }
 
@@ -274,7 +275,7 @@ public sealed class LiveEffectRouter : IDisposable
             return;
         }
 
-        BridgeLog.Info($"Follow repetido ignorado (ya disparó antes) · {count} en total");
+        BridgeLog.Info($"Follow repetido ignorado (ya disparó antes) · {count} en total", Activity.Of(Activity.FollowRepeat, count));
     }
 
     /// <param name="message">Lo que escribió con el cheer (para la alerta; sin uso en los efectos).</param>
@@ -288,7 +289,7 @@ public sealed class LiveEffectRouter : IDisposable
         // Bloqueado: nada de lo suyo cuenta (ni efecto, ni meta, ni alerta).
         if (_guard.IsBlocked(viewerId))
         {
-            NoteDenied(ViewerVerdict.Blocked, viewerId, $"Bits x{bits}");
+            NoteDenied(ViewerVerdict.Blocked, viewerId, LocText.Of("viewer_what.bits", bits));
             return;
         }
 
@@ -307,12 +308,12 @@ public sealed class LiveEffectRouter : IDisposable
             return;
         }
 
-        if (!Admit(viewerId, $"Bits x{bits}"))
+        if (!Admit(viewerId, LocText.Of("viewer_what.bits", bits)))
         {
             return;
         }
 
-        BridgeLog.Info($"Bits {viewer} x{bits} -> {match.EffectivePlan.Describe()}");
+        BridgeLog.Info($"Bits {viewer} x{bits} -> {match.EffectivePlan.Describe()}", Activity.Of(Activity.Bits, viewer, bits, match.EffectivePlan.Describe()));
         EnqueuePlan(match.EffectivePlan, viewer, $"Bits x{bits}", ct);
     }
 
@@ -329,7 +330,7 @@ public sealed class LiveEffectRouter : IDisposable
         }
 
         var title = string.IsNullOrWhiteSpace(redemption.RewardTitle) ? redemption.RewardId : redemption.RewardTitle.Trim();
-        var what = $"Recompensa «{title}»";
+        var what = LocText.Of("viewer_what.reward", title);
         var user = Viewer(viewerId.Label);
         var managed = _redemptions?.IsManaged(redemption.RewardId) == true;
 
@@ -359,7 +360,7 @@ public sealed class LiveEffectRouter : IDisposable
             // Una recompensa sin efecto en HiveShock (p. ej. «Hidratarse») es normal: se anota una vez por recompensa.
             if (_seenUnmapped.TryAdd("tw-reward|" + redemption.RewardId, 0))
             {
-                BridgeLog.Info($"Recompensa «{title}» canjeada sin efecto en HiveShock (se ignora).");
+                BridgeLog.Info($"Recompensa «{title}» canjeada sin efecto en HiveShock (se ignora).", Activity.Of(Activity.RewardNoEffect, title));
             }
 
             Refund("no tiene efecto en este juego");
@@ -373,9 +374,9 @@ public sealed class LiveEffectRouter : IDisposable
         }
 
         var plan = rule.EffectivePlan;
-        BridgeLog.Info($"Recompensa {user} «{title}» ({redemption.Cost} puntos) -> {plan.Describe()}");
+        BridgeLog.Info($"Recompensa {user} «{title}» ({redemption.Cost} puntos) -> {plan.Describe()}", Activity.Of(Activity.Reward, user, title, plan.Describe()));
         var tracker = managed ? _redemptions!.Begin(redemption, user, plan.Steps.Count) : null;
-        EnqueuePlan(plan, user, what, ct, tracker: tracker);
+        EnqueuePlan(plan, user, what.Spanish, ct, tracker: tracker);
     }
 
     /// <summary>
@@ -433,13 +434,13 @@ public sealed class LiveEffectRouter : IDisposable
             return;
         }
 
-        if (!Admit(viewerId, "Share"))
+        if (!Admit(viewerId, LocText.Of("viewer_what.share")))
         {
             return;
         }
 
         var user = Viewer(viewerId.Label);
-        BridgeLog.Info($"Share {user} -> {sharePlan.Describe()}");
+        BridgeLog.Info($"Share {user} -> {sharePlan.Describe()}", Activity.Of(Activity.Share, user, sharePlan.Describe()));
         EnqueuePlan(sharePlan, user, "Share", ct);
     }
 
@@ -476,8 +477,8 @@ public sealed class LiveEffectRouter : IDisposable
             if (Interlocked.CompareExchange(ref _likeBucket, current - cfg.Every, current) == current)
             {
                 var user = Viewer(viewerId.Label);
-                _guard.Record(viewerId, $"{cfg.Every} likes", ViewerVerdict.Allowed);
-                BridgeLog.Info($"Likes {user} x{cfg.Every} -> {cfg.EffectivePlan.Describe()}");
+                _guard.Record(viewerId, LocText.Of("viewer_what.likes", cfg.Every), ViewerVerdict.Allowed);
+                BridgeLog.Info($"Likes {user} x{cfg.Every} -> {cfg.EffectivePlan.Describe()}", Activity.Of(Activity.Likes, user, cfg.Every, cfg.EffectivePlan.Describe()));
                 EnqueuePlan(cfg.EffectivePlan, user, $"{cfg.Every} likes", ct);
             }
         }
@@ -639,19 +640,19 @@ public sealed class LiveEffectRouter : IDisposable
 
         if (_options.CaptureOnly)
         {
-            BridgeLog.Info($"Capturado {user} {giftLabel} x{repeat}");
+            BridgeLog.Info($"Capturado {user} {giftLabel} x{repeat}", Activity.Of(Activity.Captured, giftLabel));
             return;
         }
 
         // Bloqueado: nada de lo suyo cuenta (ni efecto, ni meta).
         if (_guard.IsBlocked(viewerId))
         {
-            NoteDenied(ViewerVerdict.Blocked, viewerId, $"Regalo {giftLabel} x{repeat}");
+            NoteDenied(ViewerVerdict.Blocked, viewerId, LocText.Of("viewer_what.gift", giftLabel, repeat));
             return;
         }
 
         // En pausa el regalo se reconoce pero no suma a metas ni activa efectos.
-        if (!Admit(viewerId, $"Regalo {giftLabel} x{repeat}"))
+        if (!Admit(viewerId, LocText.Of("viewer_what.gift", giftLabel, repeat)))
         {
             return;
         }
@@ -661,10 +662,10 @@ public sealed class LiveEffectRouter : IDisposable
         var tick = _goals.Contribute(name, id, repeat);
         if (tick != null)
         {
-            BridgeLog.Info($"Meta {tick.Label} {tick.Count}/{tick.Need} ({Viewer(user)} +{tick.Added})");
+            BridgeLog.Info($"Meta {tick.Label} {tick.Count}/{tick.Need} ({Viewer(user)} +{tick.Added})", Activity.Of(Activity.GoalProgress, tick.Label, tick.Count, tick.Need));
             if (tick.Fired && !tick.Plan.IsEmpty)
             {
-                BridgeLog.Info($"Meta {tick.Label} -> {tick.Plan.Describe()}");
+                BridgeLog.Info($"Meta {tick.Label} -> {tick.Plan.Describe()}", Activity.Of(Activity.GoalDone, tick.Label, tick.Plan.Describe()));
                 EnqueuePlan(tick.Plan, Viewer(user), $"Meta {tick.Label}", ct);
             }
 
@@ -684,7 +685,8 @@ public sealed class LiveEffectRouter : IDisposable
         if (repeat < match.MinCount)
         {
             BridgeLog.Info(
-                $"Regalo {user} {giftLabel} x{repeat} ({diamonds}d) — hace falta x{match.MinCount}+ (omitido)");
+                $"Regalo {user} {giftLabel} x{repeat} ({diamonds}d) — hace falta x{match.MinCount}+ (omitido)",
+                Activity.Of(Activity.GiftBelowMin, user, giftLabel, match.MinCount));
             return;
         }
 
@@ -695,10 +697,10 @@ public sealed class LiveEffectRouter : IDisposable
         var modeLabel = allOnce
             ? "1 vez (singleton)"
             : match.Each ? $"x{times} cada uno" : "1 vez";
-        BridgeLog.Info($"Regalo {user} {giftLabel} x{repeat} ({diamonds}d) -> {plan.Describe()} ({modeLabel})");
+        BridgeLog.Info($"Regalo {user} {giftLabel} x{repeat} ({diamonds}d) -> {plan.Describe()} ({modeLabel})", Activity.Of(Activity.Gift, user, giftLabel, repeat, plan.Describe()));
         if (truncated)
         {
-            BridgeLog.Warn($"Regalo {giftLabel} x{repeat}: se limitó a {EffectPlan.MaxTotalSteps} efectos.");
+            BridgeLog.Warn($"Regalo {giftLabel} x{repeat}: se limitó a {EffectPlan.MaxTotalSteps} efectos.", Activity.Of(Activity.GiftCapped, giftLabel, EffectPlan.MaxTotalSteps));
         }
 
         _overlay.Notify(giftLabel, id);
@@ -725,7 +727,7 @@ public sealed class LiveEffectRouter : IDisposable
     private void LogUnmapped(string name, string id, long diamonds, int repeat)
     {
         var label = string.IsNullOrWhiteSpace(name) ? $"id {id}" : name;
-        BridgeLog.Warn($"Sin mapeo: {label} id={(string.IsNullOrWhiteSpace(id) ? "?" : id)} {diamonds}d x{repeat}");
+        BridgeLog.Warn($"Sin mapeo: {label} id={(string.IsNullOrWhiteSpace(id) ? "?" : id)} {diamonds}d x{repeat}", Activity.Of(Activity.GiftUnmapped, label));
 
         var hintKey = $"{id}|{GiftKeyNormalizer.Normalize(name)}";
         if (!_seenUnmapped.TryAdd(hintKey, 0))

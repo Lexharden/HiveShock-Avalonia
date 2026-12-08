@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -20,13 +21,13 @@
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
                                 <Button Classes="secondary" Margin="0" Content="−1" Command="{Binding TestStepCommand}" CommandParameter="-1"
-                                        ToolTip.Tip="Solo en la vista previa: no cambia el contador del juego" />
+                                        ToolTip.Tip="{i18n:Tr designer.counter.solo_en_la_vista_previa}" />
                                 <Button Classes="secondary" Margin="0" Content="+1" Command="{Binding TestStepCommand}" CommandParameter="1"
-                                        ToolTip.Tip="Solo en la vista previa: no cambia el contador del juego" />
+                                        ToolTip.Tip="{i18n:Tr designer.counter.solo_en_la_vista_previa}" />
                             </StackPanel>
                             <StackPanel Spacing="2">
-                                <TextBlock Classes="h2" Text="Vista previa en vivo" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Prueba −1 / +1 para ver la animación al cambiar." />
+                                <TextBlock Classes="h2" Text="{i18n:Tr common.vista_previa_en_vivo}" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr designer.counter.prueba_1_1_para_ver}" />
                             </StackPanel>
                         </DockPanel>
                         <Border Classes="stage">
@@ -39,32 +40,32 @@
 
                 <Border Classes="section" DataContext="{Binding CounterDesigner}" x:DataType="vm:CounterDesignerViewModel">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.plantillas_rapidas}" />
                         <WrapPanel ItemSpacing="8" LineSpacing="8">
-                            <Button Classes="secondary" Margin="0" Content="Clásico" Command="{Binding ApplyPresetCommand}" CommandParameter="clasico" />
-                            <Button Classes="secondary" Margin="0" Content="Píldora" Command="{Binding ApplyPresetCommand}" CommandParameter="pildora" />
-                            <Button Classes="secondary" Margin="0" Content="Arcade" Command="{Binding ApplyPresetCommand}" CommandParameter="arcade" />
-                            <Button Classes="secondary" Margin="0" Content="Hardcore" Command="{Binding ApplyPresetCommand}" CommandParameter="hardcore"
-                                    ToolTip.Tip="Calavera roja y aviso al quedar 3 o menos" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.counter.clasico}" Command="{Binding ApplyPresetCommand}" CommandParameter="clasico" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.counter.pildora}" Command="{Binding ApplyPresetCommand}" CommandParameter="pildora" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.counter.arcade}" Command="{Binding ApplyPresetCommand}" CommandParameter="arcade" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.counter.hardcore}" Command="{Binding ApplyPresetCommand}" CommandParameter="hardcore"
+                                    ToolTip.Tip="{i18n:Tr designer.counter.calavera_roja_y_aviso_al}" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Classes="section">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="h2" Text="En directo" />
-                        <CheckBox Content="Mostrar el contador en una ventana aparte (captura de ventana)" IsChecked="{Binding ShowCounterOnStream}" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.en_directo}" />
+                        <CheckBox Content="{i18n:Tr designer.counter.mostrar_el_contador_en_una}" IsChecked="{Binding ShowCounterOnStream}" />
                         <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
-                            <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.obs_web}" Margin="0" VerticalAlignment="Center" />
                             <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding CounterUrl}" IsReadOnly="True" />
-                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                     Command="{Binding CopyUrlCommand}" CommandParameter="{Binding CounterUrl}">
                                 <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                             </Button>
                         </Grid>
                         <Border Classes="callout">
                             <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
-                                       Text="El título (Vidas / Muertes), los tamaños y los colores del número están en General → Aspecto. Extra en la dirección: ?estilo=card|badge|minimal." />
+                                       Text="{i18n:Tr designer.counter.el_titulo_vidas_muertes_los}" />
                         </Border>
                     </StackPanel>
                 </Border>
@@ -75,39 +76,39 @@
             <DockPanel>
                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
-                        <TextBlock Classes="h2" Text="Diseño del contador" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr common.restablecer}" Command="{Binding ResetCommand}" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr designer.counter.diseno_del_contador}" VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="14,16,14,16">
-                        <TextBlock Classes="overline" Text="ESTILO" Margin="0,0,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.estilo_2}" Margin="0,0,0,10" />
                         <ctl:ChoiceChips ItemsSource="{Binding Style.Options}" Margin="0,0,0,8" />
-                        <TextBlock Classes="fieldLabel" Text="Icono" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.counter.icono}" />
                         <ctl:ChoiceChips ItemsSource="{Binding Icon.Options}" Margin="0,0,0,8" />
-                        <TextBlock Classes="fieldLabel" Text="Título" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.titulo}" />
                         <ctl:ChoiceChips ItemsSource="{Binding TitlePosition.Options}" Margin="0,0,0,8" />
 
-                        <TextBlock Classes="overline" Text="AL CAMBIAR" Margin="0,6,0,10" />
-                        <TextBlock Classes="fieldLabel" Text="Animación del número" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr designer.counter.al_cambiar}" Margin="0,6,0,10" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.counter.animacion_del_numero}" />
                         <ctl:ChoiceChips ItemsSource="{Binding Change.Options}" Margin="0,0,0,8" />
                         <StackPanel Spacing="6" Margin="0,0,0,12">
-                            <CheckBox Content="Teñir el número (rojo al bajar, verde al subir)" IsChecked="{Binding FlashOnChange}" />
-                            <CheckBox Content="«+1 / −1» flotando" IsChecked="{Binding ShowDelta}" />
+                            <CheckBox Content="{i18n:Tr designer.counter.tenir_el_numero_rojo_al}" IsChecked="{Binding FlashOnChange}" />
+                            <CheckBox Content="{i18n:Tr designer.counter.1_1_flotando}" IsChecked="{Binding ShowDelta}" />
                         </StackPanel>
 
-                        <TextBlock Classes="overline" Text="AVISO DE POCAS VIDAS" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr designer.counter.aviso_de_pocas_vidas}" Margin="0,6,0,10" />
                         <Grid ColumnDefinitions="*,130" Margin="0,0,0,12">
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Latir en rojo con" FontWeight="SemiBold" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Este valor o menos. 0 = nunca." />
+                                <TextBlock Text="{i18n:Tr designer.counter.latir_en_rojo_con}" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr designer.counter.este_valor_o_menos_0}" />
                             </StackPanel>
                             <NumericUpDown Grid.Column="1" Minimum="0" Maximum="100000" Increment="1" FormatString="0" Value="{Binding WarnAt}" />
                         </Grid>
 
                         <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
-                        <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.color_de_acento}" Margin="0,6,0,10" />
                         <WrapPanel ItemSpacing="12" LineSpacing="8">
                             <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
                             <ctl:ColorPickerButton Group="{Binding Accent}" />

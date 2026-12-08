@@ -1,5 +1,6 @@
 using HiveShock.Configuration;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Hosting;
 
@@ -14,7 +15,7 @@ public sealed partial class BridgeRuntime
             string.Equals(g.Id, goalId, StringComparison.OrdinalIgnoreCase));
         if (snap == null)
         {
-            throw new InvalidOperationException("No hay esa meta.");
+            throw new InvalidOperationException(Loc.T("error.goal_not_found"));
         }
 
         var key = snap.Keys.FirstOrDefault() ?? snap.Label;
@@ -24,13 +25,13 @@ public sealed partial class BridgeRuntime
             return Task.CompletedTask;
         }
 
-        BridgeLog.Info($"Meta {tick.Label} {tick.Count}/{tick.Need} (prueba +{tick.Added})");
+        BridgeLog.Info($"Meta {tick.Label} {tick.Count}/{tick.Need} (prueba +{tick.Added})", Activity.Of(Activity.GoalProgress, tick.Label, tick.Count, tick.Need));
         if (!tick.Fired || string.IsNullOrWhiteSpace(tick.Effect))
         {
             return Task.CompletedTask;
         }
 
-        BridgeLog.Info($"Meta {tick.Label} -> {tick.Plan.Describe()}");
+        BridgeLog.Info($"Meta {tick.Label} -> {tick.Plan.Describe()}", Activity.Of(Activity.GoalDone, tick.Label, tick.Plan.Describe()));
         return RunPlanForTestAsync(tick.Plan, "Test", "meta", ct);
     }
 
@@ -50,9 +51,9 @@ public sealed partial class BridgeRuntime
             }
 
             var cmd = _effects.Resolve(step.EffectId, tester, step.Params)
-                      ?? throw new InvalidOperationException($"Efecto desconocido: {step.EffectId}");
+                      ?? throw new InvalidOperationException(Loc.T("error.unknown_effect", step.EffectId));
             await _gameClient.SendAsync(cmd, ct).ConfigureAwait(false);
-            BridgeLog.Info($"OK prueba {step.EffectId} ({tag})");
+            BridgeLog.Info($"OK prueba {step.EffectId} ({tag})", Activity.Of(Activity.TestOk, step.EffectId));
         }
     }
 
@@ -61,7 +62,7 @@ public sealed partial class BridgeRuntime
         if (!_profile.Info.SupportsDeleteSave)
         {
             throw new InvalidOperationException(
-                $"El perfil {_profile.DisplayName} no soporta borrar partida.");
+                Loc.T("error.no_delete_save", _profile.DisplayName));
         }
 
         return _gameClient.SendActionAsync("delete_save", ct);
@@ -72,7 +73,7 @@ public sealed partial class BridgeRuntime
         if (!_profile.Info.SupportsRescue)
         {
             throw new InvalidOperationException(
-                $"El perfil {_profile.DisplayName} no soporta rescatar.");
+                Loc.T("error.no_rescue", _profile.DisplayName));
         }
 
         return _gameClient.SendActionAsync("rescue", ct);
@@ -87,7 +88,7 @@ public sealed partial class BridgeRuntime
     {
         if (gift == null)
         {
-            throw new ArgumentException("El regalo no tiene efecto.");
+            throw new ArgumentException(Loc.T("error.gift_no_effect"));
         }
 
         var repeat = Math.Max(1, comboCount);
@@ -95,10 +96,10 @@ public sealed partial class BridgeRuntime
         var tick = Goals.Contribute(gift.Gift, gift.Id, repeat);
         if (tick != null)
         {
-            BridgeLog.Info($"Meta {tick.Label} {tick.Count}/{tick.Need} ({testerName} +{tick.Added})");
+            BridgeLog.Info($"Meta {tick.Label} {tick.Count}/{tick.Need} ({testerName} +{tick.Added})", Activity.Of(Activity.GoalProgress, tick.Label, tick.Count, tick.Need));
             if (tick.Fired && !tick.Plan.IsEmpty)
             {
-                BridgeLog.Info($"Meta {tick.Label} -> {tick.Plan.Describe()}");
+                BridgeLog.Info($"Meta {tick.Label} -> {tick.Plan.Describe()}", Activity.Of(Activity.GoalDone, tick.Label, tick.Plan.Describe()));
                 await RunPlanForTestAsync(tick.Plan, testerName, "meta", ct).ConfigureAwait(false);
             }
 
@@ -111,7 +112,7 @@ public sealed partial class BridgeRuntime
 
         if (string.IsNullOrWhiteSpace(gift.Effect))
         {
-            throw new ArgumentException("El regalo no tiene efecto.");
+            throw new ArgumentException(Loc.T("error.gift_no_effect"));
         }
 
         var plan = gift.ToPlan();
@@ -119,14 +120,14 @@ public sealed partial class BridgeRuntime
         {
             if (!_effects.Contains(step.EffectId))
             {
-                throw new ArgumentException($"Efecto desconocido: {step.EffectId}");
+                throw new ArgumentException(Loc.T("error.unknown_effect", step.EffectId));
             }
         }
 
         var minCount = Math.Max(1, gift.MinCount);
         if (repeat < minCount)
         {
-            BridgeLog.Info($"Prueba omitida: x{repeat} < Mín x{minCount} ({gift.Gift})");
+            BridgeLog.Info($"Prueba omitida: x{repeat} < Mín x{minCount} ({gift.Gift})", Activity.Of(Activity.TestSkipped, gift.Gift, minCount));
             return;
         }
 
@@ -138,7 +139,7 @@ public sealed partial class BridgeRuntime
 
         BridgeLog.Info(
             $"Prueba {gift.Gift} x{repeat} → {plan.Describe()} " +
-            $"({(allOnce ? "1 vez (singleton)" : gift.Each ? $"x{times} cada uno" : "1 vez")})");
+            $"({(allOnce ? "1 vez (singleton)" : gift.Each ? $"x{times} cada uno" : "1 vez")})", Activity.Of(Activity.TestSent, gift.Gift, repeat));
 
         for (var i = 0; i < times; i++)
         {
@@ -162,11 +163,11 @@ public sealed partial class BridgeRuntime
                 var cmd = _effects.Resolve(step.EffectId, testerName, step.Params);
                 if (cmd is null)
                 {
-                    throw new InvalidOperationException($"No se pudo resolver el efecto {step.EffectId}");
+                    throw new InvalidOperationException(Loc.T("error.effect_unresolved", step.EffectId));
                 }
 
                 await _gameClient.SendAsync(cmd, ct).ConfigureAwait(false);
-                BridgeLog.Info($"OK prueba {step.EffectId} ({i + 1}/{times})");
+                BridgeLog.Info($"OK prueba {step.EffectId} ({i + 1}/{times})", Activity.Of(Activity.TestOk, step.EffectId));
             }
         }
 
@@ -181,7 +182,7 @@ public sealed partial class BridgeRuntime
         }
 
         var cmd = _effects.Resolve(effectId, testerName)
-                  ?? throw new InvalidOperationException($"Efecto desconocido: {effectId}");
+                  ?? throw new InvalidOperationException(Loc.T("error.unknown_effect", effectId));
         return _gameClient.SendAsync(cmd, ct);
     }
 }

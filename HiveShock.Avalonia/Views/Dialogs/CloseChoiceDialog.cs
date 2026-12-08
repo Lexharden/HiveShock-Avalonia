@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -24,7 +25,7 @@ public sealed class CloseChoiceDialog : Window
 
     public CloseChoiceDialog(bool trayAvailable)
     {
-        Title = "Cerrar HiveShock";
+        Title = Loc.T("close.title");
         Width = 480;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -32,13 +33,13 @@ public sealed class CloseChoiceDialog : Window
         ShowInTaskbar = false;
 
         var where = trayAvailable
-            ? (OperatingSystem.IsMacOS() ? "en la barra de menús" : "en la bandeja del sistema, junto al reloj")
-            : "minimizado en la barra de tareas";
+            ? (OperatingSystem.IsMacOS() ? Loc.T("close.where_menubar") : Loc.T("close.where_tray"))
+            : Loc.T("close.where_taskbar");
 
         var root = new StackPanel { Margin = new Thickness(24), Spacing = 0 };
         root.Children.Add(new TextBlock
         {
-            Text = "¿Dejar HiveShock funcionando en segundo plano?",
+            Text = Loc.T("close.heading"),
             FontSize = 16,
             FontWeight = FontWeight.SemiBold,
             TextWrapping = TextWrapping.Wrap,
@@ -46,34 +47,33 @@ public sealed class CloseChoiceDialog : Window
         });
         root.Children.Add(new TextBlock
         {
-            Text = $"Si sigue {where}, el directo, los efectos y los overlays de OBS siguen funcionando aunque no veas la ventana. " +
-                   "Para volver, haz clic en su icono; para cerrarlo del todo, usa «Salir de HiveShock» en el menú del icono.",
+            Text = Loc.T("close.body", where),
             TextWrapping = TextWrapping.Wrap,
             Opacity = 0.8,
             Margin = new Thickness(0, 0, 0, 8),
         });
         root.Children.Add(new TextBlock
         {
-            Text = "Lo recordaremos. Puedes cambiarlo cuando quieras en Preferencias (arriba a la derecha).",
+            Text = Loc.T("close.remember"),
             FontSize = 12,
             TextWrapping = TextWrapping.Wrap,
             Opacity = 0.65,
             Margin = new Thickness(0, 0, 0, 20),
         });
 
-        var quit = new Button { Content = "Cerrar HiveShock", Classes = { "secondary" } };
+        var quit = new Button { Content = Loc.T("close.title"), Classes = { "secondary" } };
         quit.Click += (_, _) =>
         {
             Choice = CloseChoice.Quit;
             Close(true);
         };
-        var keep = new Button { Content = "Seguir en segundo plano", Classes = { "primary" }, IsDefault = true };
+        var keep = new Button { Content = Loc.T("close.keep"), Classes = { "primary" }, IsDefault = true };
         keep.Click += (_, _) =>
         {
             Choice = CloseChoice.Background;
             Close(true);
         };
-        var cancel = new Button { Content = "Cancelar", Classes = { "ghost" }, IsCancel = true };
+        var cancel = new Button { Content = Loc.T("common.cancel"), Classes = { "ghost" }, IsCancel = true };
         cancel.Click += (_, _) => Close(false);
 
         var buttons = new DockPanel();

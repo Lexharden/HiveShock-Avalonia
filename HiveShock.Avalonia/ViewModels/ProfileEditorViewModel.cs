@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -128,7 +129,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
     /// <summary>Candado de "Datos del perfil" + "Etiquetas" (mismo profile.json). Empieza bloqueado.</summary>
     public bool CanEditProfile => CanEdit && ProfileSectionUnlocked;
 
-    /// <summary>Candado de "Efectos" (effects.json). Empieza bloqueado.</summary>
+    /// <summary>Candado de Loc.T("profile.effects_title") (effects.json). Empieza bloqueado.</summary>
     public bool CanEditEffects => CanEdit && EffectsSectionUnlocked;
 
     partial void OnProfileSectionUnlockedChanged(bool value) => OnPropertyChanged(nameof(CanEditProfile));
@@ -203,14 +204,14 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
             return true;
         }
 
-        _shell.Dialogs.Warn(what, "Desconecta antes de editar el perfil.");
+        _shell.Dialogs.Warn(what, Loc.T("profile.disconnect_first"));
         return false;
     }
 
     [RelayCommand]
     private void AddLabel()
     {
-        var model = new EditableLabel { Key = "efecto_id", Value = "Nombre para mostrar" };
+        var model = new EditableLabel { Key = "efecto_id", Value = Loc.T("profile.display_name") };
         var row = new LabelRow(model);
         Labels.Add(row);
         SelectedLabel = row;
@@ -254,12 +255,12 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
     [RelayCommand]
     private void SaveProfile()
     {
-        if (!EnsureEditable("Perfil") || _profileEditor is null)
+        if (!EnsureEditable(Loc.T("profile.profile_title")) || _profileEditor is null)
         {
             return;
         }
 
-        if (!_shell.FlushPendingEdits("Perfil"))
+        if (!_shell.FlushPendingEdits(Loc.T("profile.profile_title")))
         {
             return;
         }
@@ -277,14 +278,14 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         catch (Exception ex)
         {
             SaveStatus.MarkFailed(ex.Message);
-            _shell.Dialogs.Error("Perfil", ex.Message);
+            _shell.Dialogs.Error(Loc.T("profile.profile_title"), ex.Message);
         }
     }
 
     [RelayCommand]
     private void SaveEffects()
     {
-        if (!EnsureEditable("Efectos") || _effectsEditor is null)
+        if (!EnsureEditable(Loc.T("profile.effects_title")) || _effectsEditor is null)
         {
             return;
         }
@@ -293,11 +294,11 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         var dupes = ids.GroupBy(id => id, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (dupes.Count > 0)
         {
-            _shell.Dialogs.Warn("Efectos", $"Hay IDs repetidos: {string.Join(", ", dupes)}. Corrígelos antes de guardar.");
+            _shell.Dialogs.Warn(Loc.T("profile.effects_title"), Loc.T("profile.duplicate_ids", string.Join(", ", dupes)));
             return;
         }
 
-        if (!_shell.FlushPendingEdits("Efectos"))
+        if (!_shell.FlushPendingEdits(Loc.T("profile.effects_title")))
         {
             return;
         }
@@ -315,7 +316,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         catch (Exception ex)
         {
             SaveStatus.MarkFailed(ex.Message);
-            _shell.Dialogs.Error("Efectos", ex.Message);
+            _shell.Dialogs.Error(Loc.T("profile.effects_title"), ex.Message);
         }
     }
 
@@ -372,12 +373,12 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
     [RelayCommand]
     private async Task ImportProfileAsync()
     {
-        if (!EnsureEditable("Perfil") || _profileEditor is null)
+        if (!EnsureEditable(Loc.T("profile.profile_title")) || _profileEditor is null)
         {
             return;
         }
 
-        var path = await _shell.Dialogs.PickOpenJsonAsync("Importar profile.json");
+        var path = await _shell.Dialogs.PickOpenJsonAsync(Loc.T("profile.import_file", "profile.json"));
         if (path is null)
         {
             return;
@@ -392,7 +393,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Importar perfil", ex.Message);
+            _shell.Dialogs.Error(Loc.T("profile.import_profile"), ex.Message);
         }
     }
 
@@ -405,7 +406,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         }
 
         var suggested = string.IsNullOrWhiteSpace(_profileEditor.Info.Id) ? "profile" : $"{_profileEditor.Info.Id}-profile";
-        var path = await _shell.Dialogs.PickSaveJsonAsync("Exportar profile.json", $"{suggested}.json");
+        var path = await _shell.Dialogs.PickSaveJsonAsync(Loc.T("profile.export_file", "profile.json"), $"{suggested}.json");
         if (path is null)
         {
             return;
@@ -419,19 +420,19 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Exportar perfil", ex.Message);
+            _shell.Dialogs.Error(Loc.T("profile.export_profile"), ex.Message);
         }
     }
 
     [RelayCommand]
     private async Task ImportEffectsAsync()
     {
-        if (!EnsureEditable("Efectos") || _effectsEditor is null)
+        if (!EnsureEditable(Loc.T("profile.effects_title")) || _effectsEditor is null)
         {
             return;
         }
 
-        var path = await _shell.Dialogs.PickOpenJsonAsync("Importar effects.json");
+        var path = await _shell.Dialogs.PickOpenJsonAsync(Loc.T("profile.import_file", "effects.json"));
         if (path is null)
         {
             return;
@@ -446,7 +447,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Importar efectos", ex.Message);
+            _shell.Dialogs.Error(Loc.T("profile.import_effects"), ex.Message);
         }
     }
 
@@ -459,7 +460,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         }
 
         var suggested = string.IsNullOrWhiteSpace(_profileEditor?.Info.Id) ? "effects" : $"{_profileEditor!.Info.Id}-effects";
-        var path = await _shell.Dialogs.PickSaveJsonAsync("Exportar effects.json", $"{suggested}.json");
+        var path = await _shell.Dialogs.PickSaveJsonAsync(Loc.T("profile.export_file", "effects.json"), $"{suggested}.json");
         if (path is null)
         {
             return;
@@ -473,7 +474,7 @@ public sealed partial class ProfileEditorViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Exportar efectos", ex.Message);
+            _shell.Dialogs.Error(Loc.T("profile.export_effects"), ex.Message);
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using System.Text.RegularExpressions;
 using HiveShock.Input;
+using HiveShock.Localization;
 
 namespace HiveShock.Platform.Windows;
 
@@ -276,7 +277,7 @@ public sealed class Win32GameInput : IGameInput
             if (NativeMethods.SendInput(1, [input], Marshal.SizeOf<NativeMethods.INPUT>()) == 0)
             {
                 throw new InvalidOperationException(
-                    $"Windows rechazó la tecla {key.Name} (¿el juego corre como administrador?): {new Win32Exception(Marshal.GetLastWin32Error()).Message}");
+                    Loc.T("error.key_rejected", key.Name, new Win32Exception(Marshal.GetLastWin32Error()).Message));
             }
         }
 

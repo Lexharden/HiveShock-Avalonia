@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -60,10 +61,21 @@ public sealed partial class GiftMapRow : ObservableObject
     [ObservableProperty] private string _overlayText = "";
 
     /// <summary>Texto del efecto para la lista (lo rellena el ViewModel, que conoce los efectos del juego).</summary>
-    [ObservableProperty] private string _effectText = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MissingEffectWarning))]
+    private string _effectText = "";
 
     /// <summary>El efecto elegido no existe en el juego activo: se avisa en vez de cambiarlo a escondidas.</summary>
     [ObservableProperty] private bool _effectMissing;
+
+    /// <summary>Cambió el idioma: los textos calculados se vuelven a pedir.</summary>
+    public void Relocalize() => OnPropertyChanged(string.Empty);
+
+    /// <summary>«12 diamantes» bajo el nombre del regalo (vacío si no se sabe el precio).</summary>
+    public string DiamondsText => Diamonds is { } d ? Loc.Instance.Plural("mobile.ui.diamonds", d) : "";
+
+    /// <summary>Aviso del editor cuando el efecto guardado no existe en el juego activo.</summary>
+    public string MissingEffectWarning => Loc.T("mobile.ui.saved_effect_missing", EffectText);
 
     private Avalonia.Media.Imaging.Bitmap? _image;
     private bool _imageLoaded;
@@ -92,12 +104,17 @@ public sealed partial class GiftMapRow : ObservableObject
             var parts = new List<string>();
             if (MinCount > 1)
             {
-                parts.Add($"desde ×{MinCount}");
+                parts.Add(Loc.T("mobile.ui.from_count", MinCount));
             }
 
             if (Each)
             {
-                parts.Add("uno por unidad");
+                parts.Add(Loc.T("mobile.ui.uno_por_unidad"));
+            }
+
+            if (Model.MoreSteps.Count > 0)
+            {
+                parts.Add(HiveShock.Localization.Loc.Instance.Plural("steps.summary", Model.MoreSteps.Count));
             }
 
             if (Diamonds is > 0)
@@ -108,6 +125,9 @@ public sealed partial class GiftMapRow : ObservableObject
             return string.Join(" · ", parts);
         }
     }
+
+    /// <summary>Cambió algo que sale en <see cref="Summary"/> sin pasar por una propiedad (los efectos adicionales).</summary>
+    public void RefreshSummary() => OnPropertyChanged(nameof(Summary));
 
     partial void OnNameChanged(string value)
     {
@@ -154,6 +174,7 @@ public sealed partial class GiftMapRow : ObservableObject
     {
         Model.Diamonds = value;
         OnPropertyChanged(nameof(Summary));
+        OnPropertyChanged(nameof(DiamondsText));
     }
 
     partial void OnOverlayChanged(bool value) => Model.Overlay = value;
@@ -173,7 +194,7 @@ public sealed partial class GiftMapRow : ObservableObject
     }
 }
 
-public sealed partial class ChatMapRow : ObservableObject
+public sealed partial class ChatMapRow : MoreStepsRow
 {
     [ObservableProperty] private string _word = "";
     private string _effect = "";
@@ -195,11 +216,9 @@ public sealed partial class ChatMapRow : ObservableObject
     }
 
 
-    /// <summary>Efectos adicionales (se configuran en el escritorio): aquí no se editan, pero se conservan al guardar.</summary>
-    public List<HiveShock.Configuration.EditableGiftStep> MoreSteps { get; init; } = [];
 }
 
-public sealed partial class BitsMapRow : ObservableObject
+public sealed partial class BitsMapRow : MoreStepsRow
 {
     [ObservableProperty] private string _minText = "1";
 
@@ -227,12 +246,10 @@ public sealed partial class BitsMapRow : ObservableObject
     }
 
 
-    /// <summary>Efectos adicionales (se configuran en el escritorio): aquí no se editan, pero se conservan al guardar.</summary>
-    public List<HiveShock.Configuration.EditableGiftStep> MoreSteps { get; init; } = [];
 }
 
 /// <summary>Recompensa de puntos del canal de Twitch → efecto.</summary>
-public sealed partial class RewardMapRow : ObservableObject
+public sealed partial class RewardMapRow : MoreStepsRow
 {
     private string _rewardId = "";
 
@@ -278,11 +295,6 @@ public sealed partial class RewardMapRow : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Efectos adicionales configurados en el escritorio. Aquí no se editan, pero se conservan al guardar
-    /// para no borrarlos.
-    /// </summary>
-    public List<HiveShock.Configuration.EditableGiftStep> MoreSteps { get; init; } = [];
 
     public void RepaintSelection() => OnPropertyChanged(nameof(RewardId));
 }
@@ -291,7 +303,7 @@ public sealed partial class RewardMapRow : ObservableObject
 public sealed record RewardOption(string Id, string Title, int Cost, bool IsManageable = false)
 {
     /// <summary>«· HiveShock»: creada desde el escritorio, devuelve los puntos y se pausa sola.</summary>
-    public string Display => $"{Title} · {Cost:N0} puntos{(IsManageable ? " · HiveShock" : "")}";
+    public string Display => Loc.T("mobile.ui.reward_display", Title, Cost) + (IsManageable ? " · HiveShock" : "");
 }
 
 public sealed partial class GoalMapRow : ObservableObject
@@ -324,6 +336,34 @@ public sealed partial class GoalMapRow : ObservableObject
     [ObservableProperty] private double _progress;
     [ObservableProperty] private string _effectText = "";
 
-    /// <summary>Efectos adicionales (se configuran en el escritorio): aquí no se editan, pero se conservan al guardar.</summary>
+    /// <summary>Efectos que salen después del principal (se editan en la página de la meta).</summary>
     public List<HiveShock.Configuration.EditableGiftStep> MoreSteps { get; init; } = [];
+}
+
+/// <summary>
+/// Fila de una lista (comando de chat, regla de bits, recompensa) con efectos que salen después del principal. El
+/// editor (<see cref="Steps"/>) se despliega dentro de la tarjeta y edita <see cref="MoreSteps"/> en su sitio.
+/// </summary>
+public abstract class MoreStepsRow : ObservableObject
+{
+    /// <summary>Efectos que salen después del principal, en orden.</summary>
+    public List<HiveShock.Configuration.EditableGiftStep> MoreSteps { get; init; } = [];
+
+    /// <summary>El editor (lo crea la lista al añadir la fila, porque necesita los efectos del juego).</summary>
+    public EffectStepList? Steps { get; private set; }
+
+    /// <summary>Algo cambió en los efectos adicionales (para guardar).</summary>
+    public event Action? StepsChanged;
+
+    public void AttachSteps(IEffectSource effects)
+    {
+        if (Steps != null)
+        {
+            return;
+        }
+
+        Steps = new EffectStepList(MoreSteps, effects);
+        Steps.Changed += () => StepsChanged?.Invoke();
+        OnPropertyChanged(nameof(Steps));
+    }
 }

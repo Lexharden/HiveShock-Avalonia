@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -19,15 +20,15 @@
                     <StackPanel Spacing="10">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-                                <Button Classes="secondary" Margin="0" Content="Regalo" Command="{Binding TestAlertCommand}" CommandParameter="gift"
-                                        ToolTip.Tip="Alerta de prueba: aquí, en OBS y en la ventana" />
-                                <Button Classes="secondary" Margin="0" Content="Regalo grande" Command="{Binding TestAlertCommand}" CommandParameter="big"
-                                        ToolTip.Tip="Con confeti (supera el umbral de regalo grande)" />
-                                <Button Classes="secondary" Margin="0" Content="Seguidor" Command="{Binding TestAlertCommand}" CommandParameter="follow" />
+                                <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.alert.regalo}" Command="{Binding TestAlertCommand}" CommandParameter="gift"
+                                        ToolTip.Tip="{i18n:Tr designer.alert.alerta_de_prueba_aqui_en}" />
+                                <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.alert.regalo_grande}" Command="{Binding TestAlertCommand}" CommandParameter="big"
+                                        ToolTip.Tip="{i18n:Tr designer.alert.con_confeti_supera_el_umbral}" />
+                                <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.alert.seguidor}" Command="{Binding TestAlertCommand}" CommandParameter="follow" />
                             </StackPanel>
                             <StackPanel Spacing="2">
-                                <TextBlock Classes="h2" Text="Vista previa en vivo" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Prueba una alerta: sale aquí, en OBS y en la ventana." />
+                                <TextBlock Classes="h2" Text="{i18n:Tr common.vista_previa_en_vivo}" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr designer.alert.prueba_una_alerta_sale_aqui}" />
                             </StackPanel>
                         </DockPanel>
                         <Border Classes="stage" Height="300" Padding="0">
@@ -40,30 +41,30 @@
 
                 <Border Classes="section" DataContext="{Binding AlertDesigner}" x:DataType="vm:AlertDesignerViewModel">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.plantillas_rapidas}" />
                         <WrapPanel ItemSpacing="8" LineSpacing="8">
-                            <Button Classes="secondary" Margin="0" Content="Clásica" Command="{Binding ApplyPresetCommand}" CommandParameter="clasica" />
-                            <Button Classes="secondary" Margin="0" Content="Impacto (centro)" Command="{Binding ApplyPresetCommand}" CommandParameter="impacto" />
-                            <Button Classes="secondary" Margin="0" Content="Discreta" Command="{Binding ApplyPresetCommand}" CommandParameter="discreta" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.alert.clasica}" Command="{Binding ApplyPresetCommand}" CommandParameter="clasica" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.impacto_centro}" Command="{Binding ApplyPresetCommand}" CommandParameter="impacto" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.discreta}" Command="{Binding ApplyPresetCommand}" CommandParameter="discreta" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Classes="section">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="h2" Text="En directo" />
-                        <CheckBox Content="Mostrar las alertas en una ventana aparte (captura de ventana, sin sonido)" IsChecked="{Binding ShowAlertsOnStream}" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.en_directo}" />
+                        <CheckBox Content="{i18n:Tr designer.alert.mostrar_las_alertas_en_una}" IsChecked="{Binding ShowAlertsOnStream}" />
                         <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
-                            <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.obs_web}" Margin="0" VerticalAlignment="Center" />
                             <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding AlertsUrl}" IsReadOnly="True" />
-                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                     Command="{Binding CopyUrlCommand}" CommandParameter="{Binding AlertsUrl}">
                                 <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                             </Button>
                         </Grid>
                         <Border Classes="callout">
                             <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
-                                       Text="En OBS, haz la fuente de navegador del tamaño de la escena: la alerta se coloca sola arriba, al centro o abajo. Extras: ?sonido=1, ?duracion=8, ?tipos=gift o ?tipos=follow, ?posicion=top|center|bottom, ?estilo=banner|card|minimal." />
+                                       Text="{i18n:Tr designer.alert.en_obs_haz_la_fuente}" />
                         </Border>
                     </StackPanel>
                 </Border>
@@ -74,69 +75,69 @@
             <DockPanel>
                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer" Command="{Binding ResetCommand}" />
-                        <TextBlock Classes="h2" Text="Diseño de las alertas" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr common.restablecer}" Command="{Binding ResetCommand}" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr designer.alert.diseno_de_las_alertas}" VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="14,16,14,16">
-                        <TextBlock Classes="overline" Text="ASPECTO" Margin="0,0,0,10" />
-                        <TextBlock Classes="fieldLabel" Text="Estilo" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.aspecto}" Margin="0,0,0,10" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.estilo}" />
                         <ctl:ChoiceChips ItemsSource="{Binding Style.Options}" Margin="0,0,0,8" />
-                        <TextBlock Classes="fieldLabel" Text="Posición" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.posicion}" />
                         <ctl:ChoiceChips ItemsSource="{Binding Position.Options}" Margin="0,0,0,8" />
-                        <TextBlock Classes="fieldLabel" Text="Entrada" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.entrada}" />
                         <ctl:ChoiceChips ItemsSource="{Binding Enter.Options}" Margin="0,0,0,8" />
                         <Grid ColumnDefinitions="120,*,48" RowDefinitions="Auto,Auto" Margin="0,0,0,10">
-                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Duración" />
+                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.duracion}" />
                             <Slider Grid.Column="1" Minimum="2" Maximum="30" TickFrequency="0.5" IsSnapToTickEnabled="True" Value="{Binding DurationSeconds}" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding DurationSeconds, StringFormat={}{0:0.#} s}" />
-                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Tamaño imagen" />
+                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.tamano_imagen}" />
                             <Slider Grid.Row="1" Grid.Column="1" Minimum="40" Maximum="220" TickFrequency="4" IsSnapToTickEnabled="True" Value="{Binding ImageSize}" />
                             <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding ImageSize, StringFormat={}{0:0}}" />
                         </Grid>
 
-                        <TextBlock Classes="overline" Text="TEXTOS" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.textos}" Margin="0,6,0,10" />
                         <StackPanel Classes="field">
-                            <TextBlock Classes="fieldLabel" Text="Regalo (bajo el nombre)" />
-                            <TextBox Text="{Binding GiftText}" PlaceholderText="envió {gift}" />
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.alert.regalo_bajo_el_nombre}" />
+                            <TextBox Text="{Binding GiftText}" PlaceholderText="{i18n:Tr designer.alert.envio_gift}" />
                             <TextBlock Classes="caption" TextWrapping="Wrap"
                                        Text="{}{gift} = el regalo, {count} = cuántos. Sin {count}, la cantidad sale aparte como «×3»." />
                         </StackPanel>
                         <StackPanel Classes="field">
-                            <TextBlock Classes="fieldLabel" Text="Seguidor nuevo" />
-                            <TextBox Text="{Binding FollowText}" PlaceholderText="ahora te sigue" />
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.alert.seguidor_nuevo}" />
+                            <TextBox Text="{Binding FollowText}" PlaceholderText="{i18n:Tr designer.alert.ahora_te_sigue}" />
                         </StackPanel>
 
-                        <TextBlock Classes="overline" Text="QUÉ SE AVISA" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr designer.alert.que_se_avisa}" Margin="0,6,0,10" />
                         <StackPanel Spacing="6" Margin="0,0,0,10">
-                            <CheckBox Content="Regalos" IsChecked="{Binding ShowGifts}" />
-                            <CheckBox Content="Seguidores nuevos" IsChecked="{Binding ShowFollows}" />
+                            <CheckBox Content="{i18n:Tr common.regalos}" IsChecked="{Binding ShowGifts}" />
+                            <CheckBox Content="{i18n:Tr designer.alert.seguidores_nuevos}" IsChecked="{Binding ShowFollows}" />
                         </StackPanel>
                         <Grid ColumnDefinitions="*,130" RowDefinitions="Auto,Auto" RowSpacing="8" Margin="0,0,0,12">
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Valor mínimo" FontWeight="SemiBold" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Diamantes × cantidad. 0 = todos." />
+                                <TextBlock Text="{i18n:Tr designer.alert.valor_minimo}" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr designer.alert.diamantes_cantidad_0_todos}" />
                             </StackPanel>
                             <NumericUpDown Grid.Column="1" Minimum="0" Maximum="1000000" Increment="10" FormatString="0" Value="{Binding MinDiamonds}" />
                             <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                                <TextBlock Text="Regalo grande desde" FontWeight="SemiBold" />
-                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="Confeti y +50 % de tiempo. 0 = nunca." />
+                                <TextBlock Text="{i18n:Tr designer.alert.regalo_grande_desde}" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{i18n:Tr common.confeti_y_50_de_tiempo}" />
                             </StackPanel>
                             <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1000000" Increment="100" FormatString="0" Value="{Binding BigDiamonds}" />
                         </Grid>
 
-                        <TextBlock Classes="overline" Text="SONIDO (PÁGINA WEB)" Margin="0,6,0,10" />
-                        <CheckBox Content="Aviso sonoro en la fuente de navegador" IsChecked="{Binding Sound}" Margin="0,0,0,8" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.sonido_pagina_web}" Margin="0,6,0,10" />
+                        <CheckBox Content="{i18n:Tr common.aviso_sonoro_en_la_fuente}" IsChecked="{Binding Sound}" Margin="0,0,0,8" />
                         <Grid ColumnDefinitions="120,*,48" Margin="0,0,0,12" IsVisible="{Binding Sound}">
-                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Volumen" />
+                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.volumen}" />
                             <Slider Grid.Column="1" Minimum="0.05" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Volume}" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Volume, StringFormat={}{0:P0}}" />
                         </Grid>
 
                         <ovp:OpacityEditor DataContext="{Binding Transparency}" />
 
-                        <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.color_de_acento}" Margin="0,6,0,10" />
                         <WrapPanel ItemSpacing="12" LineSpacing="8">
                             <ctl:ChoiceSwatches ItemsSource="{Binding Accent.Options}" />
                             <ctl:ColorPickerButton Group="{Binding Accent}" />

@@ -1,3 +1,5 @@
+using HiveShock.Localization;
+
 namespace HiveShock.Live;
 
 public static class LivePortIds
@@ -109,9 +111,9 @@ public sealed class LivePortHub
             .Where(p => p.Status is LivePortStatus.Live or LivePortStatus.Connecting or LivePortStatus.Error)
             .Select(p => p.Status switch
             {
-                LivePortStatus.Live => $"{p.DisplayName} en vivo",
+                LivePortStatus.Live => Loc.T("ports.live", p.DisplayName),
                 LivePortStatus.Connecting => $"{p.DisplayName}…",
-                LivePortStatus.Error => $"{p.DisplayName} error",
+                LivePortStatus.Error => Loc.T("ports.error", p.DisplayName),
                 _ => p.DisplayName,
             })
             .ToList();

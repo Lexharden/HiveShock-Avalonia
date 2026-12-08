@@ -2,6 +2,7 @@ using HiveShock.Configuration;
 using HiveShock.Input;
 using HiveShock.Logging;
 using HiveShock.Platform;
+using HiveShock.Localization;
 
 namespace HiveShock.Hosting;
 
@@ -13,7 +14,7 @@ public sealed partial class BridgeRuntime
     {
         if (IsRunning)
         {
-            throw new InvalidOperationException("Detén el bridge antes de cambiar de perfil.");
+            throw new InvalidOperationException(Loc.T("error.stop_before_profile_change"));
         }
 
         var profile = ProfileStore.LoadById(profileId);
@@ -32,7 +33,7 @@ public sealed partial class BridgeRuntime
         Goals.ApplyDefinitions(_gifts.Snapshot.Goals);
 
         ApplyHotkeys();
-        BridgeLog.Info($"Perfil cambiado: {profile.DisplayName} ({profile.Id}) → {Options.GameHost}:{Options.GamePort}");
+        BridgeLog.Info($"Perfil cambiado: {profile.DisplayName} ({profile.Id}) → {Options.GameHost}:{Options.GamePort}", Activity.Of(Activity.ProfileChanged, profile.DisplayName));
         ProfileChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -56,13 +57,13 @@ public sealed partial class BridgeRuntime
     {
         if (IsRunning)
         {
-            throw new InvalidOperationException("Detén el bridge antes de borrar un perfil.");
+            throw new InvalidOperationException(Loc.T("error.stop_before_profile_delete"));
         }
 
         var target = ProfileStore.LoadById(profileId);
         if (!target.IsCustom)
         {
-            throw new InvalidOperationException("Solo se pueden borrar los perfiles propios.");
+            throw new InvalidOperationException(Loc.T("error.profile_delete_own_only"));
         }
 
         LeaveIfActive(target);
@@ -78,7 +79,7 @@ public sealed partial class BridgeRuntime
     {
         if (IsRunning)
         {
-            throw new InvalidOperationException("Detén el bridge antes de ocultar un perfil.");
+            throw new InvalidOperationException(Loc.T("error.stop_before_profile_hide"));
         }
 
         var target = ProfileStore.LoadById(profileId);
@@ -113,7 +114,7 @@ public sealed partial class BridgeRuntime
 
         var visible = HiddenProfileStore.Visible(ProfileStore.ListProfiles(), HiddenProfileStore.Load());
         var fallback = HiddenProfileStore.Fallback(visible, target.Id)
-                       ?? throw new InvalidOperationException("No hay otro perfil al que cambiar.");
+                       ?? throw new InvalidOperationException(Loc.T("error.no_other_profile"));
         SwitchProfile(fallback.Id);
     }
 
@@ -171,7 +172,7 @@ public sealed partial class BridgeRuntime
     {
         if (IsRunning)
         {
-            throw new InvalidOperationException("Detén el bridge antes de recargar los efectos.");
+            throw new InvalidOperationException(Loc.T("error.stop_before_reload"));
         }
 
         _effects = LoadEffects(_profile, _library);
@@ -186,7 +187,7 @@ public sealed partial class BridgeRuntime
     {
         if (IsRunning)
         {
-            throw new InvalidOperationException("Detén el bridge antes de editar el perfil.");
+            throw new InvalidOperationException(Loc.T("error.stop_before_profile_edit"));
         }
 
         _profile = ProfileStore.LoadFromDirectory(_profile.Directory);

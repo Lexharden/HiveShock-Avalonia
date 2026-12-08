@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels.Overlays;
 
@@ -302,10 +303,10 @@ public sealed partial class ColorField : DesignField
         "#0099FE", "#1DB2A5", "#22C55E", "#F7F7F7", "#9FB0C8", "#24324A", "#0E1520",
     ];
 
-    public ColorField(string key, string label, string defaultText = "Por defecto", string hint = "")
+    public ColorField(string key, string label, string? defaultText = null, string hint = "")
         : base(key, label, hint)
     {
-        DefaultText = defaultText;
+        DefaultText = defaultText ?? Loc.T("mobile.ui.default_color");
         Swatches = Palette.Select(hex => new ColorSwatch(hex, new SolidColorBrush(Color.Parse(hex)))).ToList();
     }
 

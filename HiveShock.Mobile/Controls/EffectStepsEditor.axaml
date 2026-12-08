@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HiveShock.Mobile.ViewModels"
+             xmlns:ctl="using:HiveShock.Mobile.Controls"
+             x:Class="HiveShock.Mobile.Controls.EffectStepsEditor"
+             x:DataType="vm:EffectStepList">
+    <!--
+        «Y después…»: efectos que salen tras el principal, en orden. Cada uno: número, efecto, subir/bajar/quitar,
+        espera desde el anterior y sus parámetros. En el teléfono se reordena con flechas (arrastrar es incómodo).
+    -->
+    <StackPanel Spacing="10">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="label" Margin="0" Text="{i18n:Tr mobile.steps.title}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasSteps}"
+                       Text="{i18n:Tr mobile.steps.hint}" />
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EffectStepRow">
+                    <Border Background="{DynamicResource CardAltBrush}" CornerRadius="12" Padding="12" Margin="0,0,0,8">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+                                <Border Width="26" Height="26" CornerRadius="13" VerticalAlignment="Center"
+                                        Background="{DynamicResource AccentSubtleBrush}">
+                                    <TextBlock Text="{Binding Number}" FontWeight="SemiBold" FontSize="13"
+                                               Foreground="{DynamicResource AccentTextBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding EffectChoices}"
+                                          SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
+                                          DisplayMemberBinding="{Binding Display}"
+                                          PlaceholderText="{i18n:Tr mobile.common.elige_un_efecto}" />
+                                <Button Grid.Column="2" Classes="icon" Command="{Binding MoveUpCommand}"
+                                        IsEnabled="{Binding CanMoveUp}" ToolTip.Tip="{i18n:Tr mobile.steps.move_up}">
+                                    <ctl:Icon Data="{StaticResource Icon.ChevronDown}" RenderTransform="rotate(180deg)" />
+                                </Button>
+                                <Button Grid.Column="3" Classes="icon" Command="{Binding MoveDownCommand}"
+                                        IsEnabled="{Binding CanMoveDown}" ToolTip.Tip="{i18n:Tr mobile.steps.move_down}">
+                                    <ctl:Icon Data="{StaticResource Icon.ChevronDown}" />
+                                </Button>
+                                <Button Grid.Column="4" Classes="icon" Command="{Binding RemoveCommand}"
+                                        ToolTip.Tip="{i18n:Tr templates.quitar_este_efecto}">
+                                    <ctl:Icon Data="{StaticResource Icon.Trash}" Foreground="{DynamicResource DangerBrush}" />
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Classes="caption warn" TextWrapping="Wrap" IsVisible="{Binding EffectMissing}"
+                                       Text="{i18n:Tr mobile.steps.missing}" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ctl:Icon Data="{StaticResource Icon.Clock}" Foreground="{DynamicResource MutedBrush}"
+                                          VerticalAlignment="Center" />
+                                <TextBlock Classes="caption" VerticalAlignment="Center" Text="{i18n:Tr mobile.steps.wait}" />
+                                <TextBox Text="{Binding DelayText}" Width="72" PlaceholderText="0"
+                                         TextInputOptions.ContentType="Number" HorizontalContentAlignment="Center" />
+                                <TextBlock Classes="caption" VerticalAlignment="Center" Text="{i18n:Tr mobile.steps.seconds_after}" />
+                            </StackPanel>
+
+                            <ItemsControl ItemsSource="{Binding ParamFields}" IsVisible="{Binding HasParams}"
+                                          ItemTemplate="{StaticResource EffectParamFieldTemplate}" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding AddCommand}" IsEnabled="{Binding CanAdd}">
+            <StackPanel Classes="btn">
+                <ctl:Icon Data="{StaticResource Icon.Plus}" />
+                <TextBlock Text="{i18n:Tr common.anadir_efecto}" />
+            </StackPanel>
+        </Button>
+        <TextBlock Classes="caption" IsVisible="{Binding !CanAdd}" Text="{i18n:Tr mobile.steps.max}" />
+    </StackPanel>
+</UserControl>

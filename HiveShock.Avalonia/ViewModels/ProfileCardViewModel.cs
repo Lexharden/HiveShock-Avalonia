@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -22,7 +23,7 @@ public sealed partial class ProfileCardViewModel : ObservableObject
         Id = profile.Id;
         Title = profile.ShortDisplayName;
         DisplayName = profile.DisplayName;
-        Subtitle = string.IsNullOrWhiteSpace(profile.Info.Description)
+        _subtitle = string.IsNullOrWhiteSpace(profile.Info.Description)
             ? profile.Info.HelpNotes
             : profile.Info.Description;
         _isSelected = selected;
@@ -39,7 +40,10 @@ public sealed partial class ProfileCardViewModel : ObservableObject
     public string Id { get; }
     public string Title { get; }
     public string DisplayName { get; }
-    public string Subtitle { get; }
+    private readonly string _subtitle;
+
+    /// <summary>Descripción del perfil en el idioma de la app (si es la de fábrica).</summary>
+    public string Subtitle => GameText.Translate(_subtitle);
 
     /// <summary>Los propios se borran; los del catálogo vuelven con cada actualización, así que se ocultan.</summary>
     public bool CanDelete => IsCustom;

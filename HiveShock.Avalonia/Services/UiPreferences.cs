@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using HiveShock.Avalonia.Themes;
 using HiveShock.Configuration;
 using HiveShock.Hosting;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Services;
 
@@ -138,7 +139,7 @@ public sealed class UiPreferences
             GiftColor = OverlayGiftColor ?? "",
             BackgroundColor = OverlayBackgroundColor ?? "",
             Align = OverlayAlign ?? "center",
-            CounterTitle = OverlayTitle?.Trim().ToLowerInvariant() is "muertes" or "vidas" ? "" : OverlayTitle ?? "",
+            CounterTitle = OverlayTitles.IsCounterDefault(OverlayTitle) ? "" : OverlayTitle ?? "",
             GiftsTitle = GiftsOverlayTitle ?? "Regalos",
             ShowGiftsTitle = ShowGiftsOverlayTitle,
         },
@@ -228,30 +229,15 @@ public sealed class UiPreferences
 
     public string ResolveOverlayTitle()
     {
-        var custom = OverlayTitle?.Trim();
-        if (!string.IsNullOrWhiteSpace(custom))
-        {
-            if (string.Equals(custom, "muertes", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Muertes";
-            }
-
-            if (string.Equals(custom, "vidas", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Vidas";
-            }
-
-            return custom;
-        }
-
-        return ResolveDeathMode() == HiveShock.Hosting.DeathCounterMode.Lives ? "Vidas" : "Muertes";
+        // Un predeterminado («Vidas», «Lives»…) sale en el idioma actual; uno propio, tal cual.
+        return OverlayTitles.ResolveCounter(OverlayTitle, ResolveDeathMode() == HiveShock.Hosting.DeathCounterMode.Lives);
     }
 
     public void ResetOverlayLook()
     {
         OverlayScale = 1.5;
         OverlayTitle = "";
-        GiftsOverlayTitle = "Regalos";
+        GiftsOverlayTitle = OverlayTitles.Gifts;
         ShowGiftsOverlayTitle = true;
         OverlayShowBackground = true;
         OverlayBackgroundOpacity = 0.94;

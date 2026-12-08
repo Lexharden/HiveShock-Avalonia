@@ -1,10 +1,11 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.LivePage"
              x:DataType="vm:MainViewModel"
-             Header="Directo">
+             Header="{i18n:Tr studio.directo}">
     <ScrollViewer>
         <StackPanel Margin="16,12,16,24">
 
@@ -19,10 +20,10 @@
             </Border>
             <Border Classes="callout warn" IsVisible="{Binding NeedsSetup}">
                 <StackPanel Spacing="8">
-                    <TextBlock Classes="body" Text="Para conectar, escribe tu usuario de TikTok o entra con Twitch." />
+                    <TextBlock Classes="body" Text="{i18n:Tr mobile.live.para_conectar_escribe_tu_usuario}" />
                     <Button Classes="ghost" Padding="0" HorizontalAlignment="Left" Click="OnOpenSettings">
                         <StackPanel Classes="btn">
-                            <TextBlock Text="Ir a Ajustes" />
+                            <TextBlock Text="{i18n:Tr mobile.live.ir_a_ajustes}" />
                             <ctl:Icon Data="{StaticResource Icon.ChevronRight}" />
                         </StackPanel>
                     </Button>
@@ -30,7 +31,7 @@
             </Border>
             <Border Classes="callout" IsVisible="{Binding About.UpdateAvailable}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Classes="ghost" Content="Ver" Command="{Binding About.OpenUpdateCommand}" />
+                    <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr mobile.live.ver}" Command="{Binding About.OpenUpdateCommand}" />
                     <TextBlock Classes="body" VerticalAlignment="Center" Text="{Binding About.UpdateText}" />
                 </DockPanel>
             </Border>
@@ -92,8 +93,8 @@
                     <DockPanel IsVisible="{Binding !IsRunning}">
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsDryRun}" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Modo ensayo" FontWeight="SemiBold" />
-                            <TextBlock Classes="caption" Text="Recibe regalos y eventos pero no manda nada al juego." />
+                            <TextBlock Text="{i18n:Tr help.modo_ensayo}" FontWeight="SemiBold" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.live.recibe_regalos_y_eventos_pero}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -103,10 +104,10 @@
             <Border Classes="callout warn" IsVisible="{Binding NeedsBackgroundPermissions}">
                 <StackPanel Spacing="8">
                     <TextBlock Classes="body"
-                               Text="Para que el directo siga con la pantalla apagada o en otra app, HiveShock necesita mostrar su notificación y que Android no lo duerma." />
+                               Text="{i18n:Tr mobile.live.para_que_el_directo_siga}" />
                     <Button Classes="ghost" Padding="0" HorizontalAlignment="Left" Click="OnOpenSettings">
                         <StackPanel Classes="btn">
-                            <TextBlock Text="Revisar en Ajustes" />
+                            <TextBlock Text="{i18n:Tr mobile.live.revisar_en_ajustes}" />
                             <ctl:Icon Data="{StaticResource Icon.ChevronRight}" />
                         </StackPanel>
                     </Button>
@@ -126,34 +127,34 @@
                     <StackPanel VerticalAlignment="Center" Spacing="2">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ctl:Icon Data="{StaticResource Icon.Pause}" Size="18" Foreground="{DynamicResource GoldTextBrush}" />
-                            <TextBlock Text="Pausa de emergencia" FontWeight="Bold" FontSize="16" />
+                            <TextBlock Text="{i18n:Tr moderation.pausa_de_emergencia}" FontWeight="Bold" FontSize="16" />
                         </StackPanel>
-                        <TextBlock Classes="caption" Text="Mientras está activa, nada del directo llega al juego." />
+                        <TextBlock Classes="caption" Text="{i18n:Tr mobile.live.mientras_esta_activa_nada_del}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
 
             <!-- Resumen del directo -->
-            <TextBlock Classes="overline" Text="ESTE DIRECTO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.live.este_directo}" />
             <Border Classes="card">
                 <StackPanel Spacing="12">
                     <UniformGrid Columns="4">
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Classes="stat" Text="{Binding Stats.Gifts}" HorizontalAlignment="Center" />
-                            <TextBlock Classes="caption" Text="regalos" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.live.regalos}" HorizontalAlignment="Center" />
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Classes="stat" Text="{Binding Stats.DiamondsText}" HorizontalAlignment="Center"
                                        Foreground="{DynamicResource GoldTextBrush}" />
-                            <TextBlock Classes="caption" Text="diamantes" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.live.diamantes}" HorizontalAlignment="Center" />
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Classes="stat" Text="{Binding Stats.Follows}" HorizontalAlignment="Center" />
-                            <TextBlock Classes="caption" Text="seguidores" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.live.seguidores}" HorizontalAlignment="Center" />
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Classes="stat" Text="{Binding Stats.Effects}" HorizontalAlignment="Center" />
-                            <TextBlock Classes="caption" Text="efectos" HorizontalAlignment="Center" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.live.efectos}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </UniformGrid>
                     <StackPanel IsVisible="{Binding Stats.HasTop}" Spacing="6">
@@ -193,11 +194,11 @@
             </Border>
 
             <!-- Probar un efecto -->
-            <TextBlock Classes="overline" Text="PROBAR UN EFECTO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.live.probar_un_efecto}" />
             <Border Classes="card">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <ComboBox ItemsSource="{Binding Effects}" SelectedItem="{Binding SelectedEffect}"
-                              PlaceholderText="Elige un efecto">
+                              PlaceholderText="{i18n:Tr mobile.common.elige_un_efecto}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:EffectItem">
                                 <TextBlock Text="{Binding Display}" />
@@ -207,7 +208,7 @@
                     <Button Grid.Column="1" Classes="primary" Command="{Binding SendEffectCommand}">
                         <StackPanel Classes="btn">
                             <ctl:Icon Data="{StaticResource Icon.Send}" />
-                            <TextBlock Text="Enviar" />
+                            <TextBlock Text="{i18n:Tr mobile.live.enviar}" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -215,11 +216,11 @@
 
             <!-- Actividad -->
             <DockPanel Margin="0,4,0,0">
-                <Button DockPanel.Dock="Right" Classes="ghost" Content="Limpiar" Command="{Binding ClearActivityCommand}" />
-                <TextBlock Classes="overline" Text="ACTIVIDAD" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr shell.limpiar}" Command="{Binding ClearActivityCommand}" />
+                <TextBlock Classes="overline" Text="{i18n:Tr mobile.live.actividad}" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock Classes="caption" Margin="4,0,0,8" IsVisible="{Binding !Feed.Items.Count}"
-                       Text="Aquí aparecerán los regalos, seguidores y efectos del directo." />
+                       Text="{i18n:Tr mobile.live.aqui_apareceran_los_regalos_seguidores}" />
             <ItemsControl ItemsSource="{Binding Feed.Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ActivityItem">

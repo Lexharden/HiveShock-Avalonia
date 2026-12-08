@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -90,17 +91,17 @@
                             </Border>
                             <Button Classes="ghost" VerticalAlignment="Center"
                                     Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ShowWhatsNewCommand}"
-                                    ToolTip.Tip="Qué ha cambiado en esta versión.">
+                                    ToolTip.Tip="{i18n:Tr common.que_ha_cambiado_en_esta}">
                                 <StackPanel Classes="btnContent">
                                     <ctl:Icon Data="{StaticResource Icon.Sparkle}" />
-                                    <TextBlock Text="Novedades" />
+                                    <TextBlock Text="{i18n:Tr common.novedades}" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>
                         <TextBlock Classes="caption" FontSize="13" Foreground="{DynamicResource GoldTextBrush}"
-                                   Text="Lo que pasa en tu live se queda en el live" />
+                                   Text="{i18n:Tr about.lo_que_pasa_en_tu}" />
                         <TextBlock Classes="body" Foreground="{DynamicResource MutedBrush}" MaxWidth="640" HorizontalAlignment="Left"
-                                   Text="HiveShock conecta tu directo con el juego: chat, regalos y el resto de eventos se convierten en efectos dentro de la partida. Cada juego es un perfil con sus propios efectos." />
+                                   Text="{i18n:Tr about.hiveshock_conecta_tu_directo_con}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -109,22 +110,22 @@
                 <!-- Comunidad -->
                 <Border Grid.Column="0" Classes="section">
                     <StackPanel>
-                        <TextBlock Classes="h2" Text="Comunidad" Margin="0,0,0,6" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr about.comunidad}" Margin="0,0,0,6" />
                         <TextBlock Classes="caption" Margin="0,0,0,12"
-                                   Text="Únete al Discord para pedir ayuda, compartir tus perfiles y enterarte antes de las novedades. En YouTube hay tutoriales y demostraciones." />
+                                   Text="{i18n:Tr about.unete_al_discord_para_pedir}" />
                         <WrapPanel>
                             <Button Classes="social discord" Command="{Binding OpenDiscordCommand}"
                                     ToolTip.Tip="{Binding DiscordUrl}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <PathIcon Data="{StaticResource DiscordIcon}" />
-                                    <TextBlock Text="Unirme al Discord" VerticalAlignment="Center" />
+                                    <TextBlock Text="{i18n:Tr about.unirme_al_discord}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="social youtube" Command="{Binding OpenYouTubeCommand}"
                                     ToolTip.Tip="{Binding YouTubeUrl}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <PathIcon Data="{StaticResource YouTubeIcon}" />
-                                    <TextBlock Text="Canal de YouTube" VerticalAlignment="Center" />
+                                    <TextBlock Text="{i18n:Tr about.canal_de_youtube}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                         </WrapPanel>
@@ -134,16 +135,16 @@
                 <!-- Quién lo hace -->
                 <Border Grid.Column="2" Classes="section">
                     <StackPanel>
-                        <TextBlock Classes="overline" Text="QUIÉN LO HACE" Margin="0,0,0,6" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr about.quien_lo_hace}" Margin="0,0,0,6" />
                         <TextBlock Classes="h2" FontSize="17" Text="{Binding Developer}" />
                         <TextBlock Classes="caption" Margin="0,6,0,12"
-                                   Text="Hola, soy Yafel. Diseño y programo HiveShock. Si quieres novedades o más proyectos, pásate por la web o sígueme en Instagram." />
+                                   Text="{i18n:Tr about.hola_soy_yafel_diseno_y}" />
                         <WrapPanel>
                             <Button Classes="secondary" Margin="0,4,8,8" Command="{Binding OpenWebsiteCommand}"
                                     ToolTip.Tip="{Binding WebsiteUrl}">
                                 <StackPanel Classes="btnContent">
                                     <ctl:Icon Data="{StaticResource Icon.Link}" />
-                                    <TextBlock Text="Abrir la web" />
+                                    <TextBlock Text="{i18n:Tr about.abrir_la_web}" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="social instagram" Command="{Binding OpenInstagramCommand}"
@@ -161,9 +162,9 @@
             <!-- Equipo -->
             <Border Classes="section" IsVisible="{Binding HasTeam}">
                 <StackPanel>
-                    <TextBlock Classes="h2" Text="Equipo y agradecimientos" Margin="0,0,0,6" />
+                    <TextBlock Classes="h2" Text="{i18n:Tr about.equipo_y_agradecimientos}" Margin="0,0,0,6" />
                     <TextBlock Classes="caption" Margin="0,0,0,12"
-                               Text="Gente que hace posible HiveShock probándolo, ayudando en la comunidad y moderando. ¡Gracias!" />
+                               Text="{i18n:Tr about.gente_que_hace_posible_hiveshock}" />
                     <ItemsControl ItemsSource="{Binding Team}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:CreditCategory">
@@ -180,7 +181,7 @@
                                                 <Panel Margin="0,0,8,8">
                                                     <Button Classes="member" IsVisible="{Binding HasTikTok}"
                                                             Command="{Binding OpenTikTokCommand}"
-                                                            ToolTip.Tip="Abrir su TikTok">
+                                                            ToolTip.Tip="{i18n:Tr about.abrir_su_tiktok}">
                                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                                             <PathIcon Data="{StaticResource TikTokIcon}" Width="13" Height="13" />
                                                             <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
@@ -204,20 +205,33 @@
             <Border Classes="section" Background="{DynamicResource GoldSubtleBrush}" BorderBrush="{DynamicResource BrandGoldBrush}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Classes="kofi" Margin="16,0,0,0" VerticalAlignment="Center"
-                            Content="Invitar un café" Command="{Binding OpenKofiCommand}"
+                            Content="{i18n:Tr about.invitar_un_cafe}" Command="{Binding OpenKofiCommand}"
                             ToolTip.Tip="{Binding KoFiUrl}" />
                     <StackPanel Spacing="4">
-                        <TextBlock Classes="h2" Text="Apoyar el proyecto" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr about.apoyar_el_proyecto}" />
                         <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
-                                   Text="Si HiveShock te sirve en el stream, un café en Ko-fi ayuda a seguir mejorándolo. No es obligatorio: el programa se usa igual." />
+                                   Text="{i18n:Tr about.si_hiveshock_te_sirve_en}" />
                         <Button Classes="ghost" HorizontalAlignment="Left" Padding="0,2" MinHeight="24"
-                                Content="Otras formas de apoyar (PayPal, SPEI) →" Command="{Binding OpenSupportCommand}"
+                                Content="{i18n:Tr about.otras_formas_de_apoyar_paypal}" Command="{Binding OpenSupportCommand}"
                                 ToolTip.Tip="{Binding SupportUrl}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
 
-            <TextBlock Classes="caption" Text="Windows, macOS y Linux · directo → efectos en el juego." Margin="0,0,0,8" />
+            <TextBlock Classes="caption" Text="{i18n:Tr about.windows_macos_y_linux_directo}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                <!-- Bandera de México dibujada (los emojis de bandera no se ven en Windows). -->
+                <Border Width="24" Height="14" CornerRadius="2" ClipToBounds="True" VerticalAlignment="Center"
+                        BorderBrush="#33000000" BorderThickness="0.5">
+                    <Grid ColumnDefinitions="*,*,*">
+                        <Rectangle Fill="#006847" />
+                        <Rectangle Grid.Column="1" Fill="#FFFFFF" />
+                        <Rectangle Grid.Column="2" Fill="#CE1126" />
+                        <Ellipse Grid.Column="1" Width="4" Height="4" Fill="#8C5A2B" />
+                    </Grid>
+                </Border>
+                <TextBlock Classes="caption" Text="{i18n:Tr about.made_in_mexico}" VerticalAlignment="Center" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

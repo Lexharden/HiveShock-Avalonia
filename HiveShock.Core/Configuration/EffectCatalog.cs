@@ -1,5 +1,6 @@
 using System.Globalization;
 using HiveShock.Input;
+using HiveShock.Localization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -125,25 +126,26 @@ public sealed class EffectCatalog
     {
         if (IsSystem(effectId))
         {
-            return "Sistema: " + (string.Equals(effectId, "reiniciar_pc", StringComparison.OrdinalIgnoreCase)
-                ? "Reiniciar el equipo (con cuenta atrás)"
+            return Loc.T("effects.system", string.Equals(effectId, "reiniciar_pc", StringComparison.OrdinalIgnoreCase)
+                ? Loc.T("effects.restart_pc")
                 : effectId);
         }
 
         if (TryGetMacro(effectId, out var macro))
         {
-            return string.IsNullOrWhiteSpace(macro.Label) ? $"Teclas: {macro.Id}" : macro.Label;
+            return string.IsNullOrWhiteSpace(macro.Label) ? Loc.T("effects.keys", macro.Id) : macro.Label;
         }
 
         var action = GetAction(effectId) ?? effectId;
+        // Las etiquetas del perfil están en español: salen en el idioma de la app si son las de fábrica.
         if (_labels.TryGetValue(action, out var byAction))
         {
-            return byAction;
+            return GameText.Translate(byAction);
         }
 
         if (_labels.TryGetValue(effectId, out var byId))
         {
-            return byId;
+            return GameText.Translate(byId);
         }
 
         return action.Replace('_', ' ');
@@ -265,7 +267,7 @@ public sealed class EffectCatalog
             list.Add(new EffectParamDef
             {
                 Key = prop.Name,
-                Label = ReadParamString(o, "label") ?? prop.Name,
+                Label = GameText.Translate(ReadParamString(o, "label")) is { Length: > 0 } label ? label : prop.Name,
                 Unit = ReadParamString(o, "unit") ?? "raw",
                 Scale = ReadParamDouble(o, "scale") ?? 1,
                 Min = ReadParamDouble(o, "min") ?? 0,

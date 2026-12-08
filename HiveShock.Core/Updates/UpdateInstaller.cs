@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
+using HiveShock.Localization;
 
 namespace HiveShock.Updates;
 
@@ -48,7 +49,7 @@ public sealed record UpdateLayout(string TargetRoot, string SourceRoot, string D
                 !string.Equals(contents?.Name, "Contents", StringComparison.Ordinal) ||
                 bundle is null)
             {
-                throw new UpdateException("HiveShock no está dentro de un HiveShock.app; instala la actualización a mano.");
+                throw new UpdateException(Loc.T("error.update_not_in_app"));
             }
 
             return new UpdateLayout(bundle.FullName, apps[0], "Contents/MacOS/", "Contents/MacOS/HiveShock");
@@ -171,7 +172,7 @@ public static class UpdateInstaller
                 var dest = Path.GetFullPath(Path.Combine(staging, entry.FullName));
                 if (!dest.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new UpdateException("El zip contiene rutas no permitidas; se descartó por seguridad.");
+                    throw new UpdateException(Loc.T("error.update_bad_paths"));
                 }
 
                 if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
@@ -196,12 +197,12 @@ public static class UpdateInstaller
             var exe = Path.Combine(layout.SourceRoot, layout.ExecutableRelative.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(exe))
             {
-                throw new UpdateException("El paquete no contiene el ejecutable de HiveShock; se descartó.");
+                throw new UpdateException(Loc.T("error.update_no_exe"));
             }
 
             if (OperatingSystem.IsWindows() && !HasPeHeader(exe))
             {
-                throw new UpdateException("El ejecutable del paquete está dañado; se descartó.");
+                throw new UpdateException(Loc.T("error.update_exe_damaged"));
             }
 
             return layout;
@@ -229,7 +230,7 @@ public static class UpdateInstaller
     /// <summary>Guarda el plan, lanza el ayudante que aplica la actualización y devuelve. El llamador debe cerrar HiveShock enseguida.</summary>
     public static void LaunchApplier(UpdateLayout layout, UpdatePaths paths, string fromVersion, string toVersion)
     {
-        var exePath = Environment.ProcessPath ?? throw new UpdateException("No se encontró el ejecutable actual.");
+        var exePath = Environment.ProcessPath ?? throw new UpdateException(Loc.T("error.update_no_current_exe"));
         var plan = new ApplyPlan
         {
             Pid = Environment.ProcessId,

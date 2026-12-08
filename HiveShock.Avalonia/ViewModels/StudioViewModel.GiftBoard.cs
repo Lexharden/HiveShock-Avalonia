@@ -5,20 +5,22 @@ using CommunityToolkit.Mvvm.Input;
 using HiveShock.Avalonia.Services;
 using HiveShock.Configuration;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
 /// <summary>Un color de acento elegible para el panel de regalos ("" = el del tema).</summary>
 public sealed partial class BoardSwatch : ObservableObject
 {
-    public BoardSwatch(string label, string hex, IBrush brush)
+    public BoardSwatch(string labelKey, string hex, IBrush brush)
     {
-        Label = label;
+        LabelKey = labelKey;
         Hex = hex;
         Brush = brush;
     }
 
-    public string Label { get; }
+    public string LabelKey { get; }
+    public string Label => Loc.T(LabelKey);
     public string Hex { get; }
     public IBrush Brush { get; }
 
@@ -87,21 +89,23 @@ public sealed partial class StudioViewModel
     [ObservableProperty] private string _boardSummary = "";
 
     /// <summary>Orden de los regalos en el panel; mismo orden que <see cref="BoardSortIndex"/>.</summary>
-    public IReadOnlyList<string> BoardSortChoices { get; } =
-        ["Como en la lista de regalos", "Más baratos primero", "Más caros primero", "Por nombre (A–Z)"];
+    public IReadOnlyList<string> BoardSortChoices =>
+    [
+        Loc.T("board.sort_manual"), Loc.T("board.sort_cheap"), Loc.T("board.sort_expensive"), Loc.T("board.sort_name"),
+    ];
 
     private static readonly string[] SortKeys =
         [GiftBoard.SortManual, GiftBoard.SortCheap, GiftBoard.SortExpensive, GiftBoard.SortName];
 
     public ObservableCollection<BoardSwatch> BoardAccentOptions { get; } =
     [
-        new("Tema", "", Brush.Parse("#EBA00A")),
-        new("Rosa", "#FF4F9A", Brush.Parse("#FF4F9A")),
-        new("Cian", "#25D9F5", Brush.Parse("#25D9F5")),
-        new("Lima", "#7BE35A", Brush.Parse("#7BE35A")),
-        new("Morado", "#A46BFF", Brush.Parse("#A46BFF")),
-        new("Rojo", "#FF5A4F", Brush.Parse("#FF5A4F")),
-        new("Blanco", "#F7F7F7", Brush.Parse("#F7F7F7")),
+        new("color.theme", "", Brush.Parse("#EBA00A")),
+        new("color.pink", "#FF4F9A", Brush.Parse("#FF4F9A")),
+        new("color.cyan", "#25D9F5", Brush.Parse("#25D9F5")),
+        new("color.lime", "#7BE35A", Brush.Parse("#7BE35A")),
+        new("color.purple", "#A46BFF", Brush.Parse("#A46BFF")),
+        new("color.red", "#FF5A4F", Brush.Parse("#FF5A4F")),
+        new("color.white", "#F7F7F7", Brush.Parse("#F7F7F7")),
     ];
 
     // Grupos de opciones como RadioButton (chips): un bool por valor.
@@ -226,13 +230,13 @@ public sealed partial class StudioViewModel
         var pages = GiftBoard.PageCount(items.Count, settings);
         var slots = GiftBoard.SlotCount(items.Count, settings);
         BoardSummary = items.Count == 0
-            ? "No hay regalos en pantalla. Activa «En pantalla (OBS)» en la pestaña Regalos."
-            : (onStream.Count == 0 ? "Vista previa con regalos de muestra (ninguno marcado «En pantalla»). " : "") +
-              $"{items.Count} regalo{(items.Count == 1 ? "" : "s")} · {slots} a la vista" +
+            ? Loc.T("board.summary_empty")
+            : (onStream.Count == 0 ? Loc.T("board.summary_sample") + " " : "") +
+              Loc.Instance.Plural("board.summary_gifts", items.Count, slots) +
               (pages > 1
                   ? settings.RotateMode == GiftBoard.RotateSlot
-                      ? $" · cambia una tarjeta cada {settings.RotateSeconds:0.#} s"
-                      : $" · {pages} páginas, cada {settings.RotateSeconds:0.#} s"
+                      ? Loc.T("board.summary_rotate_slot", settings.RotateSeconds)
+                      : Loc.T("board.summary_rotate_pages", pages, settings.RotateSeconds)
                   : "");
     }
 

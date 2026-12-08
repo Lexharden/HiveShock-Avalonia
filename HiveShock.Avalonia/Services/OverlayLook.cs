@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using HiveShock.Avalonia.Themes;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Services;
 
@@ -78,8 +79,7 @@ public static class OverlayLook
 
     public static string GiftsHeading(UiPreferences prefs)
     {
-        var title = prefs.GiftsOverlayTitle?.Trim();
-        return string.IsNullOrWhiteSpace(title) ? "Regalos" : title;
+        return OverlayTitles.ResolveGifts(prefs.GiftsOverlayTitle);
     }
 
     private static double Clamp(double value, double min, double max, double fallback)

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using HiveShock.Configuration;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Input;
 
@@ -138,7 +139,7 @@ public static class MacroLibraryStore
 
             if (saved == 0)
             {
-                throw new IOException($"No se pudo guardar {FileName} en ninguna ubicación: {last?.Message}", last);
+                throw new IOException(Loc.T("error.macro_save_failed", FileName, last?.Message), last);
             }
         }
     }

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Avalonia.Services;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -56,7 +57,7 @@ public sealed partial class GiftRowViewModel : ViewModelBase
     public bool CanAddStep => ExtraSteps.Count < EffectPlan.MaxSteps - 1;
 
     /// <summary>«3 efectos» para la lista de regalos; vacío si solo hace una cosa.</summary>
-    public string StepSummary => ExtraSteps.Count == 0 ? "" : $"{ExtraSteps.Count + 1} efectos";
+    public string StepSummary => ExtraSteps.Count == 0 ? "" : Loc.T("gifts.step_count", ExtraSteps.Count + 1);
 
     [RelayCommand(CanExecute = nameof(CanAddStep))]
     private void AddStep()

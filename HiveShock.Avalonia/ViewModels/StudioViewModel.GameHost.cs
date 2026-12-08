@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -26,8 +27,8 @@ public sealed partial class StudioViewModel
     public bool GameHostDirty => Clean(GameHostText) != _shell.Runtime.Options.GameHost;
 
     public string GameHostSummary => GameHostIsLocal
-        ? $"Los efectos van a este equipo (127.0.0.1:{GamePort})."
-        : $"Los efectos van a {_shell.Runtime.Options.GameHost}:{GamePort}.";
+        ? Loc.T("gamehost.summary_local", GamePort)
+        : Loc.T("gamehost.summary_remote", _shell.Runtime.Options.GameHost, GamePort);
 
     partial void OnGameHostTextChanged(string value)
     {
@@ -69,7 +70,7 @@ public sealed partial class StudioViewModel
         {
             GameHostWarn = true;
             GameHostOk = false;
-            GameHostStatus = "Escribe solo la IP (por ejemplo 192.168.1.50) o el nombre del equipo, sin http:// ni puerto.";
+            GameHostStatus = Loc.T("gamehost.invalid");
             return;
         }
 
@@ -80,7 +81,7 @@ public sealed partial class StudioViewModel
         catch (Exception ex)
         {
             GameHostWarn = true;
-            GameHostStatus = $"No se pudo guardar: {ex.Message}";
+            GameHostStatus = Loc.T("shell.save_failed", ex.Message);
             return;
         }
 
@@ -89,8 +90,8 @@ public sealed partial class StudioViewModel
         GameHostWarn = false;
         GameHostOk = true;
         GameHostStatus = _shell.Runtime.IsRunning
-            ? "Guardado. Se usa en la próxima conexión con el juego."
-            : "Guardado.";
+            ? Loc.T("gamehost.saved_next")
+            : Loc.T("gamehost.saved");
         HiveShock.Logging.BridgeLog.Info(BridgeOptions.IsLocalHost(host)
             ? "Juego: este equipo (127.0.0.1)."
             : $"Juego: los efectos irán a {host}:{GamePort}.");
@@ -118,7 +119,7 @@ public sealed partial class StudioViewModel
         TestingGameHost = true;
         GameHostOk = false;
         GameHostWarn = false;
-        GameHostStatus = $"Probando {host}:{port}…";
+        GameHostStatus = Loc.T("gamehost.testing", host, port);
         try
         {
             using var client = new TcpClient();
@@ -126,23 +127,23 @@ public sealed partial class StudioViewModel
             await client.ConnectAsync(host, port, cts.Token);
             GameHostOk = true;
             GameHostStatus = GameHostDirty
-                ? $"El juego responde en {host}:{port}. Pulsa Guardar para usarlo."
-                : $"El juego responde en {host}:{port}.";
+                ? Loc.T("gamehost.ok_save", host, port)
+                : Loc.T("gamehost.ok", host, port);
         }
         catch (OperationCanceledException)
         {
             GameHostWarn = true;
-            GameHostStatus = $"{host}:{port} no responde. ¿El juego está abierto con el mod? En ese PC, deja pasar el puerto {port} en el firewall.";
+            GameHostStatus = Loc.T("gamehost.timeout", host, port);
         }
         catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionRefused)
         {
             GameHostWarn = true;
-            GameHostStatus = $"{host} responde, pero nada escucha en el puerto {port}: abre el juego con el mod.";
+            GameHostStatus = Loc.T("gamehost.refused", host, port);
         }
         catch (Exception ex)
         {
             GameHostWarn = true;
-            GameHostStatus = $"No se pudo llegar a {host}:{port}: {ex.Message}";
+            GameHostStatus = Loc.T("gamehost.unreachable", host, port, ex.Message);
         }
         finally
         {

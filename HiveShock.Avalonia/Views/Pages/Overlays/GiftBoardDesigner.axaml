@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -21,14 +22,14 @@
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Classes="secondary" Margin="0"
                                     Command="{Binding TestBoardHitCommand}"
-                                    ToolTip.Tip="Simula que llega uno de los regalos del panel (también en OBS y en la ventana)">
+                                    ToolTip.Tip="{i18n:Tr designer.gift_board.simula_que_llega_uno_de}">
                                 <StackPanel Classes="btnContent">
                                     <ctl:Icon Data="{StaticResource Icon.Sparkle}" />
-                                    <TextBlock Text="Probar regalo" />
+                                    <TextBlock Text="{i18n:Tr designer.gift_board.probar_regalo}" />
                                 </StackPanel>
                             </Button>
                             <StackPanel Spacing="2">
-                                <TextBlock Classes="h2" Text="Vista previa en vivo" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr common.vista_previa_en_vivo}" />
                                 <TextBlock Classes="caption" Text="{Binding BoardSummary}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
@@ -50,42 +51,42 @@
 
                 <Border Classes="section">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="h2" Text="Plantillas rápidas" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.plantillas_rapidas}" />
                         <TextBlock Classes="caption" TextWrapping="Wrap"
-                                   Text="Un punto de partida; después retoca lo que quieras a la derecha." />
+                                   Text="{i18n:Tr designer.gift_board.un_punto_de_partida_despues}" />
                         <WrapPanel ItemSpacing="8" LineSpacing="8">
-                            <Button Classes="secondary" Margin="0" Content="Vitrina 4×2"
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.gift_board.vitrina_4_2}"
                                     Command="{Binding ApplyBoardPresetCommand}" CommandParameter="vitrina"
-                                    ToolTip.Tip="Rejilla grande; las páginas se desvanecen en cascada" />
-                            <Button Classes="secondary" Margin="0" Content="Barra inferior"
+                                    ToolTip.Tip="{i18n:Tr designer.gift_board.rejilla_grande_las_paginas_se}" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr common.barra_inferior}"
                                     Command="{Binding ApplyBoardPresetCommand}" CommandParameter="barra"
-                                    ToolTip.Tip="Una fila; las tarjetas giran de una en una" />
-                            <Button Classes="secondary" Margin="0" Content="Columna lateral"
+                                    ToolTip.Tip="{i18n:Tr designer.gift_board.una_fila_las_tarjetas_giran}" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.gift_board.columna_lateral}"
                                     Command="{Binding ApplyBoardPresetCommand}" CommandParameter="columna"
-                                    ToolTip.Tip="Lista vertical que se desliza por páginas" />
-                            <Button Classes="secondary" Margin="0" Content="Solo iconos"
+                                    ToolTip.Tip="{i18n:Tr designer.gift_board.lista_vertical_que_se_desliza}" />
+                            <Button Classes="secondary" Margin="0" Content="{i18n:Tr designer.gift_board.solo_iconos}"
                                     Command="{Binding ApplyBoardPresetCommand}" CommandParameter="iconos"
-                                    ToolTip.Tip="Compacto: imágenes con precio y zoom" />
+                                    ToolTip.Tip="{i18n:Tr designer.gift_board.compacto_imagenes_con_precio_y}" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Classes="section">
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="h2" Text="En directo" />
-                        <CheckBox Content="Mostrar el panel en una ventana aparte (captura de ventana)"
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.en_directo}" />
+                        <CheckBox Content="{i18n:Tr designer.gift_board.mostrar_el_panel_en_una}"
                                   IsChecked="{Binding ShowGiftsOnStream}" />
                         <Grid ColumnDefinitions="80,*,Auto" IsVisible="{Binding WebOverlayRunning}">
-                            <TextBlock Classes="fieldLabel" Text="OBS (web)" Margin="0" VerticalAlignment="Center" />
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr common.obs_web}" Margin="0" VerticalAlignment="Center" />
                             <TextBox Grid.Column="1" Classes="mono" FontSize="12" Text="{Binding GiftsUrl}" IsReadOnly="True" />
-                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="Copiar dirección"
+                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{i18n:Tr common.copiar_direccion}"
                                     Command="{Binding CopyUrlCommand}" CommandParameter="{Binding GiftsUrl}">
                                 <ctl:Icon Data="{StaticResource Icon.Copy}" Size="16" />
                             </Button>
                         </Grid>
                         <Border Classes="callout">
                             <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
-                                       Text="¿Varios paneles distintos en la misma escena? Añade extras a la dirección y mandan sobre estos ajustes: ?columnas=6&amp;filas=1, ?rotar=5 (segundos; 0 = sin rotar), ?modo=pagina o ?modo=tarjeta, ?transicion=fade|slide|zoom|flip|none y ?estilo=tile|row|icon." />
+                                       Text="{i18n:Tr designer.gift_board.varios_paneles_distintos_en_la}" />
                         </Border>
                     </StackPanel>
                 </Border>
@@ -97,128 +98,128 @@
             <DockPanel>
                 <Border DockPanel.Dock="Top" Classes="paneHeader">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Classes="ghost" Content="Restablecer"
+                        <Button DockPanel.Dock="Right" Classes="ghost" Content="{i18n:Tr common.restablecer}"
                                 Command="{Binding ResetGiftBoardCommand}" />
-                        <TextBlock Classes="h2" Text="Diseño del panel" VerticalAlignment="Center" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr designer.gift_board.diseno_del_panel}" VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="14,16,14,16">
-                        <TextBlock Classes="overline" Text="REJILLA" Margin="0,0,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr designer.gift_board.rejilla}" Margin="0,0,0,10" />
                         <Grid ColumnDefinitions="120,*,44" RowDefinitions="Auto,Auto" Margin="0,0,0,10">
-                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Columnas" />
+                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.columnas}" />
                             <Slider Grid.Column="1" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
                                     Value="{Binding BoardColumns}" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Text="{Binding BoardColumns, StringFormat={}{0:0}}" />
-                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Filas a la vista" />
+                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.filas_a_la_vista}" />
                             <Slider Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
                                     Value="{Binding BoardRows}" IsEnabled="{Binding BoardRotate}" />
                             <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Text="{Binding BoardRows, StringFormat={}{0:0}}" />
                         </Grid>
 
-                        <TextBlock Classes="fieldLabel" Text="Estilo de tarjeta" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.gift_board.estilo_de_tarjeta}" />
                         <WrapPanel Margin="0,0,0,12">
-                            <RadioButton Classes="chip" GroupName="BoardStyle" Content="Tarjeta" IsChecked="{Binding BoardStyleTile}"
-                                         ToolTip.Tip="Imagen grande con el nombre debajo" />
-                            <RadioButton Classes="chip" GroupName="BoardStyle" Content="Fila" IsChecked="{Binding BoardStyleRow}"
-                                         ToolTip.Tip="Imagen a la izquierda y texto al lado" />
-                            <RadioButton Classes="chip" GroupName="BoardStyle" Content="Solo icono" IsChecked="{Binding BoardStyleIcon}"
-                                         ToolTip.Tip="Solo la imagen (y el precio)" />
+                            <RadioButton Classes="chip" GroupName="BoardStyle" Content="{i18n:Tr designer.gift_board.tarjeta}" IsChecked="{Binding BoardStyleTile}"
+                                         ToolTip.Tip="{i18n:Tr designer.gift_board.imagen_grande_con_el_nombre}" />
+                            <RadioButton Classes="chip" GroupName="BoardStyle" Content="{i18n:Tr designer.gift_board.fila}" IsChecked="{Binding BoardStyleRow}"
+                                         ToolTip.Tip="{i18n:Tr designer.gift_board.imagen_a_la_izquierda_y}" />
+                            <RadioButton Classes="chip" GroupName="BoardStyle" Content="{i18n:Tr designer.gift_board.solo_icono}" IsChecked="{Binding BoardStyleIcon}"
+                                         ToolTip.Tip="{i18n:Tr designer.gift_board.solo_la_imagen_y_el}" />
                         </WrapPanel>
 
                         <Grid ColumnDefinitions="120,*,44" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,10">
-                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Tamaño imagen" />
+                            <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.tamano_imagen}" />
                             <Slider Grid.Column="1" Minimum="24" Maximum="160" TickFrequency="4" IsSnapToTickEnabled="True"
                                     Value="{Binding BoardImageSize}" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Text="{Binding BoardImageSize, StringFormat={}{0:0}}" />
-                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Separación" />
+                            <TextBlock Grid.Row="1" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.separacion}" />
                             <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True"
                                     Value="{Binding BoardGap}" />
                             <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Text="{Binding BoardGap, StringFormat={}{0:0}}" />
-                            <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Esquinas" />
+                            <TextBlock Grid.Row="2" Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.esquinas}" />
                             <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True"
                                     Value="{Binding BoardCornerRadius}" />
                             <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                        Text="{Binding BoardCornerRadius, StringFormat={}{0:0}}" />
                         </Grid>
 
-                        <TextBlock Classes="overline" Text="CONTENIDO" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.contenido}" Margin="0,6,0,10" />
                         <StackPanel Spacing="6" Margin="0,0,0,10">
-                            <CheckBox Content="Mostrar nombres" IsChecked="{Binding BoardShowNames}" />
-                            <CheckBox Content="Mostrar precio en diamantes" IsChecked="{Binding BoardShowDiamonds}" />
+                            <CheckBox Content="{i18n:Tr designer.gift_board.mostrar_nombres}" IsChecked="{Binding BoardShowNames}" />
+                            <CheckBox Content="{i18n:Tr designer.gift_board.mostrar_precio_en_diamantes}" IsChecked="{Binding BoardShowDiamonds}" />
                         </StackPanel>
                         <StackPanel Classes="field">
-                            <TextBlock Classes="fieldLabel" Text="Orden" />
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.gift_board.orden}" />
                             <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding BoardSortChoices}"
                                       SelectedIndex="{Binding BoardSortIndex}" />
                         </StackPanel>
 
-                        <TextBlock Classes="overline" Text="ROTACIÓN" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.rotacion}" Margin="0,6,0,10" />
                         <DockPanel Margin="0,0,0,8">
                             <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding BoardRotate}"
                                           OnContent="" OffContent="" MinWidth="0" />
                             <StackPanel Spacing="2">
-                                <TextBlock Text="Turnar los regalos que no caben" FontWeight="SemiBold" />
+                                <TextBlock Text="{i18n:Tr designer.gift_board.turnar_los_regalos_que_no}" FontWeight="SemiBold" />
                                 <TextBlock Classes="caption" TextWrapping="Wrap"
-                                           Text="Desactivado: se ven todos a la vez y la rejilla crece hacia abajo." />
+                                           Text="{i18n:Tr designer.gift_board.desactivado_se_ven_todos_a}" />
                             </StackPanel>
                         </DockPanel>
                         <StackPanel IsVisible="{Binding BoardRotate}" Spacing="0">
-                            <TextBlock Classes="fieldLabel" Text="Cómo se turnan" />
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.gift_board.como_se_turnan}" />
                             <WrapPanel Margin="0,0,0,10">
-                                <RadioButton Classes="chip" GroupName="BoardMode" Content="Página entera" IsChecked="{Binding BoardModePage}"
-                                             ToolTip.Tip="Todas las tarjetas se van y entran las siguientes" />
-                                <RadioButton Classes="chip" GroupName="BoardMode" Content="Tarjeta a tarjeta" IsChecked="{Binding BoardModeSlot}"
-                                             ToolTip.Tip="Cambia una tarjeta cada vez, en rueda" />
+                                <RadioButton Classes="chip" GroupName="BoardMode" Content="{i18n:Tr designer.gift_board.pagina_entera}" IsChecked="{Binding BoardModePage}"
+                                             ToolTip.Tip="{i18n:Tr designer.gift_board.todas_las_tarjetas_se_van}" />
+                                <RadioButton Classes="chip" GroupName="BoardMode" Content="{i18n:Tr designer.gift_board.tarjeta_a_tarjeta}" IsChecked="{Binding BoardModeSlot}"
+                                             ToolTip.Tip="{i18n:Tr designer.gift_board.cambia_una_tarjeta_cada_vez}" />
                             </WrapPanel>
                             <Grid ColumnDefinitions="120,*,44" Margin="0,0,0,8">
-                                <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Cada" />
+                                <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.cada}" />
                                 <Slider Grid.Column="1" Minimum="2" Maximum="60" TickFrequency="0.5" IsSnapToTickEnabled="True"
                                         Value="{Binding BoardRotateSeconds}" />
                                 <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                            Text="{Binding BoardRotateSeconds, StringFormat={}{0:0.#} s}" />
                             </Grid>
-                            <CheckBox Content="Barra de progreso hasta el siguiente cambio" IsChecked="{Binding BoardShowProgress}" Margin="0,0,0,10" />
+                            <CheckBox Content="{i18n:Tr common.barra_de_progreso_hasta_el}" IsChecked="{Binding BoardShowProgress}" Margin="0,0,0,10" />
                         </StackPanel>
 
-                        <TextBlock Classes="fieldLabel" Text="Transición (aparecer / desvanecer)" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.gift_board.transicion_aparecer_desvanecer}" />
                         <WrapPanel Margin="0,0,0,10">
-                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="Desvanecer" IsChecked="{Binding BoardTransitionFade}" />
-                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="Deslizar" IsChecked="{Binding BoardTransitionSlide}" />
-                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="Zoom" IsChecked="{Binding BoardTransitionZoom}" />
-                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="Girar" IsChecked="{Binding BoardTransitionFlip}" />
-                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="Sin efecto" IsChecked="{Binding BoardTransitionNone}" />
+                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="{i18n:Tr designer.gift_board.desvanecer}" IsChecked="{Binding BoardTransitionFade}" />
+                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="{i18n:Tr designer.gift_board.deslizar}" IsChecked="{Binding BoardTransitionSlide}" />
+                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="{i18n:Tr designer.gift_board.zoom}" IsChecked="{Binding BoardTransitionZoom}" />
+                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="{i18n:Tr designer.gift_board.girar}" IsChecked="{Binding BoardTransitionFlip}" />
+                            <RadioButton Classes="chip" GroupName="BoardTrans" Content="{i18n:Tr designer.gift_board.sin_efecto}" IsChecked="{Binding BoardTransitionNone}" />
                         </WrapPanel>
                         <StackPanel IsVisible="{Binding BoardHasTransition}">
                             <Grid ColumnDefinitions="120,*,56" Margin="0,0,0,8">
-                                <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Duración" />
+                                <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr common.duracion}" />
                                 <Slider Grid.Column="1" Minimum="150" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True"
                                         Value="{Binding BoardTransitionMs}" />
                                 <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
                                            Text="{Binding BoardTransitionMs, StringFormat={}{0:0} ms}" />
                             </Grid>
-                            <CheckBox Content="En cascada (una tarjeta detrás de otra)" IsChecked="{Binding BoardStagger}" Margin="0,0,0,10" />
+                            <CheckBox Content="{i18n:Tr designer.gift_board.en_cascada_una_tarjeta_detras}" IsChecked="{Binding BoardStagger}" Margin="0,0,0,10" />
                         </StackPanel>
 
-                        <TextBlock Classes="overline" Text="ANIMACIÓN" Margin="0,6,0,10" />
-                        <CheckBox Content="Las imágenes flotan suavemente" IsChecked="{Binding BoardIdleFloat}" Margin="0,0,0,10" />
-                        <TextBlock Classes="fieldLabel" Text="Cuando llega ese regalo" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr designer.gift_board.animacion}" Margin="0,6,0,10" />
+                        <CheckBox Content="{i18n:Tr designer.gift_board.las_imagenes_flotan_suavemente}" IsChecked="{Binding BoardIdleFloat}" Margin="0,0,0,10" />
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Tr designer.gift_board.cuando_llega_ese_regalo}" />
                         <WrapPanel Margin="0,0,0,8">
-                            <RadioButton Classes="chip" GroupName="BoardHit" Content="Latido" IsChecked="{Binding BoardHitPulse}" />
-                            <RadioButton Classes="chip" GroupName="BoardHit" Content="Brillo" IsChecked="{Binding BoardHitGlow}" />
-                            <RadioButton Classes="chip" GroupName="BoardHit" Content="Sacudida" IsChecked="{Binding BoardHitShake}" />
-                            <RadioButton Classes="chip" GroupName="BoardHit" Content="Solo resaltar" IsChecked="{Binding BoardHitNone}" />
+                            <RadioButton Classes="chip" GroupName="BoardHit" Content="{i18n:Tr designer.gift_board.latido}" IsChecked="{Binding BoardHitPulse}" />
+                            <RadioButton Classes="chip" GroupName="BoardHit" Content="{i18n:Tr designer.gift_board.brillo}" IsChecked="{Binding BoardHitGlow}" />
+                            <RadioButton Classes="chip" GroupName="BoardHit" Content="{i18n:Tr designer.gift_board.sacudida}" IsChecked="{Binding BoardHitShake}" />
+                            <RadioButton Classes="chip" GroupName="BoardHit" Content="{i18n:Tr designer.gift_board.solo_resaltar}" IsChecked="{Binding BoardHitNone}" />
                         </WrapPanel>
-                        <CheckBox Content="Si no está a la vista, mostrarlo al momento" IsChecked="{Binding BoardJumpToHit}"
+                        <CheckBox Content="{i18n:Tr designer.gift_board.si_no_esta_a_la}" IsChecked="{Binding BoardJumpToHit}"
                                   IsEnabled="{Binding BoardRotate}" Margin="0,0,0,12" />
 
                         <ovp:OpacityEditor DataContext="{Binding BoardTransparency}" />
 
-                        <TextBlock Classes="overline" Text="COLOR DE ACENTO" Margin="0,6,0,10" />
+                        <TextBlock Classes="overline" Text="{i18n:Tr common.color_de_acento}" Margin="0,6,0,10" />
                         <WrapPanel ItemSpacing="12" LineSpacing="8">
                         <ItemsControl ItemsSource="{Binding BoardAccentOptions}">
                             <ItemsControl.ItemsPanel>
@@ -240,7 +241,7 @@
                             <ctl:ColorPickerButton Color="{Binding BoardAccentColor}" Known="#FF4F9A,#25D9F5,#7BE35A,#A46BFF,#FF5A4F,#F7F7F7" />
                         </WrapPanel>
                         <TextBlock Classes="caption" Margin="0,12,0,0" TextWrapping="Wrap"
-                                   Text="Título, colores del texto y fondo se comparten con los demás overlays (Overlays para OBS → General). La opacidad de arriba es solo de este panel." />
+                                   Text="{i18n:Tr designer.gift_board.titulo_colores_del_texto_y}" />
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -29,7 +30,7 @@ public sealed class BlockedRow
     public required BlockedViewer Viewer { get; init; }
 
     public string Name => Viewer.Identity.Label;
-    public string Detail => $"{RecentViewerRow.Platform(Viewer.PortId)} · desde {Viewer.AddedUtc.ToLocalTime():dd/MM HH:mm}";
+    public string Detail => Loc.T("mobile.ui.blocked_since", RecentViewerRow.Platform(Viewer.PortId), Viewer.AddedUtc.ToLocalTime().ToString("dd/MM HH:mm"));
 }
 
 /// <summary>
@@ -55,7 +56,10 @@ public sealed partial class ModerationViewModel : ObservableObject
 
     public bool HasRecent => Recent.Count > 0;
     public bool HasBlocked => Blocked.Count > 0;
-    public string BlockedTitle => Blocked.Count == 0 ? "BLOQUEADOS" : $"BLOQUEADOS ({Blocked.Count})";
+    /// <summary>Cambió el idioma: los textos calculados se vuelven a pedir.</summary>
+    public void Relocalize() => OnPropertyChanged(string.Empty);
+
+    public string BlockedTitle => Blocked.Count == 0 ? Loc.T("mobile.ui.blocked_title") : Loc.T("mobile.ui.blocked_title_count", Blocked.Count);
 
     public void Refresh()
     {

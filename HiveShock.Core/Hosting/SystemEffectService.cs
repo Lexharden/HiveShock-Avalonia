@@ -1,6 +1,7 @@
 using HiveShock.Configuration;
 using HiveShock.Logging;
 using HiveShock.Platform;
+using HiveShock.Localization;
 
 namespace HiveShock.Hosting;
 
@@ -9,7 +10,7 @@ public static class SystemEffectIds
 {
     public const string RestartPc = "reiniciar_pc";
 
-    public const string RestartPcLabel = "Reiniciar el equipo (con cuenta atrás)";
+    public static string RestartPcLabel => Loc.T("restart.effect_label");
 
     public static bool IsSystemEffect(string? effectId) =>
         string.Equals(effectId, RestartPc, StringComparison.OrdinalIgnoreCase);

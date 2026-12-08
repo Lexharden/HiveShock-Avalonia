@@ -7,6 +7,7 @@ using HiveShock.Hosting;
 using HiveShock.Logging;
 using HiveShock.Mobile.Services;
 using HiveShock.Mobile.ViewModels.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -19,10 +20,12 @@ public sealed partial class ProfileItem : ObservableObject
     [ObservableProperty] private bool _isSelected;
 }
 
-public sealed class EffectItem
+public sealed partial class EffectItem : ObservableObject
 {
     public required string Id { get; init; }
-    public required string Display { get; init; }
+
+    /// <summary>Nombre en el idioma de la app; se rehace en su sitio al cambiar de idioma.</summary>
+    [ObservableProperty] private string _display = "";
 }
 
 /// <summary>
@@ -30,7 +33,7 @@ public sealed class EffectItem
 /// El directo (conectar, pausa, contador, feed) está en <c>MainViewModel.Live.cs</c> y las cuentas en
 /// <c>MainViewModel.Accounts.cs</c>.
 /// </summary>
-public sealed partial class MainViewModel : ObservableObject, IDisposable
+public sealed partial class MainViewModel : ObservableObject, IDisposable, IEffectSource
 {
     /// <summary>Espera tras el último cambio antes de guardar: escribir un nombre no guarda en cada tecla.</summary>
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(800);
@@ -93,6 +96,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _overlays = new OverlaysViewModel(this);
 
         BridgeLog.Logged += OnLogged;
+        Loc.Instance.LanguageChanged += OnLanguageChanged;
         BridgeLog.Init();
         BridgeLog.Info($"Android · {Runtime.Profile.DisplayName}");
         _ = About.CheckOnStartAsync();
@@ -189,6 +193,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _overlays?.PublishAll();
     }
 
+    EffectCatalog IEffectSource.Catalog => Runtime.Effects;
+
     public bool EffectExists(string effectId) =>
         Effects.Any(e => string.Equals(e.Id, effectId, StringComparison.OrdinalIgnoreCase));
 
@@ -197,11 +203,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(effectId))
         {
-            return "Sin efecto";
+            return Loc.T("choice.sin_efecto");
         }
 
         return Effects.FirstOrDefault(e => string.Equals(e.Id, effectId, StringComparison.OrdinalIgnoreCase))?.Display
-               ?? $"{effectId} (no existe en este juego)";
+               ?? Loc.T("mobile.ui.effect_not_in_game", effectId);
     }
 
     public string DefaultEffectId()
@@ -226,7 +232,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         if (Runtime.IsRunning)
         {
-            Toast("Detén el directo para cambiar de juego.", error: true);
+            Toast(Loc.T("mobile.game.deten_el_directo_para_cambiar"), error: true);
             return;
         }
 
@@ -235,7 +241,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             SaveNow();
             Runtime.SwitchProfile(item.Id);
             OnProfileChanged();
-            Toast($"Juego: {Runtime.Profile.DisplayName}");
+            Toast(Loc.T("mobile.ui.game_set", Runtime.Profile.DisplayName));
         }
         catch (Exception ex)
         {
@@ -268,7 +274,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             {
                 Id = p.Id,
                 Title = p.ShortDisplayName,
-                Description = p.Info.Description,
+                Description = GameText.Translate(p.Info.Description),
                 IsSelected = p.Id.Equals(Runtime.Profile.Id, StringComparison.OrdinalIgnoreCase),
             });
         }
@@ -343,12 +349,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Runtime.ReloadGifts();
             Events.RefreshGoalProgress();
             _overlays?.RefreshGifts();
-            SaveState = $"Guardado {DateTime.Now:HH:mm}";
+            SaveState = Loc.T("mobile.ui.saved_at", DateTime.Now.ToString("HH:mm"));
         }
         catch (Exception ex)
         {
-            SaveState = "No se pudo guardar";
-            Toast($"No se pudo guardar: {ex.Message}", error: true);
+            SaveState = Loc.T("mobile.ui.no_se_pudo_guardar");
+            Toast(Loc.T("mobile.ui.save_failed", ex.Message), error: true);
         }
     }
 
@@ -381,6 +387,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DisposeLive();
         _overlays?.Dispose();
         BridgeLog.Logged -= OnLogged;
+        Loc.Instance.LanguageChanged -= OnLanguageChanged;
         _twitchCts?.Cancel();
         _twitchCts?.Dispose();
     }

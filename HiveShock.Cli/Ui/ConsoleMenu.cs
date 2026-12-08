@@ -2,6 +2,7 @@ using HiveShock;
 using HiveShock.Configuration;
 using HiveShock.Hosting;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Ui;
 
@@ -36,19 +37,20 @@ public sealed class ConsoleMenu
     {
         while (true)
         {
-            Console.Clear();
+            ClearScreen();
             PrintHeader();
             PrintStatus();
             Console.WriteLine();
-            Console.WriteLine("  [1] Iniciar");
-            Console.WriteLine("  [2] Capturar catálogo");
-            Console.WriteLine("  [3] Gestionar regalos");
-            Console.WriteLine("  [4] Catálogo");
-            Console.WriteLine("  [5] Canales");
-            Console.WriteLine("  [6] Efectos");
-            Console.WriteLine($"  [7] Dry-run  ({OnOff(_options.DryRun)})");
-            Console.WriteLine("  [8] Modo pruebas");
-            Console.WriteLine("  [0] Salir");
+            Console.WriteLine($"  [1] {Loc.T("cli.menu.start")}");
+            Console.WriteLine($"  [2] {Loc.T("cli.menu.capture")}");
+            Console.WriteLine($"  [3] {Loc.T("cli.menu.gifts")}");
+            Console.WriteLine($"  [4] {Loc.T("cli.menu.catalog")}");
+            Console.WriteLine($"  [5] {Loc.T("cli.menu.channels")}");
+            Console.WriteLine($"  [6] {Loc.T("cli.menu.effects")}");
+            Console.WriteLine($"  [7] {Loc.T("cli.menu.dry_run", OnOff(_options.DryRun))}");
+            Console.WriteLine($"  [8] {Loc.T("cli.menu.test_mode")}");
+            Console.WriteLine($"  [9] {Loc.T("cli.menu.language")}  ({Loc.Instance.Language.NativeName})");
+            Console.WriteLine($"  [0] {Loc.T("cli.menu.exit")}");
             Console.WriteLine();
             Console.Write("> ");
 
@@ -63,7 +65,7 @@ public sealed class ConsoleMenu
 
                     _options.DevMode = false;
                     _options.CaptureOnly = false;
-                    Console.Clear();
+                    ClearScreen();
                     return true;
 
                 case "2":
@@ -74,7 +76,7 @@ public sealed class ConsoleMenu
 
                     _options.DevMode = false;
                     _options.CaptureOnly = true;
-                    Console.Clear();
+                    ClearScreen();
                     return true;
 
                 case "3":
@@ -102,8 +104,12 @@ public sealed class ConsoleMenu
                     _options.DevMode = true;
                     _options.CaptureOnly = false;
                     _options.DisableTestServer = false;
-                    Console.Clear();
+                    ClearScreen();
                     return true;
+
+                case "9":
+                    ChooseLanguage();
+                    break;
 
                 case "0":
                 case "q":
@@ -121,7 +127,7 @@ public sealed class ConsoleMenu
         }
 
         Console.WriteLine();
-        Console.WriteLine("Activa TikTok (usuario) o Twitch (cuenta). Usa [5].");
+        Console.WriteLine(Loc.T("cli.need_live_port"));
         Pause();
         return false;
     }
@@ -134,7 +140,7 @@ public sealed class ConsoleMenu
         }
 
         Console.WriteLine();
-        Console.WriteLine("Anotar regalos necesita TikTok. Usa [5].");
+        Console.WriteLine(Loc.T("cli.need_tiktok"));
         Pause();
         return false;
     }
@@ -143,39 +149,39 @@ public sealed class ConsoleMenu
     {
         Console.WriteLine("=================================================");
         Console.WriteLine("  HiveShock");
-        Console.WriteLine("  Lo que pasa en tu live llega al juego");
+        Console.WriteLine("  " + Loc.T("cli.tagline"));
         Console.WriteLine("=================================================");
     }
 
     private void PrintStatus()
     {
         var tiktok = string.IsNullOrWhiteSpace(_options.TikTokUniqueId)
-            ? "(sin usuario)"
+            ? Loc.T("cli.no_user")
             : "@" + _options.TikTokUniqueId;
         var twitch = string.IsNullOrWhiteSpace(_options.TwitchUserLogin)
-            ? "(sin cuenta)"
+            ? Loc.T("cli.no_account")
             : "@" + _options.TwitchUserLogin;
 
         Console.WriteLine();
-        Console.WriteLine($"  TikTok    {( _options.TikTokEnabled ? "sí" : "no" )}  {tiktok}");
-        Console.WriteLine($"  Twitch    {( _options.TwitchEnabled ? "sí" : "no" )}  {twitch}");
-        Console.WriteLine($"  Perfil    {_options.ProfileId ?? "(activo)"}");
-        Console.WriteLine($"  Juego     {_options.GameHost}:{_options.GamePort}");
-        Console.WriteLine($"  Mapeos    {_gifts.Snapshot.Groups.Count}");
-        Console.WriteLine($"  Catálogo  {_catalog.Count}");
+        Console.WriteLine($"  {"TikTok",-10}{OnOff(_options.TikTokEnabled)}  {tiktok}");
+        Console.WriteLine($"  {"Twitch",-10}{OnOff(_options.TwitchEnabled)}  {twitch}");
+        Console.WriteLine($"  {Loc.T("cli.status.profile"),-10}{_options.ProfileId ?? Loc.T("cli.status.active")}");
+        Console.WriteLine($"  {Loc.T("cli.status.game"),-10}{_options.GameHost}:{_options.GamePort}");
+        Console.WriteLine($"  {Loc.T("cli.status.mappings"),-10}{_gifts.Snapshot.Groups.Count}");
+        Console.WriteLine($"  {Loc.T("cli.status.catalog"),-10}{_catalog.Count}");
     }
 
-    private static string OnOff(bool value) => value ? "sí" : "no";
+    private static string OnOff(bool value) => value ? Loc.T("cli.yes") : Loc.T("cli.no");
 
     private void ChangePorts()
     {
         Console.WriteLine();
-        Console.WriteLine("  [1] Usuario TikTok");
-        Console.WriteLine($"  [2] Usar TikTok ({OnOff(_options.TikTokEnabled)})");
-        Console.WriteLine("  [3] Entrar en Twitch");
-        Console.WriteLine("  [4] Salir de Twitch");
-        Console.WriteLine($"  [5] Usar Twitch ({OnOff(_options.TwitchEnabled)})");
-        Console.WriteLine("  [Enter] Volver");
+        Console.WriteLine($"  [1] {Loc.T("cli.ports.tiktok_user")}");
+        Console.WriteLine($"  [2] {Loc.T("cli.ports.use_tiktok", OnOff(_options.TikTokEnabled))}");
+        Console.WriteLine($"  [3] {Loc.T("cli.ports.twitch_login")}");
+        Console.WriteLine($"  [4] {Loc.T("cli.ports.twitch_logout")}");
+        Console.WriteLine($"  [5] {Loc.T("cli.ports.use_twitch", OnOff(_options.TwitchEnabled))}");
+        Console.WriteLine($"  [Enter] {Loc.T("cli.back")}");
         Console.Write("> ");
         switch ((Console.ReadLine() ?? "").Trim())
         {
@@ -190,7 +196,7 @@ public sealed class ConsoleMenu
                 break;
             case "4":
                 _runtime.LogoutTwitch();
-                Console.WriteLine("Twitch: sesión cerrada.");
+                Console.WriteLine(Loc.T("cli.twitch_logged_out"));
                 Pause();
                 break;
             case "5":
@@ -217,11 +223,11 @@ public sealed class ConsoleMenu
     private void LoginTwitch()
     {
         Console.WriteLine();
-        Console.WriteLine("Se abre el navegador. Si no, ve a twitch.tv/activate y escribe el código.");
+        Console.WriteLine(Loc.T("cli.twitch_browser"));
         var progress = new Progress<TwitchDeviceStart>(start =>
         {
             Console.WriteLine();
-            Console.WriteLine($"  Código  {start.UserCode}");
+            Console.WriteLine($"  {Loc.T("cli.twitch_code", start.UserCode)}");
             Console.WriteLine($"  {start.VerificationUri}");
         });
         try
@@ -240,7 +246,7 @@ public sealed class ConsoleMenu
     private void ChangeTikTokUser()
     {
         Console.WriteLine();
-        Console.Write($"Usuario TikTok [{_options.TikTokUniqueId}]: ");
+        Console.Write($"{Loc.T("cli.ports.tiktok_user")} [{_options.TikTokUniqueId}]: ");
         var input = Console.ReadLine();
         if (string.IsNullOrWhiteSpace(input))
         {
@@ -250,7 +256,7 @@ public sealed class ConsoleMenu
         var normalized = BridgeOptions.NormalizeUniqueId(input);
         if (string.IsNullOrWhiteSpace(normalized))
         {
-            Console.WriteLine("Usuario inválido.");
+            Console.WriteLine(Loc.T("cli.invalid_user"));
             Pause();
             return;
         }
@@ -259,7 +265,7 @@ public sealed class ConsoleMenu
         try
         {
             EnvFileWriter.Upsert(EnvFileWriter.EnsureEnvPath(), "TIKTOK_UNIQUE_ID", normalized);
-            Console.WriteLine($"Guardado: @{normalized}");
+            Console.WriteLine(Loc.T("cli.saved_user", normalized));
         }
         catch (Exception ex)
         {
@@ -272,7 +278,7 @@ public sealed class ConsoleMenu
     private void ListEffects()
     {
         Console.WriteLine();
-        Console.WriteLine($"  Efectos ({_effects.Count})");
+        Console.WriteLine($"  {Loc.T("cli.effects_title", _effects.Count)}");
         Console.WriteLine();
         foreach (var (id, label) in _effects.ListEntries())
         {
@@ -289,7 +295,7 @@ public sealed class ConsoleMenu
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"No se pudo leer gifts.json: {ex.Message}");
+            Console.WriteLine(Loc.T("cli.gifts_read_failed", ex.Message));
             Pause();
             return;
         }
@@ -297,38 +303,38 @@ public sealed class ConsoleMenu
         var dirty = false;
         while (true)
         {
-            Console.Clear();
+            ClearScreen();
             PrintHeader();
             Console.WriteLine();
-            Console.WriteLine("  Gestionar regalos");
+            Console.WriteLine("  " + Loc.T("cli.menu.gifts"));
             if (dirty)
             {
-                Console.WriteLine("  * Sin guardar");
+                Console.WriteLine("  * " + Loc.T("cli.unsaved"));
             }
 
             Console.WriteLine();
-            Console.WriteLine("  #   Nombre                 Id         Min  Cada  Efecto");
+            Console.WriteLine($"  #   {Loc.T("cli.col.name"),-22} {"Id",-10} {"Min",3}  {Loc.T("cli.col.each"),4}  {Loc.T("cli.col.effect")}");
             for (var i = 0; i < editor.Gifts.Count; i++)
             {
                 var g = editor.Gifts[i];
                 Console.WriteLine(
-                    $"  {i + 1,2}  {Truncate(g.Gift, 20),-22} {Truncate(string.IsNullOrWhiteSpace(g.Id) ? "-" : g.Id, 9),-10} {g.MinCount,3}  {(g.Each ? "sí" : "no"),4}  {g.Effect}");
+                    $"  {i + 1,2}  {Truncate(g.Gift, 20),-22} {Truncate(string.IsNullOrWhiteSpace(g.Id) ? "-" : g.Id, 9),-10} {g.MinCount,3}  {OnOff(g.Each),4}  {g.Effect}");
             }
 
             if (editor.Gifts.Count == 0)
             {
-                Console.WriteLine("  (vacío)");
+                Console.WriteLine("  " + Loc.T("cli.empty"));
             }
 
             Console.WriteLine();
-            Console.WriteLine("  [N] Nuevo  [E] Editar  [B] Borrar  [A] Abrir JSON");
-            Console.WriteLine("  [S] Guardar  [0] Volver");
+            Console.WriteLine("  " + Loc.T("cli.gifts_keys"));
+            Console.WriteLine("  " + Loc.T("cli.gifts_keys2"));
             Console.Write("> ");
 
             var raw = (Console.ReadLine() ?? "").Trim();
             if (raw is "0" or "q" or "Q")
             {
-                if (dirty && !AskYes("Hay cambios sin guardar. ¿Salir?", defaultYes: false))
+                if (dirty && !AskYes(Loc.T("cli.unsaved_exit"), defaultYes: false))
                 {
                     continue;
                 }
@@ -343,7 +349,7 @@ public sealed class ConsoleMenu
                     editor.Save();
                     ReloadGifts();
                     dirty = false;
-                    Console.WriteLine("Guardado.");
+                    Console.WriteLine(Loc.T("cli.saved"));
                 }
                 catch (Exception ex)
                 {
@@ -379,8 +385,8 @@ public sealed class ConsoleMenu
                 if (_catalog.Count > 0)
                 {
                     Console.WriteLine();
-                    Console.WriteLine("  [1] Desde catálogo");
-                    Console.WriteLine("  [2] Manual");
+                    Console.WriteLine($"  [1] {Loc.T("cli.from_catalog")}");
+                    Console.WriteLine($"  [2] {Loc.T("cli.manual")}");
                     Console.Write("> ");
                     var how = (Console.ReadLine() ?? "").Trim();
                     created = how switch
@@ -424,7 +430,7 @@ public sealed class ConsoleMenu
 
                 if (raw.StartsWith("b", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (AskYes($"¿Borrar {editor.Gifts[index].Gift}?", defaultYes: false))
+                    if (AskYes(Loc.T("cli.delete_gift", editor.Gifts[index].Gift), defaultYes: false))
                     {
                         editor.RemoveAt(index);
                         dirty = true;
@@ -504,7 +510,7 @@ public sealed class ConsoleMenu
         var list = _catalog.ListSorted();
         if (list.Count == 0)
         {
-            Console.WriteLine("Catálogo vacío. Usa [2] Capturar catálogo.");
+            Console.WriteLine(Loc.T("cli.catalog_empty"));
             Pause();
             return null;
         }
@@ -513,11 +519,11 @@ public sealed class ConsoleMenu
         var page = 0;
         while (true)
         {
-            Console.Clear();
+            ClearScreen();
             PrintHeader();
             Console.WriteLine();
-            Console.WriteLine($"  Elegir regalo ({list.Count})");
-            Console.WriteLine("  #    Id         Diam  Nombre");
+            Console.WriteLine($"  {Loc.T("cli.pick_gift", list.Count)}");
+            Console.WriteLine($"  #    {"Id",-10} {Loc.T("cli.col.diamonds"),4}  {Loc.T("cli.col.name")}");
             var start = page * pageSize;
             var end = Math.Min(start + pageSize, list.Count);
             for (var i = start; i < end; i++)
@@ -552,11 +558,11 @@ public sealed class ConsoleMenu
         {
             _catalog.Load();
             var list = _catalog.ListSorted();
-            Console.Clear();
+            ClearScreen();
             PrintHeader();
             Console.WriteLine();
-            Console.WriteLine($"  Catálogo ({list.Count})");
-            Console.WriteLine("  #    Id         Diam  Veces  Nombre");
+            Console.WriteLine($"  {Loc.T("cli.catalog_title", list.Count)}");
+            Console.WriteLine($"  #    {"Id",-10} {Loc.T("cli.col.diamonds"),4}  {Loc.T("cli.col.seen"),5}  {Loc.T("cli.col.name")}");
             var show = Math.Min(list.Count, 40);
             for (var i = 0; i < show; i++)
             {
@@ -572,11 +578,11 @@ public sealed class ConsoleMenu
 
             if (list.Count == 0)
             {
-                Console.WriteLine("  (vacío — [2] Capturar catálogo)");
+                Console.WriteLine("  " + Loc.T("cli.catalog_empty_short"));
             }
 
             Console.WriteLine();
-            Console.WriteLine("  [A] Abrir JSON  [R] Recargar  [0] Volver");
+            Console.WriteLine("  " + Loc.T("cli.catalog_keys"));
             Console.Write("> ");
             var raw = (Console.ReadLine() ?? "").Trim();
             if (raw is "0" or "q" or "Q")
@@ -596,20 +602,20 @@ public sealed class ConsoleMenu
     private EditableGift? PromptGift(EditableGift? existing)
     {
         Console.WriteLine();
-        Console.WriteLine(existing == null ? "  Nuevo regalo" : $"  {existing.Gift}");
+        Console.WriteLine("  " + (existing == null ? Loc.T("cli.new_gift") : existing.Gift));
         Console.WriteLine();
 
-        var gift = ReadOrDefault("Nombre", existing?.Gift ?? "");
+        var gift = ReadOrDefault(Loc.T("cli.col.name"), existing?.Gift ?? "");
         if (existing == null && string.IsNullOrWhiteSpace(gift))
         {
             return null;
         }
 
         var id = ReadOrDefault("Id", existing?.Id ?? "");
-        var alsoRaw = ReadOrDefault("Alias", existing == null ? "" : string.Join(", ", existing.Also));
-        var diamondsRaw = ReadOrDefault("Diamantes (referencia)", existing?.Diamonds?.ToString() ?? "");
-        var minRaw = ReadOrDefault("Mín x del combo (1 = siempre)", existing?.MinCount.ToString() ?? "1");
-        var each = AskYes("¿Cada uno? (x10 → 10 efectos)", defaultYes: existing?.Each == true);
+        var alsoRaw = ReadOrDefault(Loc.T("cli.alias"), existing == null ? "" : string.Join(", ", existing.Also));
+        var diamondsRaw = ReadOrDefault(Loc.T("cli.diamonds_ref"), existing?.Diamonds?.ToString() ?? "");
+        var minRaw = ReadOrDefault(Loc.T("cli.min_combo"), existing?.MinCount.ToString() ?? "1");
+        var each = AskYes(Loc.T("cli.each_q"), defaultYes: existing?.Each == true);
 
         var effect = PickEffect(existing?.Effect ?? "impulse");
         if (effect == null)
@@ -620,7 +626,7 @@ public sealed class ConsoleMenu
         var whatDefault = !string.IsNullOrWhiteSpace(existing?.What)
             ? existing.What
             : _effects.Describe(effect);
-        var what = ReadOrDefault("Nota", whatDefault);
+        var what = ReadOrDefault(Loc.T("cli.note"), whatDefault);
 
         int? diamonds = null;
         if (int.TryParse(diamondsRaw, out var d) && d >= 0)
@@ -640,9 +646,9 @@ public sealed class ConsoleMenu
             .ToList();
 
         Console.WriteLine();
-        var comboHint = each ? $"mín x{minCount}, cada uno" : $"mín x{minCount}, 1 vez";
+        var comboHint = each ? Loc.T("cli.combo_each", minCount) : Loc.T("cli.combo_once", minCount);
         Console.WriteLine($"  {gift.Trim()} → {effect} ({_effects.Describe(effect)}) [{comboHint}]");
-        if (!AskYes("¿Guardar?", defaultYes: true))
+        if (!AskYes(Loc.T("cli.save_q"), defaultYes: true))
         {
             return null;
         }
@@ -674,31 +680,31 @@ public sealed class ConsoleMenu
                 page = 0;
             }
 
-            Console.Clear();
+            ClearScreen();
             PrintHeader();
             Console.WriteLine();
-            Console.WriteLine("  Efecto");
+            Console.WriteLine("  " + Loc.T("cli.col.effect"));
             if (!string.IsNullOrWhiteSpace(current))
             {
-                Console.WriteLine($"  Actual  {current} — {_effects.Describe(current)}");
+                Console.WriteLine($"  {Loc.T("cli.current")}  {current} — {_effects.Describe(current)}");
             }
 
             if (!string.IsNullOrWhiteSpace(filter))
             {
-                Console.WriteLine($"  Buscar  \"{filter}\" ({entries.Count})");
+                Console.WriteLine($"  {Loc.T("cli.search")}  \"{filter}\" ({entries.Count})");
             }
 
             Console.WriteLine();
             if (entries.Count == 0)
             {
-                Console.WriteLine("  (sin resultados)");
+                Console.WriteLine("  " + Loc.T("cli.no_results"));
             }
             else
             {
                 var start = page * pageSize;
                 var end = Math.Min(start + pageSize, entries.Count);
                 var pages = Math.Max(1, (entries.Count + pageSize - 1) / pageSize);
-                Console.WriteLine($"  #    Id                Descripción              {page + 1}/{pages}");
+                Console.WriteLine($"  #    {"Id",-16}  {Loc.T("cli.col.description"),-23}{page + 1}/{pages}");
                 for (var i = start; i < end; i++)
                 {
                     var (id, label) = entries[i];
@@ -708,7 +714,7 @@ public sealed class ConsoleMenu
             }
 
             Console.WriteLine();
-            Console.WriteLine("  Número  Enter=actual  N/P  /texto  L  0=cancelar");
+            Console.WriteLine("  " + Loc.T("cli.effect_keys"));
             Console.Write("> ");
             var input = (Console.ReadLine() ?? "").Trim();
 
@@ -769,7 +775,7 @@ public sealed class ConsoleMenu
                 continue;
             }
 
-            Console.WriteLine("No encontrado.");
+            Console.WriteLine(Loc.T("cli.not_found"));
             Pause();
         }
     }
@@ -804,14 +810,23 @@ public sealed class ConsoleMenu
         Console.WriteLine();
         if (hasPages)
         {
-            Console.WriteLine("  [N] Siguiente  [P] Anterior  [0] Cancelar");
+            Console.WriteLine("  " + Loc.T("cli.pager_keys"));
         }
         else
         {
-            Console.WriteLine("  [0] Cancelar");
+            Console.WriteLine("  " + Loc.T("cli.cancel_key"));
         }
 
         Console.Write("> ");
+    }
+
+    /// <summary>Limpia la pantalla si hay consola de verdad (con la salida redirigida, Console.Clear lanza).</summary>
+    private static void ClearScreen()
+    {
+        if (!Console.IsOutputRedirected)
+        {
+            Console.Clear();
+        }
     }
 
     private static string ReadPrompt() => (Console.ReadLine() ?? "").Trim();
@@ -833,7 +848,7 @@ public sealed class ConsoleMenu
         }
         else
         {
-            Console.Write("Número: ");
+            Console.Write(Loc.T("cli.number_prompt"));
             if (!int.TryParse(Console.ReadLine(), out oneBased))
             {
                 return false;
@@ -842,7 +857,7 @@ public sealed class ConsoleMenu
 
         if (!TryResolveIndex(oneBased, count, out zeroBased))
         {
-            Console.WriteLine("Fuera de rango.");
+            Console.WriteLine(Loc.T("cli.out_of_range"));
             Pause();
             return false;
         }
@@ -852,7 +867,7 @@ public sealed class ConsoleMenu
 
     private static bool AskYes(string question, bool defaultYes)
     {
-        var hint = defaultYes ? "S/n" : "s/N";
+        var hint = defaultYes ? Loc.T("cli.yes_no_default_yes") : Loc.T("cli.yes_no_default_no");
         Console.Write($"{question} ({hint}): ");
         var raw = (Console.ReadLine() ?? "").Trim();
         if (raw.Length == 0)
@@ -863,7 +878,9 @@ public sealed class ConsoleMenu
         return raw.Equals("s", StringComparison.OrdinalIgnoreCase) ||
                raw.Equals("y", StringComparison.OrdinalIgnoreCase) ||
                raw.Equals("si", StringComparison.OrdinalIgnoreCase) ||
-               raw.Equals("sí", StringComparison.OrdinalIgnoreCase);
+               raw.Equals("sí", StringComparison.OrdinalIgnoreCase) ||
+               raw.Equals("yes", StringComparison.OrdinalIgnoreCase) ||
+               raw.Equals("sim", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string ReadOrDefault(string label, string current)
@@ -881,7 +898,7 @@ public sealed class ConsoleMenu
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"No se pudo recargar: {ex.Message}");
+            Console.WriteLine(Loc.T("cli.reload_failed", ex.Message));
         }
     }
 
@@ -901,8 +918,18 @@ public sealed class ConsoleMenu
     private static void Pause(string? message = null)
     {
         Console.WriteLine();
-        Console.Write(message ?? "Enter...");
+        Console.Write(message ?? Loc.T("cli.press_enter"));
         Console.ReadLine();
+    }
+
+    /// <summary>Menú [9]: elegir idioma (se aplica al momento y se recuerda).</summary>
+    private static void ChooseLanguage()
+    {
+        Console.WriteLine();
+        if (LanguagePrompt.Ask() is { } chosen)
+        {
+            LanguageStore.Choose(chosen);
+        }
     }
 
     private static string Truncate(string value, int max) =>

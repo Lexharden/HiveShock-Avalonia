@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Mobile.Services;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -64,8 +65,16 @@ public sealed partial class GiftsMapViewModel : ObservableObject
     [ObservableProperty] private string _undoText = "";
     [ObservableProperty] private bool _confirmingDelete;
 
+    /// <summary>Efectos que se lanzan después del principal en el regalo abierto.</summary>
+    [ObservableProperty] private EffectStepList? _selectedSteps;
+
+    /// <summary>Parámetros del efecto principal del regalo abierto (p. ej. cuántos corazones).</summary>
+    public ObservableCollection<EffectParamField> MainParams { get; } = [];
+
+    public bool HasMainParams => MainParams.Count > 0;
+
     public bool IsEmpty => Rows.Count == 0;
-    public string CountText => Rows.Count == 1 ? "1 regalo" : $"{Rows.Count} regalos";
+    public string CountText => Loc.Instance.Plural("mobile.ui.gift_count", Rows.Count);
     public int MissingCount => Rows.Count(r => r.EffectMissing);
     public bool HasMissing => MissingCount > 0;
 
@@ -80,12 +89,62 @@ public sealed partial class GiftsMapViewModel : ObservableObject
 
     partial void OnCatalogSearchChanged(string value) => FilterCatalog();
 
+    partial void OnSelectedChanged(GiftMapRow? oldValue, GiftMapRow? newValue)
+    {
+        if (SelectedSteps != null)
+        {
+            SelectedSteps.Changed -= OnStepsChanged;
+        }
+
+        SelectedSteps = newValue is null ? null : new EffectStepList(newValue.Model.MoreSteps, _shell);
+        if (SelectedSteps != null)
+        {
+            SelectedSteps.Changed += OnStepsChanged;
+        }
+
+        RebuildMainParams();
+    }
+
+    private void OnStepsChanged()
+    {
+        Selected?.RefreshSummary();
+        if (!_loading)
+        {
+            _shell.ScheduleSave();
+        }
+    }
+
+    private void RebuildMainParams()
+    {
+        if (Selected is null)
+        {
+            MainParams.Clear();
+        }
+        else
+        {
+            EffectParamField.Rebuild(MainParams, Selected.Model.Params, _shell.Runtime.Effects, Selected.Effect, OnMainParamChanged);
+        }
+
+        OnPropertyChanged(nameof(HasMainParams));
+    }
+
+    private void OnMainParamChanged()
+    {
+        if (!_loading)
+        {
+            _shell.ScheduleSave();
+        }
+    }
+
     public void NotifyEffects()
     {
         foreach (var row in Rows)
         {
             Describe(row);
         }
+
+        SelectedSteps?.RepaintEffects();
+        RebuildMainParams();
 
         OnPropertyChanged(nameof(MissingCount));
         OnPropertyChanged(nameof(HasMissing));
@@ -150,7 +209,7 @@ public sealed partial class GiftsMapViewModel : ObservableObject
     [RelayCommand]
     private void NewGift()
     {
-        var row = new GiftMapRow(new EditableGift { Gift = "Nuevo regalo", Effect = _shell.DefaultEffectId() });
+        var row = new GiftMapRow(new EditableGift { Gift = Loc.T("catalog_edit.new_title"), Effect = _shell.DefaultEffectId() });
         Rows.Add(row);
         Edit(row);
     }
@@ -175,7 +234,7 @@ public sealed partial class GiftsMapViewModel : ObservableObject
         var index = Rows.IndexOf(row);
         Rows.Remove(row);
         _lastDeleted = (row, index);
-        UndoText = $"Quitado «{row.Name}».";
+        UndoText = Loc.T("mobile.ui.removed_named", row.Name);
         CanUndoDelete = true;
         Selected = null;
         CloseRequested?.Invoke();
@@ -229,7 +288,7 @@ public sealed partial class GiftsMapViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(Selected.Effect) || Selected.EffectMissing)
         {
-            _shell.Toast("Elige qué hace este regalo antes de probarlo.", error: true);
+            _shell.Toast(Loc.T("mobile.ui.elige_que_hace_este_regalo"), error: true);
             return;
         }
 
@@ -243,8 +302,8 @@ public sealed partial class GiftsMapViewModel : ObservableObject
             _shell.SaveNow();
             _shell.Runtime.SaveGameHost(_shell.GameHost);
             await _shell.Runtime.TestGiftAsync(Selected.Model, combo).ConfigureAwait(true);
-            _shell.Feed.Add($"Prueba: {Selected.Name} ×{combo}", ActivityKind.Effect, Selected.Image);
-            _shell.Toast($"Probado {Selected.Name} ×{combo}");
+            _shell.Feed.Add(Loc.T("mobile.ui.test_combo", Selected.Name, combo), ActivityKind.Effect, Selected.Image);
+            _shell.Toast(Loc.T("mobile.ui.tested_combo", Selected.Name, combo));
         }
         catch (Exception ex)
         {
@@ -262,10 +321,10 @@ public sealed partial class GiftsMapViewModel : ObservableObject
         }
 
         CatalogStatus = _catalogAll.Count == 0
-            ? "El catálogo está vacío. Se llena al conectar un directo de TikTok."
-            : matches.Count == 0 ? "Ningún regalo coincide."
-            : matches.Count > MaxCatalogResults ? $"{matches.Count} regalos. Escribe para afinar."
-            : $"{matches.Count} regalos";
+            ? Loc.T("mobile.ui.el_catalogo_esta_vacio_se")
+            : matches.Count == 0 ? Loc.T("mobile.ui.ningun_regalo_coincide")
+            : matches.Count > MaxCatalogResults ? Loc.T("mobile.ui.catalog_many", matches.Count)
+            : Loc.Instance.Plural("mobile.ui.gift_count", matches.Count);
     }
 
     private void AddFromCatalog(CatalogGift picked)
@@ -276,7 +335,7 @@ public sealed partial class GiftsMapViewModel : ObservableObject
             string.Equals(r.Name, primary, StringComparison.OrdinalIgnoreCase));
         if (existing != null)
         {
-            _shell.Toast($"«{existing.Name}» ya estaba en la lista.");
+            _shell.Toast(Loc.T("mobile.ui.already_listed", existing.Name));
             Edit(existing);
             return;
         }
@@ -315,6 +374,19 @@ public sealed partial class GiftsMapViewModel : ObservableObject
     {
         row.EffectMissing = !string.IsNullOrWhiteSpace(row.Effect) && !_shell.EffectExists(row.Effect);
         row.EffectText = _shell.EffectLabel(row.Effect);
+        row.RefreshSummary();
+    }
+
+    /// <summary>Cambió el idioma: textos de las filas y contadores.</summary>
+    public void Relocalize()
+    {
+        NotifyEffects();
+        foreach (var row in Rows)
+        {
+            row.Relocalize();
+        }
+
+        OnPropertyChanged(string.Empty);
     }
 
     private void NotifyCounts()
@@ -368,6 +440,11 @@ public sealed partial class GiftsMapViewModel : ObservableObject
                 return;
             case nameof(GiftMapRow.Effect):
                 Describe(row);
+                if (ReferenceEquals(row, Selected))
+                {
+                    RebuildMainParams();
+                }
+
                 OnPropertyChanged(nameof(MissingCount));
                 OnPropertyChanged(nameof(HasMissing));
                 break;

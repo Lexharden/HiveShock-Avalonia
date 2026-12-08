@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\HiveShock.Core\HiveShock.Core.csproj" />
+    <Compile Include="..\HiveShock.Core\Localization\Avalonia\*.cs" Link="Localization\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

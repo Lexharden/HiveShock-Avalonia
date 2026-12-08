@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
@@ -7,17 +8,18 @@
     <ScrollViewer>
         <StackPanel Margin="16,6,16,24">
             <TextBlock Classes="caption" Margin="0,0,0,12"
-                       Text="Chat, seguidores, bits y recompensas de Twitch. La cuenta se conecta en Ajustes." />
+                       Text="{i18n:Tr mobile.twitch_section.chat_seguidores_bits_y_recompensas}" />
 
             <!-- Seguidores -->
             <Border Classes="card">
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ctl:Icon Data="{StaticResource Icon.UserPlus}" Foreground="{DynamicResource AccentTextBrush}" />
-                        <TextBlock Classes="h2" Text="Nuevo seguidor" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr common.nuevo_seguidor}" />
                     </StackPanel>
                     <ComboBox ItemsSource="{Binding EffectsWithNone}" SelectedValue="{Binding TwitchFollowEffect}"
                               SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Display}" />
+                    <ctl:MoreStepsExpander DataContext="{Binding TwitchFollowSteps}" />
                 </StackPanel>
             </Border>
 
@@ -27,21 +29,21 @@
                     <DockPanel>
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding TwitchChatEnabled}" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Classes="h2" Text="Comandos de chat" />
-                            <TextBlock Classes="caption" Text="Palabras del chat de Twitch que lanzan un efecto." />
+                            <TextBlock Classes="h2" Text="{i18n:Tr tutorial.chat.title}" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.twitch_section.palabras_del_chat_de_twitch}" />
                         </StackPanel>
                     </DockPanel>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" IsVisible="{Binding TwitchChatEnabled}">
                         <StackPanel>
-                            <TextBlock Classes="label" Text="Empieza por" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.common.empieza_por}" />
                             <TextBox Text="{Binding TwitchChatPrefix}" HorizontalContentAlignment="Center" />
                         </StackPanel>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Classes="label" Text="Espera (s) por persona" TextWrapping="Wrap" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.common.espera_s_por_persona}" TextWrapping="Wrap" />
                             <TextBox Text="{Binding TwitchChatCooldownText}" TextInputOptions.ContentType="Digits" HorizontalContentAlignment="Center" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Classes="label" Text="Espera (s) general" TextWrapping="Wrap" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.common.espera_s_general}" TextWrapping="Wrap" />
                             <TextBox Text="{Binding TwitchChatGlobalGapText}" TextInputOptions.ContentType="Digits" HorizontalContentAlignment="Center" />
                         </StackPanel>
                     </Grid>
@@ -49,8 +51,8 @@
                         <ItemsControl ItemsSource="{Binding TwitchChatCommands}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ChatMapRow">
-                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,12">
-                                        <TextBox Text="{Binding Word}" PlaceholderText="palabra (sin el prefijo)" />
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8" Margin="0,0,0,12">
+                                        <TextBox Text="{Binding Word}" PlaceholderText="{i18n:Tr mobile.common.palabra_sin_el_prefijo}" />
                                         <Button Grid.Column="1" Classes="icon"
                                                 Command="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).RemoveTwitchCommandCommand}"
                                                 CommandParameter="{Binding}">
@@ -60,6 +62,7 @@
                                                   ItemsSource="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).EffectsWithNone}"
                                                   SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
                                                   DisplayMemberBinding="{Binding Display}" />
+                                        <ctl:MoreStepsExpander Grid.Row="2" Grid.ColumnSpan="2" DataContext="{Binding Steps}" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -67,7 +70,7 @@
                         <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding AddTwitchCommandCommand}">
                             <StackPanel Classes="btn">
                                 <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                                <TextBlock Text="Añadir palabra" />
+                                <TextBlock Text="{i18n:Tr mobile.twitch_section.anadir_palabra}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -79,15 +82,15 @@
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ctl:Icon Data="{StaticResource Icon.Gem}" Foreground="{DynamicResource GoldTextBrush}" />
-                        <TextBlock Classes="h2" Text="Bits" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr twitch.bits}" />
                     </StackPanel>
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="Un cheer de al menos esa cantidad de bits lanza el efecto. Debajo de cada regla: el nombre que se lee en OBS (tabla «Bits y efectos» y alertas) y si sale en la tabla." />
+                               Text="{i18n:Tr mobile.twitch_section.un_cheer_de_al_menos}" />
                     <ItemsControl ItemsSource="{Binding TwitchBits}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:BitsMapRow">
-                                <Grid ColumnDefinitions="96,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="0,0,0,12">
-                                    <TextBox Text="{Binding MinText}" PlaceholderText="mín." TextInputOptions.ContentType="Digits"
+                                <Grid ColumnDefinitions="96,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="0,0,0,12">
+                                    <TextBox Text="{Binding MinText}" PlaceholderText="{i18n:Tr mobile.twitch_section.min}" TextInputOptions.ContentType="Digits"
                                              HorizontalContentAlignment="Center" />
                                     <ComboBox Grid.Column="1"
                                               ItemsSource="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).EffectsWithNone}"
@@ -99,11 +102,12 @@
                                         <ctl:Icon Data="{StaticResource Icon.Trash}" Foreground="{DynamicResource DangerBrush}" />
                                     </Button>
                                     <DockPanel Grid.Row="1" Grid.ColumnSpan="3">
-                                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="En OBS" OffContent="Oculto"
-                                                      ToolTip.Tip="Sale en la tabla «Bits y efectos» del panel de Twitch" />
-                                        <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Nombre en el overlay (vacío = el del efecto)"
+                                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="{i18n:Tr mobile.common.en_obs}" OffContent="{i18n:Tr choice.oculto}"
+                                                      ToolTip.Tip="{i18n:Tr mobile.twitch_section.sale_en_la_tabla_bits}" />
+                                        <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="{i18n:Tr mobile.twitch_section.nombre_en_el_overlay_vacio}"
                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                                     </DockPanel>
+                                    <ctl:MoreStepsExpander Grid.Row="2" Grid.ColumnSpan="3" DataContext="{Binding Steps}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -111,7 +115,7 @@
                     <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding AddBitsRuleCommand}">
                         <StackPanel Classes="btn">
                             <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                            <TextBlock Text="Añadir regla de bits" />
+                            <TextBlock Text="{i18n:Tr mobile.twitch_section.anadir_regla_de_bits}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -122,15 +126,15 @@
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ctl:Icon Data="{StaticResource Icon.Sparkle}" Foreground="{DynamicResource AccentTextBrush}" />
-                        <TextBlock Classes="h2" Text="Recompensas del canal" />
+                        <TextBlock Classes="h2" Text="{i18n:Tr mobile.twitch_section.recompensas_del_canal}" />
                     </StackPanel>
                     <TextBlock Classes="caption"
-                               Text="Cuando alguien canjea una recompensa con puntos. Las marcadas «HiveShock» (se crean en el escritorio) devuelven los puntos si el efecto no llega." />
+                               Text="{i18n:Tr mobile.twitch_section.cuando_alguien_canjea_una_recompensa}" />
                     <Button Command="{Binding LoadChannelRewardsCommand}" IsEnabled="{Binding !ChannelRewardsBusy}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                         <StackPanel Classes="btn">
                             <ctl:Icon Data="{StaticResource Icon.Refresh}" />
-                            <TextBlock Text="Leer las recompensas de mi canal" />
+                            <TextBlock Text="{i18n:Tr mobile.twitch_section.leer_las_recompensas_de_mi}" />
                         </StackPanel>
                     </Button>
                     <TextBlock Classes="caption" Text="{Binding ChannelRewardsStatus}"
@@ -139,8 +143,8 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RewardMapRow">
                                 <Border Background="{DynamicResource CardAltBrush}" CornerRadius="12" Padding="12" Margin="0,0,0,8">
-                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
-                                        <ComboBox PlaceholderText="Recompensa del canal"
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                                        <ComboBox PlaceholderText="{i18n:Tr twitch.recompensa_del_canal}"
                                                   ItemsSource="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).ChannelRewards}"
                                                   SelectedValue="{Binding RewardId}" SelectedValueBinding="{Binding Id}"
                                                   DisplayMemberBinding="{Binding Display}" />
@@ -150,17 +154,18 @@
                                             <ctl:Icon Data="{StaticResource Icon.Trash}" Foreground="{DynamicResource DangerBrush}" />
                                         </Button>
                                         <TextBox Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Title}"
-                                                 PlaceholderText="o el nombre exacto de la recompensa" />
+                                                 PlaceholderText="{i18n:Tr mobile.twitch_section.o_el_nombre_exacto_de}" />
                                         <ComboBox Grid.Row="2" Grid.ColumnSpan="2"
                                                   ItemsSource="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).EffectsWithNone}"
                                                   SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
                                                   DisplayMemberBinding="{Binding Display}" />
                                         <DockPanel Grid.Row="3" Grid.ColumnSpan="2">
-                                            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="En OBS" OffContent="Oculto"
-                                                          ToolTip.Tip="Sale en la tabla «Bits y efectos» del panel de Twitch" />
-                                            <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="Nombre en el overlay (vacío = el del efecto)"
+                                            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowInOverlay}" OnContent="{i18n:Tr mobile.common.en_obs}" OffContent="{i18n:Tr choice.oculto}"
+                                                          ToolTip.Tip="{i18n:Tr mobile.twitch_section.sale_en_la_tabla_bits}" />
+                                            <TextBox Text="{Binding OverlayName}" MaxLength="40" PlaceholderText="{i18n:Tr mobile.twitch_section.nombre_en_el_overlay_vacio}"
                                                      VerticalAlignment="Center" Margin="0,0,8,0" />
                                         </DockPanel>
+                                        <ctl:MoreStepsExpander Grid.Row="4" Grid.ColumnSpan="2" DataContext="{Binding Steps}" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -169,7 +174,7 @@
                     <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding AddRewardCommand}">
                         <StackPanel Classes="btn">
                             <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                            <TextBlock Text="Añadir recompensa" />
+                            <TextBlock Text="{i18n:Tr mobile.twitch_section.anadir_recompensa}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>

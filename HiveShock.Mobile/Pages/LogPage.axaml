@@ -1,16 +1,17 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.LogPage"
              x:DataType="vm:MainViewModel"
-             Header="Registro técnico">
+             Header="{i18n:Tr shell.registro_tecnico}">
     <DockPanel Margin="16,12,16,0">
         <Button DockPanel.Dock="Top" Command="{Binding CopyLogCommand}" HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" Margin="0,0,0,8">
             <StackPanel Classes="btn">
                 <ctl:Icon Data="{StaticResource Icon.Copy}" />
-                <TextBlock Text="Copiar para enviar" />
+                <TextBlock Text="{i18n:Tr mobile.log.copiar_para_enviar}" />
             </StackPanel>
         </Button>
         <ListBox ItemsSource="{Binding LogLines}" Background="Transparent" Padding="0,0,0,24">

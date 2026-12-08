@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Live;
 
@@ -42,7 +43,7 @@ public sealed class TwitchAuthClient : IDisposable
         var root = doc.RootElement;
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException(TwitchApi.ReadHelixError(root, "No se pudo empezar el login de Twitch."));
+            throw new InvalidOperationException(TwitchApi.ReadHelixError(root, Loc.T("error.twitch_login_start")));
         }
 
         return new TwitchDeviceStart(
@@ -84,10 +85,10 @@ public sealed class TwitchAuthClient : IDisposable
         if (string.Equals(error, "expired_token", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(error, "access_denied", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("El código de Twitch caducó o se canceló. Vuelve a intentarlo.");
+            throw new InvalidOperationException(Loc.T("error.twitch_code_expired"));
         }
 
-        throw new InvalidOperationException(TwitchApi.ReadHelixError(root, "Twitch no devolvió el acceso."));
+        throw new InvalidOperationException(TwitchApi.ReadHelixError(root, Loc.T("error.twitch_no_access")));
     }
 
     public async Task<TwitchTokenSet> WaitForDeviceTokenAsync(
@@ -109,7 +110,7 @@ public sealed class TwitchAuthClient : IDisposable
             await Task.Delay(TimeSpan.FromSeconds(interval), ct).ConfigureAwait(false);
         }
 
-        throw new TimeoutException("Se acabó el tiempo para autorizar Twitch.");
+        throw new TimeoutException(Loc.T("error.twitch_auth_timeout"));
     }
 
     public async Task<TwitchTokenSet> RefreshAsync(string clientId, string refreshToken, CancellationToken ct)
@@ -125,7 +126,7 @@ public sealed class TwitchAuthClient : IDisposable
         using var doc = JsonDocument.Parse(json);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException("La sesión de Twitch caducó. Vuelve a entrar con tu cuenta.");
+            throw new InvalidOperationException(Loc.T("error.twitch_session_expired"));
         }
 
         return ReadTokens(doc.RootElement);
@@ -141,13 +142,13 @@ public sealed class TwitchAuthClient : IDisposable
         using var doc = JsonDocument.Parse(json);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException(TwitchApi.ReadHelixError(doc.RootElement, "No se pudo leer tu usuario de Twitch."));
+            throw new InvalidOperationException(TwitchApi.ReadHelixError(doc.RootElement, Loc.T("error.twitch_user_read")));
         }
 
         var data = doc.RootElement.GetProperty("data");
         if (data.GetArrayLength() == 0)
         {
-            throw new InvalidOperationException("Twitch no devolvió el usuario.");
+            throw new InvalidOperationException(Loc.T("error.twitch_no_user"));
         }
 
         var user = data[0];
@@ -163,7 +164,7 @@ public sealed class TwitchAuthClient : IDisposable
         var refresh = root.TryGetProperty("refresh_token", out var r) ? r.GetString() ?? "" : "";
         if (string.IsNullOrWhiteSpace(access))
         {
-            throw new InvalidOperationException("Twitch no envió el token.");
+            throw new InvalidOperationException(Loc.T("error.twitch_no_token"));
         }
 
         return new TwitchTokenSet(access, refresh);
@@ -198,7 +199,7 @@ public static class TwitchApi
         using var doc = JsonDocument.Parse(json);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException(ReadHelixError(doc.RootElement, "Twitch no devolvió los seguidores."));
+            throw new InvalidOperationException(ReadHelixError(doc.RootElement, Loc.T("error.twitch_no_followers")));
         }
 
         return ParseFollowers(doc.RootElement);

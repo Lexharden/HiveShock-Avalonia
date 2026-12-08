@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -24,7 +25,8 @@ public sealed partial class ProfileLabelRow : ObservableObject
 
 public sealed partial class ProfileEffectPropertyRow : ObservableObject
 {
-    public static readonly string[] KindOptions = ["Texto", "Número", "Sí / No"];
+    /// <summary>Los tipos en el idioma de la app (el desplegable trabaja con el texto).</summary>
+    public static string[] KindOptions => [Loc.T("value_kind.text"), Loc.T("value_kind.number"), Loc.T("value_kind.bool")];
 
     public ProfileEffectPropertyRow(EditableEffectProperty model)
     {
@@ -38,7 +40,7 @@ public sealed partial class ProfileEffectPropertyRow : ObservableObject
 
     [ObservableProperty] private string _key = "";
     [ObservableProperty] private string _value = "";
-    [ObservableProperty] private string _kindText = "Texto";
+    [ObservableProperty] private string _kindText = "";
 
     partial void OnKeyChanged(string value) => Model.Key = value;
     partial void OnValueChanged(string value) => Model.Value = value;
@@ -46,17 +48,16 @@ public sealed partial class ProfileEffectPropertyRow : ObservableObject
 
     private static string KindToText(EditableValueKind kind) => kind switch
     {
-        EditableValueKind.Number => "Número",
-        EditableValueKind.Bool => "Sí / No",
-        _ => "Texto",
+        EditableValueKind.Number => Loc.T("value_kind.number"),
+        EditableValueKind.Bool => Loc.T("value_kind.bool"),
+        _ => Loc.T("value_kind.text"),
     };
 
-    private static EditableValueKind TextToKind(string text) => text switch
-    {
-        "Número" => EditableValueKind.Number,
-        "Sí / No" => EditableValueKind.Bool,
-        _ => EditableValueKind.Text,
-    };
+    // En cualquier idioma: el texto elegido puede venir de antes de cambiar el idioma.
+    internal static EditableValueKind TextToKind(string text) =>
+        Loc.IsTextOf(text, "value_kind.number") ? EditableValueKind.Number
+        : Loc.IsTextOf(text, "value_kind.bool") ? EditableValueKind.Bool
+        : EditableValueKind.Text;
 }
 
 public sealed partial class ProfileEffectRow : ObservableObject

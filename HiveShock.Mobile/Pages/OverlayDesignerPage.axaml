@@ -1,4 +1,5 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ov="using:HiveShock.Mobile.ViewModels.Overlays"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
@@ -20,12 +21,12 @@
                                              VerticalAlignment="Center" />
                     </DockPanel>
                     <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="Cada cambio se ve al momento en las fuentes de OBS abiertas y se guarda solo." />
+                               Text="{i18n:Tr mobile.overlay_designer.cada_cambio_se_ve_al}" />
                 </StackPanel>
             </Border>
 
             <StackPanel IsVisible="{Binding HasActions}" Margin="0,0,0,12">
-                <TextBlock Classes="overline" Text="PROBAR EN OBS" />
+                <TextBlock Classes="overline" Text="{i18n:Tr mobile.overlay_designer.probar_en_obs}" />
                 <ItemsControl ItemsSource="{Binding Actions}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -45,7 +46,7 @@
 
             <!-- Diseños de partida -->
             <StackPanel IsVisible="{Binding HasPresets}" Margin="0,0,0,12">
-                <TextBlock Classes="overline" Text="DISEÑOS RÁPIDOS" />
+                <TextBlock Classes="overline" Text="{i18n:Tr mobile.overlay_designer.disenos_rapidos}" />
                 <ItemsControl ItemsSource="{Binding Presets}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -112,7 +113,7 @@
                                                 <TextBlock Classes="label" Text="{Binding Label}" />
                                                 <TextBox Text="{Binding Text}" TextInputOptions.ContentType="Digits" Width="160"
                                                          HorizontalAlignment="Left" HorizontalContentAlignment="Center" />
-                                                <TextBlock Classes="caption danger" Text="Escribe un número válido." IsVisible="{Binding Invalid}" />
+                                                <TextBlock Classes="caption danger" Text="{i18n:Tr mobile.overlay_designer.escribe_un_numero_valido}" IsVisible="{Binding Invalid}" />
                                                 <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
                                             </StackPanel>
                                         </DataTemplate>
@@ -131,7 +132,7 @@
                                                             BorderBrush="{DynamicResource StrongBorderBrush}" BorderThickness="1" />
                                                     <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="{Binding DefaultText}"
                                                              FontFamily="monospace" MaxLength="7" />
-                                                    <Button Grid.Column="2" Classes="ghost" Content="De serie" Command="{Binding ClearCommand}"
+                                                    <Button Grid.Column="2" Classes="ghost" Content="{i18n:Tr mobile.overlay_designer.de_serie}" Command="{Binding ClearCommand}"
                                                             IsVisible="{Binding HasColor}" />
                                                 </Grid>
                                                 <ItemsControl ItemsSource="{Binding Swatches}">
@@ -151,14 +152,14 @@
                                                 <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding TogglePickerCommand}">
                                                     <StackPanel Classes="btn">
                                                         <ctl:Icon Data="{StaticResource Icon.Palette}" />
-                                                        <TextBlock Text="Cualquier color…" IsVisible="{Binding !PickerOpen}" />
-                                                        <TextBlock Text="Cerrar selector" IsVisible="{Binding PickerOpen}" />
+                                                        <TextBlock Text="{i18n:Tr mobile.overlay_designer.cualquier_color}" IsVisible="{Binding !PickerOpen}" />
+                                                        <TextBlock Text="{i18n:Tr mobile.overlay_designer.cerrar_selector}" IsVisible="{Binding PickerOpen}" />
                                                     </StackPanel>
                                                 </Button>
                                                 <ColorView IsVisible="{Binding PickerOpen}" Color="{Binding PickerColor, Mode=TwoWay}" Height="300"
                                                            IsAlphaEnabled="False" IsAlphaVisible="False" IsColorPaletteVisible="False"
                                                            IsColorComponentsVisible="False" IsAccentColorsVisible="False" IsHexInputVisible="False" />
-                                                <TextBlock Classes="caption danger" Text="Escribe un color como #EBA00A." IsVisible="{Binding Invalid}" />
+                                                <TextBlock Classes="caption danger" Text="{i18n:Tr color_picker.invalid}" IsVisible="{Binding Invalid}" />
                                                 <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" IsVisible="{Binding HasHint}" />
                                             </StackPanel>
                                         </DataTemplate>
@@ -174,16 +175,16 @@
             <Button Classes="ghost" HorizontalAlignment="Center" Command="{Binding ResetCommand}" IsVisible="{Binding !ConfirmingReset}">
                 <StackPanel Classes="btn">
                     <ctl:Icon Data="{StaticResource Icon.Undo}" />
-                    <TextBlock Text="Volver al diseño de serie" />
+                    <TextBlock Text="{i18n:Tr mobile.overlay_designer.volver_al_diseno_de_serie}" />
                 </StackPanel>
             </Button>
             <Border Classes="callout warn" IsVisible="{Binding ConfirmingReset}">
                 <StackPanel Spacing="10">
-                    <TextBlock Classes="body" TextWrapping="Wrap" Text="¿Dejar este overlay como venía de serie?" />
+                    <TextBlock Classes="body" TextWrapping="Wrap" Text="{i18n:Tr mobile.overlay_designer.dejar_este_overlay_como_venia}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        <Button Content="{i18n:Tr common.cancel}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Command="{Binding CancelResetCommand}" />
-                        <Button Grid.Column="1" Classes="danger" Content="Restablecer" HorizontalAlignment="Stretch"
+                        <Button Grid.Column="1" Classes="danger" Content="{i18n:Tr common.restablecer}" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" Command="{Binding ResetCommand}" />
                     </Grid>
                 </StackPanel>

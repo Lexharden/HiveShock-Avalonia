@@ -6,6 +6,7 @@ using HiveShock.Avalonia.Views.Controls;
 using HiveShock.Configuration;
 using HiveShock.Platform;
 using HiveShock.Updates;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Dialogs;
 
@@ -17,7 +18,7 @@ public sealed class WhatsNewDialog : Window
 {
     public WhatsNewDialog(IReadOnlyList<ChangelogEntry> entries, string heading, string? subtitle = null)
     {
-        Title = "Novedades";
+        Title = Loc.T("whats_new.title");
         Width = 640;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -49,7 +50,7 @@ public sealed class WhatsNewDialog : Window
 
             section.Children.Add(new NotesView
             {
-                Markdown = string.IsNullOrWhiteSpace(entry.Body) ? "Sin notas para esta versión." : entry.Body,
+                Markdown = string.IsNullOrWhiteSpace(entry.Body) ? Loc.T("whats_new.no_notes") : entry.Body,
             });
             body.Children.Add(section);
         }
@@ -63,7 +64,7 @@ public sealed class WhatsNewDialog : Window
 
         var ok = new Button
         {
-            Content = "Entendido",
+            Content = Loc.T("whats_new.got_it"),
             Classes = { "primary" },
             IsDefault = true,
             IsCancel = true,
@@ -74,11 +75,11 @@ public sealed class WhatsNewDialog : Window
         // Discreto, a la izquierda: es cuando se ve el trabajo nuevo. Nunca un aviso aparte.
         var support = new Button
         {
-            Content = "♥ Apoyar el proyecto",
+            Content = Loc.T("whats_new.support"),
             Classes = { "ghost" },
             VerticalAlignment = VerticalAlignment.Center,
         };
-        ToolTip.SetTip(support, "HiveShock es gratis. Si te sirve, puedes apoyarlo en Ko-fi, PayPal o SPEI.");
+        ToolTip.SetTip(support, Loc.T("whats_new.support_tip"));
         support.Click += (_, _) => PlatformShell.OpenUrl(ProductInfo.SupportUrl);
 
         var buttons = new DockPanel();

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using HiveShock.Localization;
 
 namespace HiveShock.Live;
 
@@ -47,26 +48,26 @@ public sealed record TwitchRewardSpec(
         var title = (Title ?? "").Trim();
         if (title.Length == 0)
         {
-            return "Ponle un nombre a la recompensa.";
+            return Loc.T("reward_error.no_name");
         }
 
         if (title.Length > MaxTitleLength)
         {
-            return $"El nombre puede tener como mucho {MaxTitleLength} caracteres.";
+            return Loc.T("reward_error.name_too_long", MaxTitleLength);
         }
 
         if (Cost < 1)
         {
-            return "El coste debe ser de al menos 1 punto.";
+            return Loc.T("reward_error.cost");
         }
 
         if ((Prompt ?? "").Trim().Length > MaxPromptLength)
         {
-            return $"La descripción puede tener como mucho {MaxPromptLength} caracteres.";
+            return Loc.T("reward_error.prompt_too_long", MaxPromptLength);
         }
 
         return GlobalCooldownSeconds < 0 || MaxPerStream < 0 || MaxPerUserPerStream < 0
-            ? "Las esperas y los límites no pueden ser negativos (0 = sin límite)."
+            ? Loc.T("reward_error.negative")
             : null;
     }
 
@@ -158,7 +159,7 @@ public static class TwitchRewardsApi
         using var doc = JsonDocument.Parse(json);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException(TwitchApi.ReadHelixError(doc.RootElement, "Twitch no validó la sesión."));
+            throw new InvalidOperationException(TwitchApi.ReadHelixError(doc.RootElement, Loc.T("error.twitch_session_invalid")));
         }
 
         return ParseScopes(doc.RootElement);
@@ -194,10 +195,10 @@ public static class TwitchRewardsApi
             return new TwitchRewardsResult(
                 TwitchRewardsAvailability.Ok,
                 rewards,
-                rewards.Count == 0 ? "Tu canal no tiene recompensas personalizadas. Créalas en el panel de Twitch." : "");
+                rewards.Count == 0 ? Loc.T("events.no_channel_rewards") : "");
         }
 
-        var helixMessage = TwitchApi.ReadHelixError(doc.RootElement, "Twitch no devolvió las recompensas.");
+        var helixMessage = TwitchApi.ReadHelixError(doc.RootElement, Loc.T("events.rewards_read_failed"));
 
         // 403 «The broadcaster must have partner or affiliate status»: el canal no tiene puntos.
         if (response.StatusCode == HttpStatusCode.Forbidden &&
@@ -206,14 +207,14 @@ public static class TwitchRewardsApi
         {
             return TwitchRewardsResult.Fail(
                 TwitchRewardsAvailability.NotAffiliate,
-                "Los puntos del canal solo existen en canales Afiliado o Partner de Twitch.");
+                Loc.T("events.reward_not_affiliate"));
         }
 
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             return TwitchRewardsResult.Fail(
                 TwitchRewardsAvailability.NeedsRelogin,
-                "Twitch no deja leer las recompensas con esta sesión. Sal y vuelve a entrar con tu cuenta.");
+                Loc.T("events.rewards_relogin"));
         }
 
         return TwitchRewardsResult.Fail(TwitchRewardsAvailability.Error, helixMessage);
