@@ -1,7 +1,12 @@
 # HiveShock SDK — guía para asistentes de IA
 
 > Instrucciones para una IA que va a integrar HiveShock en un juego, port o mod. Es autosuficiente: no hace falta
-> leer nada más. Detalle completo: PROTOCOL.md y PROFILES.md en https://github.com/Lexharden/HiveShock/tree/main/sdk
+> leer nada más. Detalle completo: PROTOCOL.md, PROFILES.md y las guías de `guias/` en
+> https://github.com/Lexharden/HiveShock/tree/main/sdk
+>
+> Trabaja por pasos y deja que el usuario pruebe cada uno: 1) entender el proyecto sin cambiar nada, 2) solo el
+> receptor y un log de lo que llega, 3) un efecto, 4) el resto de uno en uno, 5) eventos, 6) perfil, 7) interruptor
+> en el menú del juego.
 
 ## Qué es HiveShock
 
@@ -63,7 +68,34 @@ Receptores listos para copiar (MIT, sin dependencias):
   `var hive = new HiveShockListener(); hive.Start(); HiveShockEffect fx; while (hive.TryDequeue(out fx)) {...}` con
   `fx.Action`, `fx.User`, `fx.GetNumber("value", 1)`, `fx.GetString(...)`, `fx.GetBool(...)`, `fx.Raw`,
   `hive.SendEvent("player_death")`, `hive.SendEvent("x", "k", 1)`, `hive.Clear()`, `hive.Dispose()`.
-- Otros lenguajes (Lua/UE4SS, Python, Rust, Godot…): implementa lo mismo con sockets TCP del lenguaje.
+- Lua sin sockets (UE4SS Lua, emuladores): `sdk/examples/lua/hiveshock_file.lua` + el puente
+  `python3 sdk/tools/hiveshock.py relay --out efectos.jsonl --events eventos.jsonl` (el puente escribe cada efecto como
+  una línea en el archivo; el mod lo lee con `hive:poll()` y escribe eventos con `hive:send_event("player_death")`).
+  El usuario debe dejar el puente abierto mientras juega.
+- Otros lenguajes (JavaScript/Node, GDScript, Java, Rust, Python…): implementa lo mismo con los sockets TCP del
+  lenguaje. Ejemplos de Godot 4 y JavaScript en `sdk/guias/06-mods-pc.md`.
+
+## Según el tipo de proyecto
+
+Identifica primero el caso (guía: `sdk/guias/02-elige-tu-camino.md`):
+
+- **Port con decomp** (Ship of Harkinian, 2 Ship 2 Harkinian, Starship, sm64…): código C/C++ con nombres legibles.
+  Añade `hiveshock.hpp` en un `.cpp` nuevo con funciones `extern "C"` Start/Frame/Stop/PlayerDied, llama a Frame desde
+  el bucle o hook por frame del port y usa las funciones y variables del juego por su nombre. Busca cómo el propio
+  juego cura, daña o crea enemigos y copia eso. Muchos ports tienen menús de trucos o un «GameInteractor» reutilizable.
+- **Recomp** (N64Recomp, PSXRecomp…): el código del juego es traducción automática sin nombres y no puede abrir
+  sockets. El receptor va en el runtime nativo (plugin) o en una librería nativa que llama un mod del recomp. Se lee y
+  escribe la memoria emulada con las macros/funciones del runtime (orden de bytes de la consola). **No inventes
+  direcciones de memoria ni nombres de funciones del runtime**: deben salir de un decomp, de los símbolos o de una
+  investigación del usuario; si no los tienes, pídeselos.
+- **Unity Mono**: mod BepInEx 5 (`BaseUnityPlugin`, `Update()` por frame) o MelonLoader (`MelonMod.OnUpdate()`), con
+  `HiveShockListener.cs`; Harmony para enterarse de muertes o cambiar métodos. Los nombres de clases del juego se sacan
+  de `Assembly-CSharp.dll` (dnSpyEx/ILSpy) o en vivo con UnityExplorer: pídeselos al usuario, no los inventes.
+- **Unity IL2CPP**: BepInEx 6 o MelonLoader con envoltorios generados; el receptor C# funciona igual.
+- **Unreal**: UE4SS. Lua (con el puente por archivo, `LoopAsync` + `ExecuteInGameThread`) o mod C++ con `hiveshock.hpp`.
+- **Emulador con Lua**: direcciones de RAM investigadas + puente por archivo.
+- **Juego propio**: el receptor directamente en el código del juego.
+- **Juegos online o con anti-trampas**: no integres nada; avisa al usuario del riesgo de baneo.
 
 ## Eventos (juego → HiveShock, opcional)
 
@@ -153,5 +185,6 @@ Esquemas JSON: `sdk/schemas/{profile,effects,gifts}.schema.json`.
 3. En HiveShock: Inicio → elegir el juego → modo «Pruebas» → «Probar sin conexión». Lanzar cada efecto desde la app
    o con `python3 sdk/tools/hiveshock.py fire <id> --user Ana`.
 4. Sin el juego: `python3 sdk/tools/hiveshock.py game` imprime lo que manda HiveShock.
+   Para mods en Lua sin sockets: `python3 sdk/tools/hiveshock.py relay --out <efectos.jsonl> --events <eventos.jsonl>`.
    Sin HiveShock: `python3 sdk/tools/hiveshock.py event player_death` imita al juego.
 5. Probar con muchos efectos seguidos y durante cinemáticas, menús y cargas antes de usarlo en directo.

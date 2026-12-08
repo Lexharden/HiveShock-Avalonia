@@ -69,6 +69,12 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread example.cpp -o "${RUNNER_TEMP}/example-gcc"
           clang++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread example.cpp -o "${RUNNER_TEMP}/example-clang"
 
+      - name: Ejemplo Lua (Lua 5.4 y LuaJIT)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4 luajit > /dev/null
+          lua5.4 sdk/examples/lua/test_hiveshock_file.lua
+          luajit sdk/examples/lua/test_hiveshock_file.lua
+
       - name: Ejemplo C# (netstandard2.0, C# 7.3, como BepInEx/Unity)
         run: |
           mkdir -p "${RUNNER_TEMP}/cs"
