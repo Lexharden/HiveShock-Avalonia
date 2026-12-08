@@ -2,6 +2,7 @@
 """Herramienta del SDK de HiveShock. Solo necesita Python 3.8+ (sin instalar nada).
 
   python3 hiveshock.py game                    hace de juego: muestra los efectos que manda HiveShock
+  python3 hiveshock.py relay --events ev.jsonl  puente por archivo para mods sin sockets (Lua, emuladores…)
   python3 hiveshock.py fire heal --user Ana    pide a HiveShock un efecto del perfil activo (puerto de pruebas)
   python3 hiveshock.py event player_death      manda un evento a HiveShock como si fuera el juego
   python3 hiveshock.py check ruta/al/perfil    revisa profile.json, effects.json y gifts.json
@@ -22,53 +23,148 @@ TEST_PORT = 43001
 EVENT_PORT = 43002
 
 
-# ── game ─────────────────────────────────────────────────────────────────────────────────────────
+# ── game / relay ─────────────────────────────────────────────────────────────────────────────────
 
-def cmd_game(args):
-    host = "0.0.0.0" if args.lan else "127.0.0.1"
+def open_server(host, port):
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
-        server.bind((host, args.port))
+        server.bind((host, port))
     except OSError as ex:
-        sys.exit(f"No se pudo abrir {host}:{args.port} ({ex}). ¿Está abierto el juego de verdad?")
+        sys.exit(f"No se pudo abrir {host}:{port} ({ex}). ¿Hay un juego con HiveShock abierto?")
     server.listen(16)
+    return server
+
+
+def receive_lines(server):
+    """Acepta las conexiones de HiveShock y devuelve cada línea recibida (una conexión por efecto)."""
+    while True:
+        conn, addr = server.accept()
+        with conn:
+            conn.settimeout(5)
+            data = b""
+            try:
+                while b"\n" not in data:
+                    chunk = conn.recv(4096)
+                    if not chunk:
+                        break
+                    data += chunk
+            except socket.timeout:
+                print(f"  ! {addr[0]} no mandó una línea completa en 5 s")
+        for line in data.decode("utf-8", errors="replace").splitlines():
+            if line.strip():
+                yield line.strip()
+
+
+def describe(line):
+    try:
+        msg = json.loads(line)
+    except ValueError as ex:
+        return f"JSON inválido ({ex}): {line!r}"
+    if not isinstance(msg, dict):
+        return line
+    extra = {k: v for k, v in msg.items() if k not in ("action", "user")}
+    who = f" ← {msg['user']}" if msg.get("user") else ""
+    return f"{msg.get('action', '?')}{who}  {json.dumps(extra, ensure_ascii=False) if extra else ''}"
+
+
+def now():
+    return datetime.datetime.now().strftime("%H:%M:%S")
+
+
+def cmd_game(args):
+    host = "0.0.0.0" if args.lan else "127.0.0.1"
+    server = open_server(host, args.port)
     print(f"Juego de prueba escuchando en {host}:{args.port}. Conecta HiveShock y lanza efectos (Ctrl+C para salir).")
     count = 0
     try:
-        while True:
-            conn, addr = server.accept()
-            with conn:
-                conn.settimeout(5)
-                data = b""
-                try:
-                    while b"\n" not in data:
-                        chunk = conn.recv(4096)
-                        if not chunk:
-                            break
-                        data += chunk
-                except socket.timeout:
-                    print(f"  ! {addr[0]} no mandó una línea completa en 5 s")
-            for line in data.decode("utf-8", errors="replace").splitlines():
-                if not line.strip():
-                    continue
-                count += 1
-                stamp = datetime.datetime.now().strftime("%H:%M:%S")
-                try:
-                    msg = json.loads(line)
-                except ValueError as ex:
-                    print(f"{stamp} #{count} JSON inválido ({ex}): {line!r}")
-                    continue
-                action = msg.get("action", "?") if isinstance(msg, dict) else "?"
-                user = msg.get("user", "") if isinstance(msg, dict) else ""
-                extra = {k: v for k, v in msg.items() if k not in ("action", "user")} if isinstance(msg, dict) else msg
-                who = f" ← {user}" if user else ""
-                print(f"{stamp} #{count} {action}{who}  {json.dumps(extra, ensure_ascii=False) if extra else ''}")
-                if args.raw:
-                    print(f"         {line}")
+        for line in receive_lines(server):
+            count += 1
+            print(f"{now()} #{count} {describe(line)}")
+            if args.raw:
+                print(f"         {line}")
     except KeyboardInterrupt:
         print(f"\n{count} efecto(s) recibidos.")
     finally:
+        server.close()
+
+
+def forward_events(path, port, stop):
+    """Sigue el archivo de eventos (como tail -f) y manda cada línea nueva a HiveShock."""
+    offset = os.path.getsize(path) if os.path.exists(path) else 0  # lo que ya había no se reenvía
+    pending = b""
+    conn = None
+    while not stop.is_set():
+        try:
+            size = os.path.getsize(path) if os.path.exists(path) else 0
+            if size < offset:  # el mod vació o recreó el archivo
+                offset, pending = 0, b""
+            if size > offset:
+                with open(path, "rb") as f:
+                    f.seek(offset)
+                    chunk = f.read(size - offset)
+                offset += len(chunk)
+                pending += chunk
+            while b"\n" in pending:
+                raw, pending = pending.split(b"\n", 1)
+                line = raw.decode("utf-8", errors="replace").strip()
+                if not line:
+                    continue
+                for attempt in range(2):
+                    try:
+                        if conn is None:
+                            conn = socket.create_connection(("127.0.0.1", port), timeout=2)
+                        conn.sendall((line + "\n").encode("utf-8"))
+                        print(f"{now()} evento → HiveShock: {line}")
+                        break
+                    except OSError:
+                        if conn:
+                            conn.close()
+                        conn = None
+                        if attempt:
+                            print(f"{now()} ! HiveShock no recibe eventos (¿está conectado?). Descartado: {line}")
+        except OSError as ex:
+            print(f"{now()} ! no se pudo leer {path}: {ex}")
+        stop.wait(0.1)
+    if conn:
+        conn.close()
+
+
+def cmd_relay(args):
+    import threading
+
+    host = "0.0.0.0" if args.lan else "127.0.0.1"
+    out_path = os.path.abspath(args.out)
+    if args.fresh or not os.path.exists(out_path):
+        open(out_path, "w", encoding="utf-8").close()
+    server = open_server(host, args.port)
+    print(f"Puente por archivo: efectos de {host}:{args.port} → {out_path}")
+    stop = threading.Event()
+    if args.events:
+        events_path = os.path.abspath(args.events)
+        if not os.path.exists(events_path):
+            open(events_path, "w", encoding="utf-8").close()
+        print(f"                    eventos de {events_path} → 127.0.0.1:{args.event_port}")
+        threading.Thread(target=forward_events, args=(events_path, args.event_port, stop), daemon=True).start()
+    print("Deja esta ventana abierta mientras juegas (Ctrl+C para salir).")
+    count = 0
+    try:
+        for line in receive_lines(server):
+            try:
+                json.loads(line)
+            except ValueError:
+                print(f"{now()} ! línea que no es JSON, no se escribe: {line!r}")
+                continue
+            # Una línea completa por efecto y en una sola escritura: el mod nunca ve medio efecto si solo procesa
+            # hasta el último salto de línea.
+            with open(out_path, "a", encoding="utf-8", newline="\n") as f:
+                f.write(line + "\n")
+            count += 1
+            print(f"{now()} #{count} {describe(line)}")
+    except KeyboardInterrupt:
+        print(f"\n{count} efecto(s) escritos en {out_path}.")
+    finally:
+        stop.set()
         server.close()
 
 
@@ -348,6 +444,15 @@ def main():
     g.add_argument("--lan", action="store_true", help="escuchar también en la red local (0.0.0.0)")
     g.add_argument("--raw", action="store_true", help="mostrar además la línea JSON tal cual llega")
     g.set_defaults(func=cmd_game)
+
+    rl = sub.add_parser("relay", help="puente por archivo, para mods sin sockets (Lua, scripts de emulador…)")
+    rl.add_argument("--out", default="hiveshock_efectos.jsonl", help="archivo donde se escribe cada efecto (una línea JSON)")
+    rl.add_argument("--events", help="archivo que escribe el mod con sus eventos (una línea JSON cada uno)")
+    rl.add_argument("--fresh", action="store_true", help="vaciar el archivo de efectos al empezar")
+    rl.add_argument("--port", type=int, default=GAME_PORT)
+    rl.add_argument("--event-port", type=int, default=EVENT_PORT)
+    rl.add_argument("--lan", action="store_true", help="aceptar efectos de otros equipos (0.0.0.0)")
+    rl.set_defaults(func=cmd_relay)
 
     f = sub.add_parser("fire", help="pide a HiveShock un efecto del perfil activo")
     f.add_argument("effect", help="id del efecto (clave de effects.json)")

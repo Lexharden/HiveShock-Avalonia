@@ -5,7 +5,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 ## [Unreleased]
 
 ### Para quien hace mods y ports
-* **SDK de HiveShock, público y gratuito**, en [github.com/Lexharden/HiveShock/tree/main/sdk](https://github.com/Lexharden/HiveShock/tree/main/sdk): cómo recibir efectos en un juego, el formato de los perfiles con sus esquemas, receptores listos para copiar en C++ y C# (BepInEx, MelonLoader, Unity), una herramienta para probar sin directo y una guía para hacerlo con IA.
+* **SDK de HiveShock, público y gratuito**, en [github.com/Lexharden/HiveShock/tree/main/sdk](https://github.com/Lexharden/HiveShock/tree/main/sdk): para que cualquiera haga su juego compatible, sepa programar o no.
+  * **Diez guías** por nivel: conceptos básicos, elegir camino, por qué es más fácil un port con decomp que un recomp, ports, recomps, mods de PC paso a paso (Unity con BepInEx o MelonLoader, Unreal con UE4SS, emuladores, Godot, JavaScript), diseñar buenos efectos, hacerlo con IA, probar y solucionar problemas, y publicar.
+  * El protocolo y el formato de los perfiles con sus esquemas JSON.
+  * Receptores listos para copiar en C++, C# y Lua.
+  * Una herramienta para probar sin directo, revisar perfiles y hacer de puente para los mods que no pueden abrir conexiones (Lua de UE4SS o de emuladores).
 * La carpeta `profiles/` de la página de descargas incluye ahora también los `gifts.json` de ejemplo de cada juego.
 
 ### Arreglos
