@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Lexharden/HiveShock/main/sdk/schemas/effects.schema.json",
+  "title": "HiveShock effects.json",
+  "description": "Efectos de un juego. Cada clave es el id del efecto; cada valor, el mensaje que recibe el juego (sin las claves que empiezan por _). Ver sdk/PROTOCOL.md.",
+  "type": "object",
+  "propertyNames": { "minLength": 1 },
+  "patternProperties": {
+    "^_": { "description": "Comentario o metadato: no es un efecto." },
+    "^[^_]": { "$ref": "#/$defs/effect" }
+  },
+  "$defs": {
+    "effect": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "description": "Qué debe hacer el juego." },
+        "user": { "not": {}, "description": "Reservado: HiveShock lo rellena con el nombre del espectador." },
+        "_params": {
+          "type": "object",
+          "description": "Campos que el streamer puede ajustar. No se envía al juego.",
+          "additionalProperties": { "$ref": "#/$defs/param" }
+        }
+      },
+      "patternProperties": {
+        "^_": {},
+        "^[^_]": { "type": ["number", "string", "boolean"] }
+      }
+    },
+    "param": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "description": "Nombre visible del parámetro, en español." },
+        "unit": { "type": "string", "default": "raw", "examples": ["raw", "seconds", "hearts"] },
+        "scale": { "type": "number", "exclusiveMinimum": 0, "default": 1, "description": "Valor en el juego = valor en la app × scale." },
+        "min": { "type": "number", "default": 0 },
+        "max": { "type": "number", "default": 100 },
+        "step": { "type": "number", "exclusiveMinimum": 0, "default": 1 }
+      }
+    }
+  }
+}

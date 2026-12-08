@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Lexharden/HiveShock/main/sdk/schemas/profile.schema.json",
+  "title": "HiveShock profile.json",
+  "description": "Metadatos de un perfil de juego de HiveShock: nombre, puertos y textos. Ver sdk/PROFILES.md.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Identificador único del perfil. Si falta, se usa el nombre de la carpeta."
+    },
+    "displayName": { "type": "string", "minLength": 1, "description": "Nombre visible. Lo que va entre paréntesis (el port) se oculta donde no cabe." },
+    "description": { "type": "string", "description": "Una línea: cómo se activa HiveShock en el juego." },
+    "gameHost": { "type": "string", "default": "127.0.0.1" },
+    "gamePort": { "$ref": "#/$defs/port", "default": 43000, "description": "Puerto donde el juego recibe efectos." },
+    "testPort": { "$ref": "#/$defs/port", "default": 43001, "description": "Puerto de pruebas de HiveShock." },
+    "crowdControlPort": { "$ref": "#/$defs/port", "deprecated": true, "description": "Nombre antiguo de testPort." },
+    "eventPort": { "$ref": "#/$defs/port", "default": 43002, "description": "Puerto donde HiveShock recibe eventos del juego." },
+    "protocol": { "const": "json-line", "default": "json-line", "description": "Protocolo v0 (sdk/PROTOCOL.md)." },
+    "supportsDeathEvents": { "type": "boolean", "default": true },
+    "supportsDeleteSave": { "type": "boolean", "default": false },
+    "supportsRescue": { "type": "boolean", "default": false },
+    "labels": {
+      "type": "object",
+      "description": "Nombre visible de cada efecto, por id o por action. Forma recomendada: 'Categoría — Nombre', en español.",
+      "additionalProperties": { "type": "string" }
+    },
+    "enemyEffects": { "$ref": "#/$defs/idList", "description": "Efectos que crean enemigos: salen primero en las listas." },
+    "singletonEffects": { "$ref": "#/$defs/idList", "description": "Efectos que se lanzan una sola vez aunque llegue un combo." },
+    "helpNotes": { "type": "string", "description": "Ayuda larga para el streamer." },
+    "window": { "type": ["object", "null"], "description": "Ventana del juego para las macros de teclas (la rellena la app)." }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "idList": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+  }
+}

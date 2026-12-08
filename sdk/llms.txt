@@ -1,0 +1,157 @@
+# HiveShock SDK — guía para asistentes de IA
+
+> Instrucciones para una IA que va a integrar HiveShock en un juego, port o mod. Es autosuficiente: no hace falta
+> leer nada más. Detalle completo: PROTOCOL.md y PROFILES.md en https://github.com/Lexharden/HiveShock/tree/main/sdk
+
+## Qué es HiveShock
+
+Una app de escritorio (Windows, macOS, Linux; también Android) que recibe regalos, likes, follows, comandos de chat,
+bits y recompensas de TikTok Live y Twitch, los convierte en **efectos** según las reglas del streamer y se los
+manda al juego. HiveShock ya resuelve: conexión a TikTok/Twitch, reglas, combos, colas, reintentos, overlays de OBS
+y moderación. **El juego no habla con TikTok ni con Twitch.** Solo recibe efectos.
+
+## Tu tarea al integrar
+
+1. Añadir al juego un receptor TCP de efectos (puerto 43000) que los encole y los aplique en el hilo del juego.
+2. Implementar cada efecto pedido, con validación y topes.
+3. (Opcional) Mandar eventos a HiveShock (puerto 43002), sobre todo `player_death`.
+4. Crear la carpeta de perfil: `profile.json`, `effects.json`, `gifts.json`.
+5. Explicar al usuario cómo probarlo (sección «Pruebas»).
+
+No inventes funciones de HiveShock que no estén aquí: no hay handshake, ni confirmaciones, ni API HTTP, ni
+autenticación, ni descubrimiento de efectos. Todo eso es de una versión futura.
+
+## Protocolo de efectos (HiveShock → juego)
+
+- El juego escucha TCP en `127.0.0.1:43000` (opción para `0.0.0.0` si el jugador quiere efectos desde otro equipo
+  o el móvil; desactivada por defecto).
+- Por cada efecto, HiveShock **se conecta, escribe una línea JSON UTF-8 terminada en `\n` y cierra**. No espera
+  respuesta. Envía de uno en uno, en orden, con ≥300 ms entre efectos. Si no conecta, reintenta hasta 10 min.
+- El mensaje es la entrada de `effects.json` sin las claves que empiezan por `_`, más `user` (nombre del
+  espectador, puede faltar). Ejemplo: `{"action":"heal","value":48,"user":"Ana"}`.
+- `action` (string) decide el efecto. Los demás campos son números, strings o booleanos definidos por el perfil.
+- Todo lo no ASCII llega escapado (`"José 🐝"`): usa un parser JSON real o decodifica `\uXXXX`
+  con pares sustitutos.
+- Ignora campos desconocidos. Un `action` desconocido se ignora (opcional: evento `effect_rejected`).
+- HiveShock puede reenviar al abrirse efectos que no llegaron en la sesión anterior.
+
+## Arquitectura obligatoria en el juego
+
+```
+hilo de red:   accept → leer hasta '\n' o cierre (timeout 2 s, máx. 64 KB) → parsear → encolar (lock) → cerrar
+hilo del juego, cada frame:
+    si el jugador puede recibir efectos (no en menú, carga, cinemática, pausa, muerte):
+        sacar efectos de la cola y aplicarlos
+    si no: dejarlos en la cola
+```
+
+- Nunca bloquees el hilo del juego con la red. Nunca toques el estado del juego desde el hilo de red.
+- Encola en vez de descartar. Tope de cola (p. ej. 1000) y caducidad larga (p. ej. 12 h).
+- Topes de seguridad: enemigos vivos, duración acumulada de efectos temporales, valores min/max.
+- Efectos temporales (`duration` en segundos): si llega otro igual, suma o reinicia el tiempo; no apiles infinito.
+- Muestra un aviso en pantalla: `«Ana: +3 corazones»`. El nombre puede tener caracteres que la fuente del juego no
+  tiene: sustitúyelos.
+- Interruptor en el juego para activar HiveShock (apagado = no abrir el puerto) y otro para categorías peligrosas
+  (`delete_save`, `insta_kill`).
+- Si el puerto está ocupado, no crashees: avisa («¿otro juego con HiveShock abierto?») y sigue sin HiveShock.
+
+Receptores listos para copiar (MIT, sin dependencias):
+- C++17: `sdk/examples/cpp/hiveshock.hpp` → `hiveshock::Listener hive; hive.start(); while (hive.poll(fx)) {...}`
+  con `fx.action()`, `fx.user()`, `fx.number("value", 1)`, `fx.string(...)`, `fx.boolean(...)`, `fx.raw`,
+  `hive.send_event("player_death")`, `hive.send_event("x", {{"k", 1}})`, `hive.clear()`, `hive.stop()`.
+- C# (net4.x / netstandard2.0, C# 7.3; BepInEx, MelonLoader, Unity): `sdk/examples/csharp/HiveShockListener.cs` →
+  `var hive = new HiveShockListener(); hive.Start(); HiveShockEffect fx; while (hive.TryDequeue(out fx)) {...}` con
+  `fx.Action`, `fx.User`, `fx.GetNumber("value", 1)`, `fx.GetString(...)`, `fx.GetBool(...)`, `fx.Raw`,
+  `hive.SendEvent("player_death")`, `hive.SendEvent("x", "k", 1)`, `hive.Clear()`, `hive.Dispose()`.
+- Otros lenguajes (Lua/UE4SS, Python, Rust, Godot…): implementa lo mismo con sockets TCP del lenguaje.
+
+## Eventos (juego → HiveShock, opcional)
+
+Conecta a `127.0.0.1:43002` y escribe líneas JSON con `event`. Puede ser una conexión persistente. Si falla,
+reintenta en segundo plano y descarta eventos de más de ~15 s. Nunca bloquees el juego.
+
+| event | campos | efecto en HiveShock |
+| --- | --- | --- |
+| `player_death` | — | +1 al contador de muertes (si `supportsDeathEvents`) |
+| `deaths_reset` | — | contador a 0 |
+| `save_deleted` | — | contador a 0 y aviso |
+| `spawn_queue` | `pending`, `active`, `load`, `max` (enteros) | muestra la cola de enemigos; mándalo solo al cambiar |
+| `spawn_waiting` | `action`, `user` | anota que el enemigo espera a una sala donde exista |
+| `spawn_failed` | `action`, `user`, `reason` | anota el fallo (`no_space`, `not_resident`, `expired`…) |
+| `spawn_rejected` | `action`, `user` | anota que la cola del juego estaba llena |
+
+Otros eventos se ignoran sin error.
+
+## Perfil (carpeta `<id>/` con 3 archivos obligatorios)
+
+`profile.json`:
+```json
+{
+  "id": "mi-juego",
+  "displayName": "Mi Juego (Mi Port)",
+  "description": "Activa HiveShock en Opciones → HiveShock.",
+  "gamePort": 43000, "testPort": 43001, "eventPort": 43002,
+  "protocol": "json-line",
+  "supportsDeathEvents": true,
+  "enemyEffects": ["spawn_goblin"],
+  "singletonEffects": ["delete_save"],
+  "labels": { "heal": "Ayuda — Curar", "freeze": "Caos — Congelar", "spawn_goblin": "Enemigo — Goblin" },
+  "helpNotes": "Ayuda larga para el streamer: requisitos, límites, qué pasa en cinemáticas."
+}
+```
+- `id`: minúsculas, números y guiones; no uses el de un perfil oficial.
+- `labels`: por id o por `action`, en español, forma `Categoría — Nombre` (Ayuda, Ataque, Caos, Enemigo, Objetos…).
+- `enemyEffects`: ids que crean enemigos. `singletonEffects`: ids que solo se lanzan una vez por combo.
+
+`effects.json` (clave = id del efecto; valor = mensaje al juego):
+```json
+{
+  "heal": {
+    "action": "heal", "value": 16,
+    "_params": { "value": { "label": "Corazones", "unit": "hearts", "scale": 16, "min": 1, "max": 20, "step": 1 } }
+  },
+  "freeze": {
+    "action": "freeze", "duration": 5,
+    "_params": { "duration": { "label": "Segundos", "unit": "seconds", "min": 1, "max": 30, "step": 1 } }
+  },
+  "spawn_goblin": { "action": "spawn", "enemy": "goblin" }
+}
+```
+- Siempre `action`. Nunca `user` (lo pone HiveShock). Valores: número, string o booleano.
+- `_params` (no se envía) deja al streamer ajustar campos numéricos: valor en juego = valor en la app × `scale`;
+  `min`/`max`/`step` en unidades de la app. El campo debe existir con un valor por defecto dentro del rango.
+- Varios ids pueden compartir `action` con distintos valores.
+- Ids en `snake_case` inglés. Reutiliza: `heal`, `full_heal`, `damage`, `insta_kill`, `invincible`, `extra_life`,
+  `give_item`, `invert`, `drunk`, `shake`, `blackout`, `hide_hud`, `freeze`, `slow`, `fast`, `spawn_<enemigo>`,
+  `clear_queue` (vacía la cola del juego), `delete_save`.
+
+`gifts.json` (reglas de ejemplo; el streamer las cambia):
+```json
+{
+  "gifts": [
+    { "gift": "Rose", "id": "5655", "effect": "heal", "what": "Curar" },
+    { "gift": "Finger Heart", "id": "5827", "effect": "freeze", "what": "Congelar 5 s" }
+  ],
+  "giftsByDiamonds": [ { "min": 1, "max": 9, "effect": "heal" }, { "min": 10, "effect": "spawn_goblin" } ],
+  "likes": { "every": 0, "effect": "heal" },
+  "follow": { "effect": "heal" },
+  "share": { "effect": "heal" },
+  "chat": { "enabled": false, "prefix": "!", "cooldownSec": 30, "globalGapSec": 2, "commands": {} },
+  "unmappedGifts": "ignore"
+}
+```
+Todo `effect` debe existir en `effects.json`. Usa solo los ids de regalo de este ejemplo o deja solo `gift`
+(nombre); no inventes ids numéricos.
+
+Esquemas JSON: `sdk/schemas/{profile,effects,gifts}.schema.json`.
+
+## Pruebas (díselo al usuario)
+
+1. Revisar el perfil: `python3 sdk/tools/hiveshock.py check ruta/mi-juego`.
+2. Instalar la carpeta en `%LOCALAPPDATA%\HiveShock\profiles\` (Windows), `~/Library/Application Support/HiveShock/profiles/`
+   (macOS) o `~/.local/share/HiveShock/profiles/` (Linux) y reiniciar HiveShock.
+3. En HiveShock: Inicio → elegir el juego → modo «Pruebas» → «Probar sin conexión». Lanzar cada efecto desde la app
+   o con `python3 sdk/tools/hiveshock.py fire <id> --user Ana`.
+4. Sin el juego: `python3 sdk/tools/hiveshock.py game` imprime lo que manda HiveShock.
+   Sin HiveShock: `python3 sdk/tools/hiveshock.py event player_death` imita al juego.
+5. Probar con muchos efectos seguidos y durante cinemáticas, menús y cargas antes de usarlo en directo.
