@@ -262,7 +262,7 @@ jobs:
 
       # La web (hive-web) cuenta los efectos de cada juego con estos archivos; no puede leerlos de este repo (privado).
       # Solo al publicar un tag: los borradores de prueba no los tocan.
-      - name: Perfiles y SDK (repo de descargas)
+      - name: Perfiles (repo de descargas)
         if: ${{ github.ref_type == 'tag' }}
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}

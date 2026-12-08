@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Copia al repo de descargas lo que es público:
-#   profiles/  los perfiles de config/profiles/* (profile.json, effects.json, gifts.json). La web los lee de ahí
-#              (número de efectos de cada juego) y el SDK los usa de ejemplo. Son los mismos archivos de cada zip.
-#   sdk/       el SDK (protocolo, esquemas, herramienta y ejemplos), tal cual está en sdk/ de este repo.
-# No copia código de la app: el repo del código es privado.
+# Copia los perfiles de config/profiles/* (profile.json, effects.json, gifts.json) a profiles/ del repo de descargas.
+# La web los lee de ahí (número de efectos de cada juego) y el SDK los usa de ejemplo. Son los mismos archivos de cada
+# zip. El SDK vive solo en ese repo público (carpeta sdk/): este script no lo toca.
 #
 #   ./scripts/sync-public-profiles.sh <owner/repo> [versión]
 #
@@ -27,19 +25,15 @@ for dir in "${ROOT}"/config/profiles/*/; do
   cp "${dir}profile.json" "${dir}effects.json" "${dir}gifts.json" "${WORK}/repo/profiles/${name}/"
 done
 
-rm -rf "${WORK}/repo/sdk"
-cp -R "${ROOT}/sdk" "${WORK}/repo/sdk"
-find "${WORK}/repo/sdk" \( -name '__pycache__' -o -name '*.pyc' \) -prune -exec rm -rf {} +
-
 cd "${WORK}/repo"
-git add -A profiles sdk
+git add -A profiles
 if git diff --cached --quiet; then
-  echo "Perfiles y SDK sin cambios en ${REPO}."
+  echo "Perfiles sin cambios en ${REPO}."
   exit 0
 fi
 
 git -c user.name="${GIT_AUTHOR_NAME:-github-actions[bot]}" \
     -c user.email="${GIT_AUTHOR_EMAIL:-41898282+github-actions[bot]@users.noreply.github.com}" \
-    commit --quiet -m "Perfiles y SDK${VER:+ de HiveShock ${VER}}"
+    commit --quiet -m "Perfiles${VER:+ de HiveShock ${VER}}"
 git push --quiet origin HEAD
-echo "Perfiles y SDK actualizados en ${REPO}."
+echo "Perfiles actualizados en ${REPO}."

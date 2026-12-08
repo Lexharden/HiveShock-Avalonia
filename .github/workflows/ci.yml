@@ -42,53 +42,29 @@ jobs:
       - name: Test
         run: dotnet test HiveShock.Tests/HiveShock.Tests.csproj -c Release
 
-  sdk:
-    # Lo que se publica en sdk/ del repo de descargas: que los perfiles cumplan los esquemas y que los ejemplos compilen.
-    name: SDK y perfiles
+  profiles:
+    # Los perfiles deben cumplir el formato del SDK antes de publicarse. El SDK vive solo en el repo público
+    # Lexharden/HiveShock (carpeta sdk/), que tiene su propio CI para los ejemplos; aquí solo se usa su herramienta.
+    name: Perfiles (SDK)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@v6
         with:
-          global-json-file: global.json
+          repository: Lexharden/HiveShock
+          path: public
+          sparse-checkout: sdk
 
-      - name: Perfiles (hiveshock.py check + esquemas)
+      - name: hiveshock.py check + esquemas
         run: |
           python3 -m venv "${RUNNER_TEMP}/venv"
           "${RUNNER_TEMP}/venv/bin/pip" install --quiet jsonschema
           for dir in config/profiles/*/; do
             echo "::group::${dir}"
-            "${RUNNER_TEMP}/venv/bin/python" sdk/tools/hiveshock.py check "${dir}"
+            "${RUNNER_TEMP}/venv/bin/python" public/sdk/tools/hiveshock.py check "${dir}"
             echo "::endgroup::"
           done
-
-      - name: Ejemplo C++ (g++ y clang++, C++17)
-        working-directory: sdk/examples/cpp
-        run: |
-          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread example.cpp -o "${RUNNER_TEMP}/example-gcc"
-          clang++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -pthread example.cpp -o "${RUNNER_TEMP}/example-clang"
-
-      - name: Ejemplo Lua (Lua 5.4 y LuaJIT)
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4 luajit > /dev/null
-          lua5.4 sdk/examples/lua/test_hiveshock_file.lua
-          luajit sdk/examples/lua/test_hiveshock_file.lua
-
-      - name: Ejemplo C# (netstandard2.0, C# 7.3, como BepInEx/Unity)
-        run: |
-          mkdir -p "${RUNNER_TEMP}/cs"
-          cat > "${RUNNER_TEMP}/cs/check.csproj" <<EOF
-          <Project Sdk="Microsoft.NET.Sdk">
-            <PropertyGroup>
-              <TargetFramework>netstandard2.0</TargetFramework>
-              <LangVersion>7.3</LangVersion>
-              <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-            </PropertyGroup>
-            <ItemGroup><Compile Include="${GITHUB_WORKSPACE}/sdk/examples/csharp/HiveShockListener.cs" /></ItemGroup>
-          </Project>
-          EOF
-          dotnet build "${RUNNER_TEMP}/cs/check.csproj" -nologo
 
   android:
     name: Build (Android)
