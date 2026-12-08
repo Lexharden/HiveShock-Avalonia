@@ -7,8 +7,7 @@
     "deal_damage": true,
     "_params": {
       "strength": { "label": "Fuerza", "min": 0.5, "max": 14, "step": 0.5 },
-      "damage": { "label": "Daño", "unit": "hearts", "scale": 4, "min": 0, "max": 4, "step": 0.25 },
-      "deal_damage": { "label": "Hacer daño", "type": "bool" }
+      "damage": { "label": "Daño", "unit": "hearts", "scale": 4, "min": 0, "max": 4, "step": 0.25 }
     }
   },
   "explode": { "action": "explode", "strength": 7, "damage": 2 },
