@@ -1,4 +1,5 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -6,9 +7,9 @@
              x:DataType="vm:UpdatesViewModel">
     <DockPanel MaxWidth="1080" HorizontalAlignment="Stretch">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16" Spacing="2">
-            <TextBlock Classes="h1" Text="Actualizaciones" />
+            <TextBlock Classes="h1" Text="{i18n:Tr common.actualizaciones}" />
             <TextBlock Classes="caption"
-                       Text="HiveShock te avisa cuando hay una versión nueva y solo la instala cuando tú lo decides. Tus perfiles, regalos, metas y credenciales no se tocan." />
+                       Text="{i18n:Tr updates.hiveshock_te_avisa_cuando_hay}" />
         </StackPanel>
 
         <!-- Estado + ajustes -->
@@ -38,10 +39,10 @@
                                     IsEnabled="{Binding !IsBusy}">
                                 <StackPanel Classes="btnContent">
                                     <ctl:Icon Data="{StaticResource Icon.Refresh}" />
-                                    <TextBlock Text="Buscar actualizaciones" />
+                                    <TextBlock Text="{i18n:Tr updates.buscar_actualizaciones}" />
                                 </StackPanel>
                             </Button>
-                            <Button Classes="ghost" Content="Omitir esta versión"
+                            <Button Classes="ghost" Content="{i18n:Tr updates.omitir_esta_version}"
                                     Command="{Binding SkipLatestCommand}" IsVisible="{Binding HasUpdate}" />
                         </StackPanel>
                     </StackPanel>
@@ -50,13 +51,13 @@
 
             <Border Grid.Column="2" Classes="section">
                 <StackPanel Spacing="10">
-                    <TextBlock Classes="h2" Text="Ajustes" />
+                    <TextBlock Classes="h2" Text="{i18n:Tr updates.ajustes}" />
                     <CheckBox IsChecked="{Binding CheckOnStart}"
-                              Content="Buscar al abrir y cada pocas horas" />
+                              Content="{i18n:Tr updates.buscar_al_abrir_y_cada}" />
                     <CheckBox IsChecked="{Binding IncludePrereleases}"
-                              Content="Recibir versiones beta (antes que nadie, pueden tener fallos)" />
+                              Content="{i18n:Tr updates.recibir_versiones_beta_antes_que}" />
                     <TextBlock Classes="caption"
-                               Text="No se descarga nada por su cuenta. Al instalar, la versión se verifica y, si no arranca bien, se restaura la anterior." />
+                               Text="{i18n:Tr updates.no_se_descarga_nada_por}" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -65,7 +66,7 @@
         <Border Classes="panel">
             <DockPanel>
                 <Border DockPanel.Dock="Top" Classes="paneHeader">
-                    <TextBlock Classes="h2" Text="Versiones publicadas" VerticalAlignment="Center" />
+                    <TextBlock Classes="h2" Text="{i18n:Tr updates.versiones_publicadas}" VerticalAlignment="Center" />
                 </Border>
                 <Panel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -88,7 +89,7 @@
                                                         <TextBlock Text="{Binding Badge}" />
                                                     </Border>
                                                     <Border Classes="pill" IsVisible="{Binding IsPrerelease}">
-                                                        <TextBlock Text="beta" />
+                                                        <TextBlock Text="{i18n:Tr updates.beta}" />
                                                     </Border>
                                                     <TextBlock Text="{Binding DateText}" Classes="caption" VerticalAlignment="Center" />
                                                 </StackPanel>
@@ -99,7 +100,7 @@
                                                 <Button Classes="ghost" Padding="0,2" HorizontalAlignment="Left"
                                                         IsVisible="{Binding HasNotes}" CommandParameter="{Binding}"
                                                         Command="{Binding $parent[UserControl].((vm:UpdatesViewModel)DataContext).ShowNotesCommand}">
-                                                    <TextBlock Text="Ver notas completas" FontSize="12"
+                                                    <TextBlock Text="{i18n:Tr updates.ver_notas_completas}" FontSize="12"
                                                                Foreground="{DynamicResource AccentTextBrush}" />
                                                 </Button>
                                             </StackPanel>
@@ -111,8 +112,8 @@
                     </ScrollViewer>
                     <StackPanel Classes="empty" IsVisible="{Binding !HasRows}">
                         <ctl:Icon Data="{StaticResource Icon.Download}" />
-                        <TextBlock Classes="h2" Text="Todavía no hay lista" />
-                        <TextBlock Classes="caption" Text="Pulsa «Buscar actualizaciones» para ver las versiones publicadas." />
+                        <TextBlock Classes="h2" Text="{i18n:Tr updates.todavia_no_hay_lista}" />
+                        <TextBlock Classes="caption" Text="{i18n:Tr updates.pulsa_buscar_actualizaciones_para_ver}" />
                     </StackPanel>
                 </Panel>
             </DockPanel>

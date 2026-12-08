@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -24,7 +25,7 @@ public sealed partial class DiagnosticViewModel : ViewModelBase
     public IReadOnlyList<string> CategoryOptions { get; } =
         ["Todos", "Gift", "Chat", "Like", "Follow", "Share", "Join", "Barrage", "System", "Unknown"];
 
-    public string PauseLabel => IsPaused ? "Reanudar" : "Pausar";
+    public string PauseLabel => IsPaused ? Loc.T("diagnostic.resume") : Loc.T("diagnostic.pause");
 
     partial void OnIsPausedChanged(bool value) => OnPropertyChanged(nameof(PauseLabel));
 
@@ -65,7 +66,7 @@ public sealed partial class DiagnosticViewModel : ViewModelBase
         var byCategory = all.GroupBy(e => e.Category).OrderByDescending(g => g.Count());
         foreach (var g in byCategory)
             sb.Append($"{g.Key}: {g.Count()}  ");
-        if (dropped > 0) sb.Append($"(+{dropped} descartados)");
+        if (dropped > 0) sb.Append(Loc.T("diagnostic.dropped", dropped));
         StatsText = sb.ToString().Trim();
     }
 
@@ -106,11 +107,11 @@ public sealed partial class DiagnosticViewModel : ViewModelBase
                 string.IsNullOrWhiteSpace(desktop) ? AppContext.BaseDirectory : desktop,
                 $"HiveShock-diagnostico-{DateTime.Now:yyyyMMdd-HHmmss}.tsv");
             File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
-            StatsText = $"Exportado con éxito: {Path.GetFileName(path)}";
+            StatsText = Loc.T("diagnostic.exported", Path.GetFileName(path));
         }
         catch (Exception ex)
         {
-            StatsText = $"Error exportando: {ex.Message}";
+            StatsText = Loc.T("diagnostic.export_failed", ex.Message);
         }
     }
 #else

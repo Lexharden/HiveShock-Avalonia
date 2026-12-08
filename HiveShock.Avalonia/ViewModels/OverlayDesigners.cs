@@ -4,6 +4,7 @@ using HiveShock.Avalonia.Services;
 using HiveShock.Hosting;
 using HiveShock.Live;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -11,7 +12,7 @@ namespace HiveShock.Avalonia.ViewModels;
 /// Base de los diseñadores de overlay: carga sin disparar guardados, guarda en preferencias y avisa a web y ventanas.
 /// Cada propiedad o grupo que cambia llama a <see cref="Persist"/>.
 /// </summary>
-public abstract partial class OverlayDesignerBase : ObservableObject
+public abstract partial class OverlayDesignerBase : ViewModelBase
 {
     protected readonly MainViewModel Shell;
     protected bool Loading;
@@ -25,6 +26,13 @@ public abstract partial class OverlayDesignerBase : ObservableObject
 
     /// <summary>Opacidad del overlay y de su fondo (mismo bloque en todos los diseñadores).</summary>
     public OpacitySettings Transparency { get; } = new();
+
+    /// <summary>Cambió el idioma: resumen y vista previa (datos de muestra) en el nuevo.</summary>
+    public override void OnLanguageChanged()
+    {
+        RefreshPreview();
+        base.OnLanguageChanged();
+    }
 
     /// <summary>Carga la opacidad guardada; el fondo propio parte de la opacidad general.</summary>
     protected void LoadTransparency(double opacity, double background) =>
@@ -95,24 +103,24 @@ public sealed partial class CounterDesignerViewModel : OverlayDesignerBase
     public CounterDesignerViewModel(MainViewModel shell) : base(shell)
     {
         Style = Watch(new ChoiceGroup(CounterDesign.StyleCard)
-            .Add("Tarjeta", CounterDesign.StyleCard, "Título y número grande")
-            .Add("Píldora", CounterDesign.StyleBadge, "Compacto, en horizontal")
-            .Add("Solo número", CounterDesign.StyleMinimal, "Sin fondo, con contorno"));
+            .Add("choice.tarjeta", CounterDesign.StyleCard, "choice_tip.titulo_y_numero_grande")
+            .Add("choice.pildora", CounterDesign.StyleBadge, "choice_tip.compacto_en_horizontal")
+            .Add("choice.solo_numero", CounterDesign.StyleMinimal, "choice_tip.sin_fondo_con_contorno"));
         Icon = Watch(new ChoiceGroup(CounterDesign.IconAuto)
-            .Add("Automático", CounterDesign.IconAuto, "Corazón con vidas, calavera con muertes")
-            .Add("Corazón", CounterDesign.IconHeart)
-            .Add("Calavera", CounterDesign.IconSkull)
-            .Add("Estrella", CounterDesign.IconStar)
-            .Add("Ninguno", CounterDesign.IconNone));
+            .Add("choice.automatico", CounterDesign.IconAuto, "choice_tip.corazon_con_vidas_calavera_con")
+            .Add("choice.corazon", CounterDesign.IconHeart)
+            .Add("choice.calavera", CounterDesign.IconSkull)
+            .Add("choice.estrella", CounterDesign.IconStar)
+            .Add("choice.ninguno", CounterDesign.IconNone));
         TitlePosition = Watch(new ChoiceGroup(CounterDesign.TitleTop)
-            .Add("Arriba", CounterDesign.TitleTop)
-            .Add("Abajo", CounterDesign.TitleBottom)
-            .Add("Oculto", CounterDesign.TitleHidden));
+            .Add("choice.arriba", CounterDesign.TitleTop)
+            .Add("choice.abajo", CounterDesign.TitleBottom)
+            .Add("choice.oculto", CounterDesign.TitleHidden));
         Change = Watch(new ChoiceGroup(CounterDesign.ChangePop)
-            .Add("Latido", CounterDesign.ChangePop)
-            .Add("Rebote", CounterDesign.ChangeBounce)
-            .Add("Rodar", CounterDesign.ChangeRoll, "El número viejo sale por arriba y entra el nuevo")
-            .Add("Ninguna", CounterDesign.ChangeNone));
+            .Add("choice.latido", CounterDesign.ChangePop)
+            .Add("choice.rebote", CounterDesign.ChangeBounce)
+            .Add("choice.rodar", CounterDesign.ChangeRoll, "choice_tip.el_numero_viejo_sale_por")
+            .Add("choice.ninguna", CounterDesign.ChangeNone));
         Accent = Watch(ChoiceGroup.Accents(""));
     }
 
@@ -228,14 +236,14 @@ public sealed partial class GoalDesignerViewModel : OverlayDesignerBase
     public GoalDesignerViewModel(MainViewModel shell) : base(shell)
     {
         Style = Watch(new ChoiceGroup(GoalDesign.StyleCard)
-            .Add("Tarjeta", GoalDesign.StyleCard, "Iconos, nombre, número grande y barra")
-            .Add("Barra", GoalDesign.StyleBar, "Una fila compacta por meta")
-            .Add("Anillo", GoalDesign.StyleRing, "Anillo de progreso con el regalo dentro"));
+            .Add("choice.tarjeta", GoalDesign.StyleCard, "choice_tip.iconos_nombre_numero_grande_y")
+            .Add("choice.barra", GoalDesign.StyleBar, "choice_tip.una_fila_compacta_por_meta")
+            .Add("choice.anillo", GoalDesign.StyleRing, "choice_tip.anillo_de_progreso_con_el"));
         Transition = Watch(ChoiceGroup.Transitions(GiftBoard.TransitionSlide));
         Celebrate = Watch(new ChoiceGroup(GoalDesign.CelebrateConfetti)
-            .Add("Confeti", GoalDesign.CelebrateConfetti)
-            .Add("Brillo", GoalDesign.CelebrateGlow)
-            .Add("Nada", GoalDesign.CelebrateNone));
+            .Add("choice.confeti", GoalDesign.CelebrateConfetti)
+            .Add("choice.brillo", GoalDesign.CelebrateGlow)
+            .Add("choice.nada", GoalDesign.CelebrateNone));
         Accent = Watch(ChoiceGroup.Accents(""));
         Transition.Changed += () => OnPropertyChanged(nameof(HasTransition));
     }
@@ -337,10 +345,10 @@ public sealed partial class GoalDesignerViewModel : OverlayDesignerBase
         string Key(int i) => keys.Count > 0 ? keys[i % keys.Count] : "";
         return
         [
-            new GoalSnapshot { Id = "demo1", Label = "Rosas para +1 vida", Count = 3, Need = 5, Keys = [Key(0)] },
-            new GoalSnapshot { Id = "demo2", Label = "Jefe final", Count = 1, Need = 2, Keys = [Key(1)] },
-            new GoalSnapshot { Id = "demo3", Label = "Lluvia de donas", Count = 7, Need = 10, Keys = [Key(2)] },
-            new GoalSnapshot { Id = "demo4", Label = "Modo caos", Count = 0, Need = 3, Keys = [Key(3)] },
+            new GoalSnapshot { Id = "demo1", Label = Loc.T("sample.goal_roses"), Count = 3, Need = 5, Keys = [Key(0)] },
+            new GoalSnapshot { Id = "demo2", Label = Loc.T("sample.goal_boss"), Count = 1, Need = 2, Keys = [Key(1)] },
+            new GoalSnapshot { Id = "demo3", Label = Loc.T("sample.goal_donuts"), Count = 7, Need = 10, Keys = [Key(2)] },
+            new GoalSnapshot { Id = "demo4", Label = Loc.T("sample.goal_chaos"), Count = 0, Need = 3, Keys = [Key(3)] },
         ];
     }
 
@@ -352,9 +360,9 @@ public sealed partial class GoalDesignerViewModel : OverlayDesignerBase
         Preview = new GoalPreview(goals, key => Shell.Overlays.GiftLookup?.Invoke(key), d, Shell.Prefs, 1.5, NextVersion());
         var visible = d.Visible(goals).Count;
         var pages = d.PageCount(visible);
-        Summary = (sample ? "Vista previa con metas de muestra (no hay metas configuradas). " : "") +
-                  $"{visible} meta{(visible == 1 ? "" : "s")}" +
-                  (pages > 1 ? $" · {pages} páginas, cada {d.RotateSeconds:0.#} s" : "");
+        Summary = (sample ? Loc.T("goal_board.sample") + " " : "") +
+                  Loc.Instance.Plural("goal_board.count", visible) +
+                  (pages > 1 ? Loc.T("board.summary_rotate_pages", pages, d.RotateSeconds) : "");
     }
 
     /// <summary>Las metas de verdad cambiaron (progreso o edición).</summary>
@@ -422,18 +430,18 @@ public sealed partial class AlertDesignerViewModel : OverlayDesignerBase
     public AlertDesignerViewModel(MainViewModel shell) : base(shell)
     {
         Position = Watch(new ChoiceGroup(AlertDesign.PositionTop)
-            .Add("Arriba", AlertDesign.PositionTop)
-            .Add("Centro", AlertDesign.PositionCenter)
-            .Add("Abajo", AlertDesign.PositionBottom));
+            .Add("choice.arriba", AlertDesign.PositionTop)
+            .Add("choice.centro", AlertDesign.PositionCenter)
+            .Add("choice.abajo", AlertDesign.PositionBottom));
         Style = Watch(new ChoiceGroup(AlertDesign.StyleBanner)
-            .Add("Banner", AlertDesign.StyleBanner, "Imagen a la izquierda y texto al lado")
-            .Add("Tarjeta", AlertDesign.StyleCard, "Imagen grande arriba")
-            .Add("Mínima", AlertDesign.StyleMinimal, "Una píldora de texto"));
+            .Add("choice.banner", AlertDesign.StyleBanner, "choice_tip.imagen_a_la_izquierda_y")
+            .Add("choice.tarjeta", AlertDesign.StyleCard, "choice_tip.imagen_grande_arriba")
+            .Add("choice.minima", AlertDesign.StyleMinimal, "choice_tip.una_pildora_de_texto"));
         Enter = Watch(new ChoiceGroup(AlertDesign.EnterDrop)
-            .Add("Caer", AlertDesign.EnterDrop)
-            .Add("Rebotar", AlertDesign.EnterPop)
-            .Add("Deslizar", AlertDesign.EnterSlide)
-            .Add("Aparecer", AlertDesign.EnterFade));
+            .Add("choice.caer", AlertDesign.EnterDrop)
+            .Add("choice.rebotar", AlertDesign.EnterPop)
+            .Add("choice.deslizar", AlertDesign.EnterSlide)
+            .Add("choice.aparecer", AlertDesign.EnterFade));
         Accent = Watch(ChoiceGroup.Accents(""));
     }
 
@@ -525,8 +533,8 @@ public sealed partial class AlertDesignerViewModel : OverlayDesignerBase
             ? gifts.OrderByDescending(g => g.Diamonds ?? 0).FirstOrDefault()
             : gifts.OrderBy(g => g.Diamonds ?? int.MaxValue).FirstOrDefault();
         AlertRequest request = kind == "follow"
-            ? AlertRequest.Create("follow", "NuevoSeguidor", "", 1, null, null)
-            : AlertRequest.Create("gift", big ? "SuperFan" : "Espectador", gift?.OverlayLabel ?? (big ? "León" : "Rosa"),
+            ? AlertRequest.Create("follow", Loc.T("sample.new_follower"), "", 1, null, null)
+            : AlertRequest.Create("gift", big ? "SuperFan" : Loc.T("sample.viewer"), gift?.OverlayLabel ?? (big ? Loc.T("sample.gift_big") : Loc.T("sample.gift")),
                 big ? 5 : 3, gift?.ResolvedImagePath, big ? Math.Max(Current().BigDiamonds, gift?.Diamonds ?? 0) : gift?.Diamonds ?? 1);
         Test = request;
         Shell.Overlays.PushAlert(request.Kind, request.User, request.Title, request.Count, request.ImagePath, request.Diamonds);

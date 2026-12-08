@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -27,7 +28,7 @@ public sealed partial class GoalsViewModel : ViewModelBase
     [ObservableProperty] private GoalRowViewModel? _selected;
 
     public IEnumerable<EffectChoice> EffectsWithNone =>
-        new EffectChoice[] { new("", "Ninguno") }.Concat(_shell.EffectChoices);
+        new EffectChoice[] { new("", Loc.T("common.none")) }.Concat(_shell.EffectChoices);
 
     public ObservableCollection<GoalRowViewModel> Rows { get; } = [];
 
@@ -124,7 +125,7 @@ public sealed partial class GoalsViewModel : ViewModelBase
                      ?? "";
         var row = new GoalRowViewModel
         {
-            Label = "Reinicio",
+            Label = Loc.T("goals.default_label"),
             NeedText = "2",
             Effect = effect,
             GiftsText = "Galaxy",
@@ -150,7 +151,7 @@ public sealed partial class GoalsViewModel : ViewModelBase
         var list = _shell.Runtime.Catalog.ListSorted();
         if (list.Count == 0)
         {
-            _shell.Dialogs.Info("Catálogo", "El catálogo está vacío. Revisa que tiktok_gifts.json esté junto al programa o conecta en «Anotar regalos» durante un live.");
+            _shell.Dialogs.Info(Loc.T("gifts.catalog_title"), Loc.T("gifts.catalog_empty"));
             return;
         }
 
@@ -179,7 +180,7 @@ public sealed partial class GoalsViewModel : ViewModelBase
     [RelayCommand]
     private void Remove() =>
         _shell.Undo.RemoveWithUndo(Rows, UndoBarViewModel.Targets(SelectedRows, Selected),
-            r => $"Meta «{r.Label}» eliminada", n => $"{n} metas eliminadas", r => Selected = r);
+            r => Loc.T("goals.goal_removed", r.Label), n => Loc.T("goals.goals_removed", n), r => Selected = r);
 
     [RelayCommand]
     private void ResetSelected()
@@ -233,7 +234,7 @@ public sealed partial class GoalsViewModel : ViewModelBase
 
             if (string.IsNullOrWhiteSpace(id))
             {
-                _shell.Dialogs.Warn("Metas", "Guarda la meta antes de probarla.");
+                _shell.Dialogs.Warn(Loc.T("goals.title"), Loc.T("goals.save_before_test"));
                 return;
             }
 
@@ -241,14 +242,14 @@ public sealed partial class GoalsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Metas", ex.Message);
+            _shell.Dialogs.Error(Loc.T("goals.title"), ex.Message);
         }
     }
 
     [RelayCommand]
     private void Save()
     {
-        _shell.Gifts.SaveManual("Metas");
+        _shell.Gifts.SaveManual(Loc.T("goals.title"));
     }
 
     private static GoalSnapshot? Match(IReadOnlyList<GoalSnapshot> snaps, GoalRowViewModel row)

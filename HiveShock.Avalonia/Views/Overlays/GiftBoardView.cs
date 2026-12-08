@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using HiveShock.Avalonia.Services;
 using HiveShock.Avalonia.Themes;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Overlays;
 
@@ -54,13 +55,12 @@ public sealed class GiftBoardView : Border
         RenderTransformOrigin = new RelativePoint(0, 0.5, RelativeUnit.Relative),
         RenderTransform = new ScaleTransform(0, 1),
     };
-    private readonly TextBlock _empty = new()
+    private readonly TextBlock _empty = new TextBlock
     {
-        Text = "Activa «En pantalla (OBS)» en un regalo de la lista.",
         TextWrapping = TextWrapping.Wrap,
         TextAlignment = TextAlignment.Center,
         MaxWidth = 320,
-    };
+    }.Tr(TextBlock.TextProperty, "gift_board.empty");
     private readonly DispatcherTimer _rotateTimer = new();
     private readonly DispatcherTimer _hitTimer = new() { Interval = TimeSpan.FromSeconds(2.6) };
 

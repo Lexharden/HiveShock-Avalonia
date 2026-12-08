@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using HiveShock.Input;
+using HiveShock.Localization;
 
 namespace HiveShock.Configuration;
 
@@ -66,7 +67,7 @@ public sealed class GameProfileInfo
     {
         if (Labels.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
         {
-            return value;
+            return GameText.Translate(value);
         }
 
         return fallback;

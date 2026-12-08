@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -52,7 +53,7 @@ public sealed partial class SessionStats : ObservableObject
 
         var value = diamonds.Value * count;
         Diamonds += value;
-        var key = string.IsNullOrWhiteSpace(viewer) ? "Alguien" : viewer.Trim();
+        var key = string.IsNullOrWhiteSpace(viewer) ? Loc.T("sample.someone") : viewer.Trim();
         _byViewer[key] = _byViewer.GetValueOrDefault(key) + value;
         Top = _byViewer
             .OrderByDescending(kv => kv.Value)

@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using HiveShock.Mobile.Services;
 using HiveShock.Mobile.ViewModels;
 using HiveShock.Mobile.Views;
 
@@ -22,6 +23,8 @@ public partial class App : Avalonia.Application
     public override void OnFrameworkInitializationCompleted()
     {
         AndroidAssetSeed.CopyIfNeeded();
+        // El idioma va antes que los ViewModels: arman textos al crearse.
+        MobileLanguage.ApplyAtStartup();
         _main ??= new MainViewModel();
 
         if (ApplicationLifetime is IActivityApplicationLifetime activity)

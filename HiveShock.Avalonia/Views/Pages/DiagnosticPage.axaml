@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:live="using:HiveShock.Live"
@@ -37,24 +38,24 @@
                                 <ctl:Icon Data="{StaticResource Icon.Play}" IsVisible="{Binding IsPaused}" />
                             </Panel>
                         </Button>
-                        <Button Classes="icon" Command="{Binding ClearCommand}" ToolTip.Tip="Borrar los eventos acumulados">
+                        <Button Classes="icon" Command="{Binding ClearCommand}" ToolTip.Tip="{i18n:Tr diagnostic.borrar_los_eventos_acumulados}">
                             <ctl:Icon Data="{StaticResource Icon.Trash}" />
                         </Button>
                         <Button Classes="secondary" Margin="4,0,0,0" Command="{Binding ExportCommand}"
-                                ToolTip.Tip="Guarda el informe completo (TSV) en el Escritorio">
+                                ToolTip.Tip="{i18n:Tr diagnostic.guarda_el_informe_completo_tsv}">
                             <StackPanel Classes="btnContent">
                                 <ctl:Icon Data="{StaticResource Icon.Upload}" />
-                                <TextBlock Text="Exportar TSV" />
+                                <TextBlock Text="{i18n:Tr diagnostic.exportar_tsv}" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                     <Grid ColumnDefinitions="Auto,*">
                         <ComboBox Grid.Column="0" Width="150" Margin="0,0,10,0"
                                   ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding FilterCategory}"
-                                  ToolTip.Tip="Filtrar por categoría" />
+                                  ToolTip.Tip="{i18n:Tr diagnostic.filtrar_por_categoria}" />
                         <TextBox Grid.Column="1" Classes="search" MaxWidth="420" HorizontalAlignment="Stretch"
                                  Text="{Binding FilterText}" ctl:Hotkey.Gesture="Ctrl+F" 
-                                 PlaceholderText="Buscar por regalo, usuario, ID, tipo (Ctrl+F)" />
+                                 PlaceholderText="{i18n:Tr diagnostic.buscar_por_regalo_usuario_id}" />
                     </Grid>
                 </DockPanel>
             </Border>
@@ -65,10 +66,10 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
                         <Border Classes="pill gold" IsVisible="{Binding IsPaused}">
-                            <TextBlock Text="EN PAUSA" />
+                            <TextBlock Text="{i18n:Tr diagnostic.en_pausa}" />
                         </Border>
                         <Border Classes="pill" IsVisible="{Binding !!DroppedCount}"
-                                ToolTip.Tip="Eventos descartados porque la lista llegó a su límite.">
+                                ToolTip.Tip="{i18n:Tr diagnostic.eventos_descartados_porque_la_lista}">
                             <TextBlock Text="{Binding DroppedCount, StringFormat='{}{0} descartados'}" />
                         </Border>
                         <Border Classes="pill">
@@ -89,10 +90,10 @@
             <Border DockPanel.Dock="Top" Padding="16,6,22,6"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
                 <Grid ColumnDefinitions="18,96,72,220,*">
-                    <TextBlock Grid.Column="1" Classes="overline" Text="HORA" />
-                    <TextBlock Grid.Column="2" Classes="overline" Text="ORIGEN" />
-                    <TextBlock Grid.Column="3" Classes="overline" Text="TIPO" />
-                    <TextBlock Grid.Column="4" Classes="overline" Text="RESUMEN" />
+                    <TextBlock Grid.Column="1" Classes="overline" Text="{i18n:Tr diagnostic.hora}" />
+                    <TextBlock Grid.Column="2" Classes="overline" Text="{i18n:Tr diagnostic.origen}" />
+                    <TextBlock Grid.Column="3" Classes="overline" Text="{i18n:Tr diagnostic.tipo}" />
+                    <TextBlock Grid.Column="4" Classes="overline" Text="{i18n:Tr diagnostic.resumen}" />
                 </Grid>
             </Border>
 
@@ -128,9 +129,9 @@
                 </ListBox>
                 <StackPanel Classes="empty" IsVisible="{Binding !Events.Count}">
                     <ctl:Icon Data="{StaticResource Icon.Bug}" />
-                    <TextBlock Classes="h2" Text="Sin eventos" />
+                    <TextBlock Classes="h2" Text="{i18n:Tr diagnostic.sin_eventos}" />
                     <TextBlock Classes="caption"
-                               Text="Conecta a un directo: aquí aparecerán los eventos de TikTok y Twitch tal como llegan." />
+                               Text="{i18n:Tr diagnostic.conecta_a_un_directo_aqui}" />
                 </StackPanel>
             </Panel>
         </DockPanel>

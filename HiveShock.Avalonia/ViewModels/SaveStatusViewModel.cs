@@ -1,6 +1,7 @@
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HiveShock.Avalonia.Services;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -87,18 +88,29 @@ public sealed partial class SaveStatusViewModel : ViewModelBase
 
     public void MarkPending() => Set(SaveState.Pending, PendingText(AutoSaveEnabled));
 
-    public void MarkSaving() => Set(SaveState.Saving, "Guardando…");
+    public void MarkSaving() => Set(SaveState.Saving, Loc.T("save.saving"));
 
     public void Clear() => Set(SaveState.Idle, "");
 
     public void MarkSaved(string what) =>
-        Set(SaveState.Saved, $"✓ {what} guardado · {DateTime.Now:HH:mm:ss}");
+        Set(SaveState.Saved, Loc.T("save.saved", what, DateTime.Now));
 
     public void MarkFailed(string reason) =>
-        Set(SaveState.Failed, $"✗ No se pudo guardar: {reason}");
+        Set(SaveState.Failed, Loc.T("save.failed", reason));
+
+    /// <summary>Cambió el idioma: el aviso de cambios pendientes (el único que dura) se rehace en el nuevo.</summary>
+    public override void OnLanguageChanged()
+    {
+        if (State == SaveState.Pending)
+        {
+            Message = PendingText(AutoSaveEnabled);
+        }
+
+        base.OnLanguageChanged();
+    }
 
     private static string PendingText(bool auto) =>
-        auto ? "Cambios detectados · guardando en un momento…" : "Cambios sin guardar";
+        auto ? Loc.T("save.pending_auto") : Loc.T("save.pending_manual");
 
     private void Set(SaveState state, string message)
     {

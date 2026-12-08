@@ -1,5 +1,6 @@
 using System.Text.Json;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 
 namespace HiveShock.Updates;
 
@@ -219,11 +220,11 @@ public sealed class UpdateService : IDisposable
         try
         {
             var asset = UpdatePlatform.SelectAsset(release, _rid)
-                        ?? throw new UpdateException("No hay paquete para tu sistema.");
+                        ?? throw new UpdateException(Loc.T("error.update_no_package"));
             var zip = Path.Combine(_paths.Downloads(release.Version), asset.Name);
             if (!File.Exists(zip))
             {
-                throw new UpdateException("Falta el archivo descargado; vuelve a descargarlo.");
+                throw new UpdateException(Loc.T("error.update_file_missing"));
             }
 
             SetState(UpdateState.Applying, "");

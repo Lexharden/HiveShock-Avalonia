@@ -252,7 +252,7 @@ public sealed class EffectDispatcher : IDisposable
 
                     if (generation != Volatile.Read(ref _generation))
                     {
-                        BridgeLog.Info($"Descartado {item.Step.EffectId} <- {user ?? "anon"} ({item.Reason}): efectos en pausa");
+                        BridgeLog.Info($"Descartado {item.Step.EffectId} <- {user ?? "anon"} ({item.Reason}): efectos en pausa", Activity.Of(Activity.DiscardedPaused));
                         return;
                     }
 
@@ -360,7 +360,7 @@ public sealed class EffectDispatcher : IDisposable
                 {
                     if (item.Generation != Volatile.Read(ref _generation))
                     {
-                        BridgeLog.Info($"Descartado {item.EffectId} <- {item.User ?? "anon"} ({item.Reason}): efectos en pausa");
+                        BridgeLog.Info($"Descartado {item.EffectId} <- {item.User ?? "anon"} ({item.Reason}): efectos en pausa", Activity.Of(Activity.DiscardedPaused));
                         _ledger?.MarkDiscarded(item.PendingId);
                         item.Tracker?.Report(false);
                         continue;
@@ -428,7 +428,7 @@ public sealed class EffectDispatcher : IDisposable
             {
                 if (item.Generation != Volatile.Read(ref _generation))
                 {
-                    BridgeLog.Info($"Descartado {item.EffectId} <- {item.User ?? "anon"} ({item.Reason}): efectos en pausa");
+                    BridgeLog.Info($"Descartado {item.EffectId} <- {item.User ?? "anon"} ({item.Reason}): efectos en pausa", Activity.Of(Activity.DiscardedPaused));
                     return false;
                 }
 
@@ -479,7 +479,7 @@ public sealed class TestServer
     {
         var listener = new TcpListener(System.Net.IPAddress.Loopback, _options.TestPort);
         listener.Start();
-        BridgeLog.Info($"Pruebas escuchando 127.0.0.1:{_options.TestPort}");
+        BridgeLog.Info($"Pruebas escuchando 127.0.0.1:{_options.TestPort}", Activity.Of(Activity.TestReady));
 
         try
         {

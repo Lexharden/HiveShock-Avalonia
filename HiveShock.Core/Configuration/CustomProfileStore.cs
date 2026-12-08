@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using HiveShock.Localization;
 
 namespace HiveShock.Configuration;
 
@@ -55,17 +56,17 @@ public static class CustomProfileStore
         var name = (displayName ?? "").Trim();
         if (name.Length == 0)
         {
-            throw new ArgumentException("Ponle un nombre al perfil.");
+            throw new ArgumentException(Loc.T("error.profile_name_missing"));
         }
 
         if (name.Length > MaxNameLength)
         {
-            throw new ArgumentException($"El nombre es demasiado largo (máximo {MaxNameLength} letras).");
+            throw new ArgumentException(Loc.T("error.profile_name_too_long", MaxNameLength));
         }
 
         if (template == ProfileTemplate.CopyOf && source == null)
         {
-            throw new ArgumentException("Falta el perfil que se quiere copiar.");
+            throw new ArgumentException(Loc.T("error.profile_copy_missing"));
         }
 
         var id = MakeId(name, takenIds, root);
@@ -117,7 +118,7 @@ public static class CustomProfileStore
     {
         if (!profile.IsCustom)
         {
-            throw new InvalidOperationException("Solo se pueden borrar los perfiles propios.");
+            throw new InvalidOperationException(Loc.T("error.profile_delete_own_only"));
         }
 
         var trash = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(ProfileStore.UserProfilesRoot))!, "profiles-deleted");

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.Versioning;
+using HiveShock.Localization;
 
 namespace HiveShock.Platform.Windows;
 
@@ -25,7 +26,7 @@ public sealed class Win32PowerControl : IPowerControl
         try
         {
             using var process = Process.Start(info)
-                                ?? throw new InvalidOperationException("No se pudo lanzar shutdown.exe.");
+                                ?? throw new InvalidOperationException(Loc.T("error.shutdown_launch"));
             if (!process.WaitForExit(10_000))
             {
                 return; // sigue ejecutándose: el reinicio ya está en marcha
@@ -35,12 +36,12 @@ public sealed class Win32PowerControl : IPowerControl
             {
                 var error = process.StandardError.ReadToEnd().Trim();
                 throw new InvalidOperationException(
-                    $"Windows rechazó el reinicio (código {process.ExitCode}){(error.Length > 0 ? ": " + error : "")}");
+                    Loc.T("error.restart_rejected", process.ExitCode, error.Length > 0 ? ": " + error : ""));
             }
         }
         catch (Win32Exception ex)
         {
-            throw new InvalidOperationException($"No se pudo ejecutar shutdown.exe: {ex.Message}", ex);
+            throw new InvalidOperationException(Loc.T("error.shutdown_run", ex.Message), ex);
         }
     }
 }

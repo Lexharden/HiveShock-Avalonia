@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -60,23 +61,23 @@
             <DockPanel Margin="0,0,0,18">
                 <Button DockPanel.Dock="Right" Classes="primary" Margin="16,0,0,0" VerticalAlignment="Center"
                         Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Tutorial.StartCommand}"
-                        ToolTip.Tip="Recorrido guiado por toda la app, paso a paso.">
+                        ToolTip.Tip="{i18n:Tr help.recorrido_guiado_por_toda_la}">
                     <StackPanel Classes="btnContent">
                         <ctl:Icon Data="{StaticResource Icon.Play}" />
-                        <TextBlock Text="Ver el tutorial" />
+                        <TextBlock Text="{i18n:Tr help.ver_el_tutorial}" />
                     </StackPanel>
                 </Button>
                 <Button DockPanel.Dock="Right" Classes="secondary" Margin="16,0,0,0" VerticalAlignment="Center"
                         Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ShowWhatsNewCommand}"
-                        ToolTip.Tip="Qué ha cambiado en esta versión.">
+                        ToolTip.Tip="{i18n:Tr common.que_ha_cambiado_en_esta}">
                     <StackPanel Classes="btnContent">
                         <ctl:Icon Data="{StaticResource Icon.Sparkle}" />
-                        <TextBlock Text="Novedades" />
+                        <TextBlock Text="{i18n:Tr common.novedades}" />
                     </StackPanel>
                 </Button>
                 <StackPanel Spacing="2">
-                    <TextBlock Classes="h1" Text="Ayuda" />
-                    <TextBlock Classes="caption" Text="HiveShock lleva lo que pasa en tu directo al juego. Cada canal se configura por separado." />
+                    <TextBlock Classes="h1" Text="{i18n:Tr common.ayuda}" />
+                    <TextBlock Classes="caption" Text="{i18n:Tr help.hiveshock_lleva_lo_que_pasa}" />
                 </StackPanel>
             </DockPanel>
 
@@ -86,27 +87,27 @@
                         <StackPanel>
                             <StackPanel Classes="cardTitle">
                                 <ctl:Icon Data="{StaticResource Icon.Play}" />
-                                <TextBlock Classes="h2" Text="Primer directo en 5 pasos" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr help.primer_directo_en_5_pasos}" />
                             </StackPanel>
                             <DockPanel Classes="step">
                                 <Border Classes="stepNum"><TextBlock Text="1" /></Border>
-                                <TextBlock Text="Abre el juego (con su mod, si lo necesita) y carga una partida." />
+                                <TextBlock Text="{i18n:Tr help.abre_el_juego_con_su}" />
                             </DockPanel>
                             <DockPanel Classes="step">
                                 <Border Classes="stepNum"><TextBlock Text="2" /></Border>
-                                <TextBlock Text="En Inicio, elige el mismo perfil (juego)." />
+                                <TextBlock Text="{i18n:Tr help.en_inicio_elige_el_mismo}" />
                             </DockPanel>
                             <DockPanel Classes="step">
                                 <Border Classes="stepNum"><TextBlock Text="3" /></Border>
-                                <TextBlock Text="En TikTok y/o Twitch, entra con tu cuenta." />
+                                <TextBlock Text="{i18n:Tr help.en_tiktok_y_o_twitch}" />
                             </DockPanel>
                             <DockPanel Classes="step">
                                 <Border Classes="stepNum"><TextBlock Text="4" /></Border>
-                                <TextBlock Text="En cada canal, asigna efectos a regalos, comandos y eventos." />
+                                <TextBlock Text="{i18n:Tr help.en_cada_canal_asigna_efectos}" />
                             </DockPanel>
                             <DockPanel Classes="step" Margin="0">
                                 <Border Classes="stepNum"><TextBlock Text="5" /></Border>
-                                <TextBlock Text="Pulsa Conectar (abajo a la izquierda, siempre visible)." />
+                                <TextBlock Text="{i18n:Tr help.pulsa_conectar_abajo_a_la}" />
                             </DockPanel>
                         </StackPanel>
                     </Border>
@@ -115,23 +116,23 @@
                         <StackPanel>
                             <StackPanel Classes="cardTitle">
                                 <ctl:Icon Data="{StaticResource Icon.Sliders}" />
-                                <TextBlock Classes="h2" Text="Modos de sesión" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr help.modos_de_sesion}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="En vivo" />
-                                <TextBlock Text="Los canales activos mandan efectos al juego." />
+                                <TextBlock Text="{i18n:Tr common.en_vivo}" />
+                                <TextBlock Text="{i18n:Tr help.los_canales_activos_mandan_efectos}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="Anotar regalos" />
-                                <TextBlock Text="Solo TikTok: añade al catálogo los regalos que llegan, sin enviar efectos al juego." />
+                                <TextBlock Text="{i18n:Tr help.anotar_regalos}" />
+                                <TextBlock Text="{i18n:Tr help.solo_tiktok_anade_al_catalogo}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="Sin conexión" />
-                                <TextBlock Text="No se conecta a TikTok ni Twitch: para probar efectos con los botones «Probar»." />
+                                <TextBlock Text="{i18n:Tr common.sin_conexion}" />
+                                <TextBlock Text="{i18n:Tr help.no_se_conecta_a_tiktok}" />
                             </StackPanel>
                             <StackPanel Classes="term" Margin="0">
-                                <TextBlock Text="Modo ensayo" />
-                                <TextBlock Text="En cualquier modo: todo funciona igual, pero no se envía ningún efecto al juego ni se pulsan teclas." />
+                                <TextBlock Text="{i18n:Tr help.modo_ensayo}" />
+                                <TextBlock Text="{i18n:Tr help.en_cualquier_modo_todo_funciona}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -140,14 +141,14 @@
                         <StackPanel>
                             <StackPanel Classes="cardTitle">
                                 <ctl:Icon Data="{StaticResource Icon.Warning}" />
-                                <TextBlock Classes="h2" Text="Si no pasa nada" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr help.si_no_pasa_nada}" />
                             </StackPanel>
                             <StackPanel Spacing="8">
-                                <TextBlock Classes="body" Text="• ¿Perfil correcto y partida cargada?" />
-                                <TextBlock Classes="body" Text="• ¿El canal está en vivo y HiveShock conectado?" />
-                                <TextBlock Classes="body" Text="• ¿Ese evento tiene un efecto guardado en su canal?" />
-                                <TextBlock Classes="body" Text="• Metas: los regalos de todos los espectadores cuentan juntos; no hace falta que uno solo haga combo. Se ven en TikTok → Metas." />
-                                <TextBlock Classes="body" Text="• Abre el panel de actividad (icono arriba a la derecha) para ver qué está llegando." />
+                                <TextBlock Classes="body" Text="{i18n:Tr help.perfil_correcto_y_partida_cargada}" />
+                                <TextBlock Classes="body" Text="{i18n:Tr help.el_canal_esta_en_vivo}" />
+                                <TextBlock Classes="body" Text="{i18n:Tr help.ese_evento_tiene_un_efecto}" />
+                                <TextBlock Classes="body" Text="{i18n:Tr help.metas_los_regalos_de_todos}" />
+                                <TextBlock Classes="body" Text="{i18n:Tr help.abre_el_panel_de_actividad}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -158,27 +159,27 @@
                         <StackPanel>
                             <StackPanel Classes="cardTitle">
                                 <ctl:Icon Data="{StaticResource Icon.PanelLeft}" />
-                                <TextBlock Classes="h2" Text="Qué hay en cada página" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr help.que_hay_en_cada_pagina}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="Inicio" />
-                                <TextBlock Text="Juego, modo de sesión, herramientas del juego y overlays para OBS." />
+                                <TextBlock Text="{i18n:Tr common.inicio}" />
+                                <TextBlock Text="{i18n:Tr help.juego_modo_de_sesion_herramientas}" />
                             </StackPanel>
                             <StackPanel Classes="term">
                                 <TextBlock Text="TikTok" />
-                                <TextBlock Text="Tu usuario, regalos, catálogo de regalos, comandos de chat, eventos (seguidores, likes, compartir) y metas." />
+                                <TextBlock Text="{i18n:Tr help.tu_usuario_regalos_catalogo_de}" />
                             </StackPanel>
                             <StackPanel Classes="term">
                                 <TextBlock Text="Twitch" />
-                                <TextBlock Text="Entrar con tu cuenta, comandos de chat, bits y seguidores." />
+                                <TextBlock Text="{i18n:Tr help.entrar_con_tu_cuenta_comandos}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="Moderación" />
-                                <TextBlock Text="Pausa de emergencia y bloqueo de espectadores que abusan." />
+                                <TextBlock Text="{i18n:Tr common.moderacion}" />
+                                <TextBlock Text="{i18n:Tr help.pausa_de_emergencia_y_bloqueo}" />
                             </StackPanel>
                             <StackPanel Classes="term" Margin="0">
-                                <TextBlock Text="Teclas" />
-                                <TextBlock Text="Macros de teclado que se usan como un efecto más." />
+                                <TextBlock Text="{i18n:Tr common.teclas}" />
+                                <TextBlock Text="{i18n:Tr help.macros_de_teclado_que_se}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -187,12 +188,12 @@
                         <StackPanel>
                             <StackPanel Classes="cardTitle">
                                 <ctl:Icon Data="{StaticResource Icon.Link}" />
-                                <TextBlock Classes="h2" Text="Cuentas" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr help.cuentas}" />
                             </StackPanel>
                             <TextBlock Classes="body" LineHeight="20"
-                                       Text="TikTok pide tu usuario (sin @). Twitch abre el navegador: autorizas y listo. Los efectos de un canal no se mezclan con los del otro. Los bits se configuran solo en Twitch; si ya habías entrado, sal y entra otra vez para autorizarlos." />
+                                       Text="{i18n:Tr help.tiktok_pide_tu_usuario_sin}" />
                             <TextBlock Classes="caption" Margin="0,10,0,0"
-                                       Text="Chat: el mismo espectador espera unos segundos entre comandos (0 = sin espera)." />
+                                       Text="{i18n:Tr help.chat_el_mismo_espectador_espera}" />
                         </StackPanel>
                     </Border>
 
@@ -200,10 +201,10 @@
                         <StackPanel>
                             <StackPanel Classes="cardTitle">
                                 <ctl:Icon Data="{StaticResource Icon.Save}" />
-                                <TextBlock Classes="h2" Text="Tus datos" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr help.tus_datos}" />
                             </StackPanel>
                             <TextBlock Classes="body" LineHeight="20"
-                                       Text="Tus perfiles, regalos, comandos y metas se conservan al actualizar HiveShock. El contador de muertes, el tema y los overlays se guardan solos en tu carpeta de usuario (con una copia junto al programa), así que siguen ahí aunque descomprimas HiveShock en otra carpeta." />
+                                       Text="{i18n:Tr help.tus_perfiles_regalos_comandos_y}" />
                         </StackPanel>
                     </Border>
 
@@ -211,30 +212,30 @@
                         <StackPanel>
                             <StackPanel Classes="cardTitle">
                                 <ctl:Icon Data="{StaticResource Icon.Keyboard}" />
-                                <TextBlock Classes="h2" Text="Atajos y segundo plano" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr help.atajos_y_segundo_plano}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="Ctrl+1…5 · F1 · Ctrl+B" />
-                                <TextBlock Text="Ir a cada página, abrir la Ayuda y plegar el menú." />
+                                <TextBlock Text="{i18n:Tr help.ctrl_1_5_f1_ctrl}" />
+                                <TextBlock Text="{i18n:Tr help.ir_a_cada_pagina_abrir}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="Ctrl+S · Ctrl+Shift+P" />
-                                <TextBlock Text="Guardar todo lo pendiente y pausa de emergencia." />
+                                <TextBlock Text="{i18n:Tr help.ctrl_s_ctrl_shift_p}" />
+                                <TextBlock Text="{i18n:Tr help.guardar_todo_lo_pendiente_y}" />
                             </StackPanel>
                             <StackPanel Classes="term">
-                                <TextBlock Text="En las listas" />
-                                <TextBlock Text="Ctrl+N crea uno nuevo y Ctrl+F busca. Supr elimina lo seleccionado (Ctrl+clic o Mayús+clic para elegir varios) y abajo aparece «Deshacer» unos segundos (también Ctrl+Z). Arrastra, o usa Alt+↑/↓, para cambiar el orden; en los efectos en cadena y los pasos de macro, desde el asa ⠿. Clic derecho para más acciones. Del catálogo, doble clic o arrastra un regalo hasta la pestaña Regalos. En Inicio, arrastra las tarjetas para ordenar los juegos." />
+                                <TextBlock Text="{i18n:Tr help.en_las_listas}" />
+                                <TextBlock Text="{i18n:Tr help.ctrl_n_crea_uno_nuevo}" />
                             </StackPanel>
                             <StackPanel Classes="term" Margin="0">
-                                <TextBlock Text="La X de la ventana" />
-                                <TextBlock Text="Deja HiveShock en la bandeja del sistema con el directo funcionando. Vuelves con su icono; para cerrar del todo, «Salir de HiveShock» en su menú. Se cambia en Preferencias." />
+                                <TextBlock Text="{i18n:Tr help.la_x_de_la_ventana}" />
+                                <TextBlock Text="{i18n:Tr help.deja_hiveshock_en_la_bandeja}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
                     <Border Classes="callout">
                         <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
-                                   Text="¿Dudas o ideas? Únete al Discord desde Acerca de." />
+                                   Text="{i18n:Tr help.dudas_o_ideas_unete_al}" />
                     </Border>
                 </StackPanel>
             </Grid>

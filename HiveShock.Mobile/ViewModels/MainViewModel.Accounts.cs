@@ -2,6 +2,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -13,7 +14,7 @@ public sealed partial class MainViewModel
     [ObservableProperty] private string _tikTokUser = "";
     [ObservableProperty] private bool _tikTokEnabled = true;
     [ObservableProperty] private bool _twitchEnabled = true;
-    [ObservableProperty] private string _twitchAccount = "Sin cuenta";
+    [ObservableProperty] private string _twitchAccount = Loc.T("mobile.ui.sin_cuenta");
     [ObservableProperty] private bool _twitchCodeVisible;
     [ObservableProperty] private string _twitchDeviceCode = "";
     [ObservableProperty] private string _twitchDeviceHint = "";
@@ -62,7 +63,7 @@ public sealed partial class MainViewModel
         {
             Runtime.SaveChannel(user);
             TikTokUser = Runtime.Options.TikTokUniqueId;
-            Toast($"Usuario de TikTok: @{TikTokUser}");
+            Toast(Loc.T("mobile.ui.tiktok_user_set", TikTokUser));
         });
     }
 
@@ -87,7 +88,7 @@ public sealed partial class MainViewModel
             await Runtime.LoginTwitchAsync(progress, ct).ConfigureAwait(true);
             TwitchCodeVisible = false;
             RefreshTwitchAccount();
-            Toast($"Twitch conectado: @{Runtime.Options.TwitchUserLogin}");
+            Toast(Loc.T("mobile.ui.twitch_connected", Runtime.Options.TwitchUserLogin));
         }
         catch (OperationCanceledException)
         {
@@ -105,7 +106,7 @@ public sealed partial class MainViewModel
     {
         Runtime.LogoutTwitch();
         RefreshTwitchAccount();
-        Toast("Sesión de Twitch cerrada.");
+        Toast(Loc.T("mobile.ui.sesion_de_twitch_cerrada"));
     }
 
     [RelayCommand]
@@ -126,7 +127,7 @@ public sealed partial class MainViewModel
         }
 
         MobileHost.CopyText(TwitchDeviceCode);
-        Toast("Código copiado.");
+        Toast(Loc.T("mobile.ui.codigo_copiado"));
     }
 
     [RelayCommand]
@@ -138,7 +139,7 @@ public sealed partial class MainViewModel
 
     private void RefreshTwitchAccount()
     {
-        TwitchAccount = HasTwitchAccount ? $"@{Runtime.Options.TwitchUserLogin}" : "Sin cuenta";
+        TwitchAccount = HasTwitchAccount ? $"@{Runtime.Options.TwitchUserLogin}" : Loc.T("mobile.ui.sin_cuenta");
         OnPropertyChanged(nameof(HasTwitchAccount));
         OnPropertyChanged(nameof(TwitchChip));
         OnPropertyChanged(nameof(NeedsSetup));

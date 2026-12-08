@@ -1,4 +1,5 @@
 using HiveShock.Platform.Windows;
+using HiveShock.Localization;
 
 namespace HiveShock.Platform;
 
@@ -20,7 +21,7 @@ public sealed class NullPowerControl : IPowerControl
     public bool IsSupported => false;
 
     public void Restart(bool force) =>
-        throw new PlatformNotSupportedException("Reiniciar el equipo desde HiveShock solo está disponible en Windows.");
+        throw new PlatformNotSupportedException(Loc.T("error.restart_windows_only"));
 }
 
 public static class PowerControlFactory

@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using HiveShock.Avalonia.ViewModels;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Controls;
 
@@ -36,7 +37,7 @@ public sealed class ColorPickerButton : StackPanel
     };
 
     private readonly Button _swatch = new() { Classes = { "swatch" }, HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly TextBlock _label = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Text = "Otro" };
+    private readonly TextBlock _label = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Text = Loc.T("color_picker.custom") };
     private readonly ColorView _picker = new()
     {
         IsAlphaEnabled = false,
@@ -49,7 +50,7 @@ public sealed class ColorPickerButton : StackPanel
         Height = 300,
     };
     private readonly TextBox _hex = new() { Width = 110, MaxLength = 7, PlaceholderText = "#RRGGBB", FontFamily = new FontFamily("Consolas, monospace") };
-    private readonly TextBlock _error = new() { FontSize = 11, Text = "Escribe un color como #EBA00A.", IsVisible = false };
+    private readonly TextBlock _error = new() { FontSize = 11, Text = Loc.T("color_picker.invalid"), IsVisible = false };
     private readonly Flyout _flyout = new() { Placement = PlacementMode.BottomEdgeAlignedLeft };
     private bool _syncing;
 
@@ -60,14 +61,14 @@ public sealed class ColorPickerButton : StackPanel
         Children.Add(_label);
         _label.Bind(TextBlock.ForegroundProperty, _label.GetResourceObservable("MutedBrush"));
         _error.Bind(TextBlock.ForegroundProperty, _error.GetResourceObservable("DangerBrush"));
-        ToolTip.SetTip(_swatch, "Elegir cualquier color (o escribir su código #RRGGBB)");
+        ToolTip.SetTip(_swatch, Loc.T("color_picker.tip"));
 
-        var apply = new Button { Content = "Aplicar", Classes = { "primary" } };
+        var apply = new Button { Content = Loc.T("common.apply"), Classes = { "primary" } };
         apply.Click += (_, _) => Apply();
-        var cancel = new Button { Content = "Cancelar", Classes = { "secondary" } };
+        var cancel = new Button { Content = Loc.T("common.cancel"), Classes = { "secondary" } };
         cancel.Click += (_, _) => _flyout.Hide();
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        row.Children.Add(new TextBlock { Text = "Código", VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new TextBlock { Text = Loc.T("color_picker.code"), VerticalAlignment = VerticalAlignment.Center });
         row.Children.Add(_hex);
         row.Children.Add(apply);
         row.Children.Add(cancel);
@@ -166,7 +167,7 @@ public sealed class ColorPickerButton : StackPanel
         var custom = hex.Length > 0 && !IsKnown(hex);
         _swatch.Background = custom ? new SolidColorBrush(global::Avalonia.Media.Color.Parse(hex)) : Rainbow;
         _swatch.Classes.Set("selected", custom);
-        _label.Text = custom ? hex : "Otro";
+        _label.Text = custom ? hex : Loc.T("color_picker.custom");
     }
 
     private bool IsKnown(string hex)

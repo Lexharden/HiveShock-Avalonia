@@ -7,6 +7,7 @@ using System.Threading.Channels;
 using HiveShock.Configuration;
 using HiveShock.Logging;
 using HiveShock.Networking;
+using HiveShock.Localization;
 
 namespace HiveShock.Live;
 
@@ -210,7 +211,7 @@ public sealed class TwitchRewardManager : ITwitchRedemptionSink, IAsyncDisposabl
             .ConfigureAwait(false);
         var reward = ReadSingle(status, json, "Twitch no creó la recompensa.");
         _manageable[reward.Id] = reward.IsPaused;
-        BridgeLog.Info($"Twitch: recompensa «{reward.Title}» creada ({reward.Cost} puntos).");
+        BridgeLog.Info($"Twitch: recompensa «{reward.Title}» creada ({reward.Cost} puntos).", Activity.Of(Activity.TwitchRewardCreated, reward.Title));
         return reward with { IsManageable = true };
     }
 
@@ -231,14 +232,14 @@ public sealed class TwitchRewardManager : ITwitchRedemptionSink, IAsyncDisposabl
     {
         if (!HasSession(out var broadcaster))
         {
-            throw new InvalidOperationException("Entra con tu cuenta de Twitch.");
+            throw new InvalidOperationException(Loc.T("error.twitch_sign_in"));
         }
 
         var (status, json) = await SendAsync(
             HttpMethod.Delete, $"{Api}?broadcaster_id={Esc(broadcaster)}&id={Esc(rewardId)}", null, ct).ConfigureAwait(false);
         if (status is not (HttpStatusCode.NoContent or HttpStatusCode.OK or HttpStatusCode.NotFound))
         {
-            throw new InvalidOperationException(HelixError(json, "Twitch no borró la recompensa."));
+            throw new InvalidOperationException(HelixError(json, Loc.T("error.twitch_reward_not_deleted")));
         }
 
         _manageable.TryRemove(rewardId, out _);
@@ -290,7 +291,7 @@ public sealed class TwitchRewardManager : ITwitchRedemptionSink, IAsyncDisposabl
             }
             else
             {
-                BridgeLog.Warn($"Twitch recompensas: no se pudo {(want ? "pausar" : "reactivar")} una recompensa ({HelixError(json, status.ToString())}).");
+                BridgeLog.Warn($"Twitch recompensas: no se pudo {(want ? "pausar" : "reactivar")} una recompensa ({HelixError(json, status.ToString())}).", Activity.TwitchRewardsProblem(TwitchRewardsIssue.Toggle));
             }
         }
     }
@@ -318,7 +319,7 @@ public sealed class TwitchRewardManager : ITwitchRedemptionSink, IAsyncDisposabl
             if (!fulfilled)
             {
                 var who = string.IsNullOrWhiteSpace(user) ? "el espectador" : user;
-                BridgeLog.Info($"Puntos devueltos a {who} por «{redemption.RewardTitle}» ({reason}).");
+                BridgeLog.Info($"Puntos devueltos a {who} por «{redemption.RewardTitle}» ({reason}).", Activity.Of(Activity.PointsRefunded, who, redemption.RewardTitle));
             }
 
             return;
@@ -327,14 +328,15 @@ public sealed class TwitchRewardManager : ITwitchRedemptionSink, IAsyncDisposabl
         // 404/400: ya no está pendiente (el streamer lo resolvió a mano, o la recompensa se salta la cola en Twitch).
         BridgeLog.Warn(
             $"Twitch recompensas: no se pudo {(fulfilled ? "completar" : "devolver los puntos de")} un canje de " +
-            $"«{redemption.RewardTitle}» ({HelixError(json, status.ToString())}).");
+            $"«{redemption.RewardTitle}» ({HelixError(json, status.ToString())}).",
+            Activity.TwitchRewardsProblem(TwitchRewardsIssue.Redemption));
     }
 
     private void Enqueue(string what, Func<CancellationToken, Task> run)
     {
         if (!_jobs.Writer.TryWrite(new Job(what, run, null)))
         {
-            BridgeLog.Warn($"Twitch recompensas: no se pudo {what} (cerrando).");
+            BridgeLog.Warn($"Twitch recompensas: no se pudo {what} (cerrando).", Activity.TwitchRewardsProblem(what.StartsWith("canje", StringComparison.Ordinal) ? TwitchRewardsIssue.Redemption : TwitchRewardsIssue.Toggle));
         }
     }
 
@@ -353,7 +355,7 @@ public sealed class TwitchRewardManager : ITwitchRedemptionSink, IAsyncDisposabl
             }
             catch (Exception ex)
             {
-                BridgeLog.Warn($"Twitch recompensas: {job.What}: {ex.Message}");
+                BridgeLog.Warn($"Twitch recompensas: {job.What}: {ex.Message}", Activity.TwitchRewardsProblem(job.What.StartsWith("canje", StringComparison.Ordinal) ? TwitchRewardsIssue.Redemption : TwitchRewardsIssue.Toggle));
             }
             finally
             {
@@ -377,7 +379,7 @@ public sealed class TwitchRewardManager : ITwitchRedemptionSink, IAsyncDisposabl
             throw new ArgumentException(problem);
         }
 
-        return HasSession(out var broadcaster) ? broadcaster : throw new InvalidOperationException("Entra con tu cuenta de Twitch.");
+        return HasSession(out var broadcaster) ? broadcaster : throw new InvalidOperationException(Loc.T("error.twitch_sign_in"));
     }
 
     /// <summary>Envía a Helix. Si el token caducó (401) lo renueva una vez y reintenta.</summary>

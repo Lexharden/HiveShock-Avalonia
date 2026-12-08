@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Live;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -14,7 +15,7 @@ public sealed class RecentViewerRow
     public required string Title { get; init; }
     public required string Detail { get; init; }
     public required bool CanBlock { get; init; }
-    public string BlockedText => CanBlock ? "" : Viewer.IsIdentified ? "Ya bloqueado" : "Sin identificar";
+    public string BlockedText => CanBlock ? "" : Viewer.IsIdentified ? Loc.T("mod.already_blocked") : Loc.T("mod.unidentified");
 }
 
 public sealed class BlockedViewerRow
@@ -57,11 +58,18 @@ public sealed partial class ModerationViewModel : ViewModelBase
 
     public bool HasRecent => Recent.Count > 0;
     public bool HasBlocked => Blocked.Count > 0;
-    public string PauseLabel => IsPaused ? "Reanudar efectos" : "Pausar efectos";
+    public string PauseLabel => IsPaused ? Loc.T("mod.resume") : Loc.T("mod.pause");
 
     public string PauseStatus => IsPaused
-        ? "Efectos pausados: nada de lo que hagan los espectadores llega al juego."
-        : "Efectos activos.";
+        ? Loc.T("mod.paused_status")
+        : Loc.T("mod.active_status");
+
+    /// <summary>Cambió el idioma: las filas (textos ya armados) se rehacen.</summary>
+    public override void OnLanguageChanged()
+    {
+        Refresh();
+        base.OnLanguageChanged();
+    }
 
     partial void OnIsPausedChanged(bool value)
     {
@@ -83,8 +91,8 @@ public sealed partial class ModerationViewModel : ViewModelBase
         }
 
         Message = _guard.Block(row.Viewer)
-            ? $"Bloqueado: {row.Viewer.Label}. Sus eventos ya no activan efectos."
-            : "No se pudo bloquear: ya estaba bloqueado o no hay forma de reconocerlo.";
+            ? Loc.T("mod.blocked", row.Viewer.Label)
+            : Loc.T("mod.block_failed");
         Refresh();
     }
 
@@ -98,7 +106,7 @@ public sealed partial class ModerationViewModel : ViewModelBase
 
         if (_guard.Unblock(row.Id))
         {
-            Message = $"Desbloqueado: {row.Title}.";
+            Message = Loc.T("mod.unblocked", row.Title);
         }
 
         Refresh();
@@ -113,18 +121,18 @@ public sealed partial class ModerationViewModel : ViewModelBase
         var handle = ViewerIdentity.NormalizeHandle(NewIsTwitch ? raw : BridgeOptions.NormalizeUniqueId(raw));
         if (handle.Length == 0)
         {
-            Message = "Escribe el @usuario de la persona.";
+            Message = Loc.T("mod.enter_handle");
             return;
         }
 
         if (_guard.BlockHandle(port, handle))
         {
-            Message = $"Bloqueado: @{handle}. Cuando HiveShock lo vea activo, también aprende su ID.";
+            Message = Loc.T("mod.blocked_handle", handle);
             NewHandle = "";
         }
         else
         {
-            Message = $"@{handle} ya estaba bloqueado.";
+            Message = Loc.T("mod.handle_already_blocked", handle);
         }
 
         Refresh();
@@ -153,13 +161,13 @@ public sealed partial class ModerationViewModel : ViewModelBase
             {
                 var last = g.First();
                 var count = g.Count();
-                var what = count > 1 ? $"{last.What} (+{count - 1} más)" : last.What;
+                var what = count > 1 ? Loc.T("mod.what_more", last.What.ToString(), count - 1) : last.What.ToString();
                 return new RecentViewerRow
                 {
                     Viewer = last.Viewer,
                     Title = $"{last.Viewer.Label} · {PortName(last.Viewer.PortId)}",
                     Detail = $"{last.AtUtc.ToLocalTime():HH:mm:ss}  {what}" +
-                             (last.Verdict == ViewerVerdict.Paused ? " — no se aplicó (pausa)" : ""),
+                             (last.Verdict == ViewerVerdict.Paused ? " — " + Loc.T("mod.not_applied_paused") : ""),
                     CanBlock = last.Viewer.IsIdentified && !_guard.IsBlocked(last.Viewer),
                 };
             })
@@ -171,7 +179,7 @@ public sealed partial class ModerationViewModel : ViewModelBase
             {
                 Id = b.Id,
                 Title = $"{b.Identity.Label} · {PortName(b.PortId)}",
-                Detail = $"{b.Identity.Detail} · desde {b.AddedUtc.ToLocalTime():dd/MM HH:mm}",
+                Detail = Loc.T("mod.blocked_since", b.Identity.Detail, b.AddedUtc.ToLocalTime()),
             })
             .ToList();
         Replace(Blocked, blocked);

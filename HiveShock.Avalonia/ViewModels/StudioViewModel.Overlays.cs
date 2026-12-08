@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HiveShock.Avalonia.Services;
 using HiveShock.Hosting;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -19,7 +20,7 @@ public sealed partial class StudioViewModel
     [ObservableProperty] private bool _showTwitchBoardOnStream;
     [ObservableProperty] private double _overlayScale = 1.5;
     [ObservableProperty] private string _counterTitleText = "";
-    [ObservableProperty] private string _giftsTitleText = "Regalos";
+    [ObservableProperty] private string _giftsTitleText = OverlayTitles.Gifts;
     [ObservableProperty] private bool _showGiftsTitle = true;
     [ObservableProperty] private bool _overlayShowBackground = true;
     [ObservableProperty] private double _overlayBackgroundOpacity = 0.94;
@@ -53,14 +54,11 @@ public sealed partial class StudioViewModel
     {
         get
         {
-            var title = string.IsNullOrWhiteSpace(CounterTitleText)
-                ? (LivesMode ? "Vidas" : "Muertes")
-                : CounterTitleText.Trim();
-            return title.Equals("Vidas", StringComparison.OrdinalIgnoreCase);
+            return string.IsNullOrWhiteSpace(CounterTitleText) ? LivesMode : OverlayTitles.IsLives(CounterTitleText);
         }
         set
         {
-            CounterTitleText = value ? "Vidas" : "Muertes";
+            CounterTitleText = OverlayTitles.Counter(value);
         }
     }
 
@@ -108,10 +106,7 @@ public sealed partial class StudioViewModel
 
     private bool IsDefaultCounterTitle()
     {
-        var t = CounterTitleText.Trim();
-        return string.IsNullOrWhiteSpace(t) ||
-               t.Equals("Vidas", StringComparison.OrdinalIgnoreCase) ||
-               t.Equals("Muertes", StringComparison.OrdinalIgnoreCase);
+        return OverlayTitles.IsCounterDefault(CounterTitleText);
     }
 
     private void PersistLook()
@@ -122,7 +117,7 @@ public sealed partial class StudioViewModel
         }
 
         _shell.Prefs.OverlayTitle = CounterTitleText.Trim();
-        _shell.Prefs.GiftsOverlayTitle = string.IsNullOrWhiteSpace(GiftsTitleText) ? "Regalos" : GiftsTitleText.Trim();
+        _shell.Prefs.GiftsOverlayTitle = OverlayTitles.ResolveGifts(GiftsTitleText);
         _shell.Prefs.ShowGiftsOverlayTitle = ShowGiftsTitle;
         _shell.Prefs.OverlayShowBackground = OverlayShowBackground;
         _shell.Prefs.OverlayBackgroundOpacity = OverlayBackgroundOpacity;
@@ -198,10 +193,10 @@ public sealed partial class StudioViewModel
             : hex;
 
     [RelayCommand]
-    private void UseTitleVidas() => CounterTitleText = "Vidas";
+    private void UseTitleVidas() => CounterTitleText = OverlayTitles.Lives;
 
     [RelayCommand]
-    private void UseTitleMuertes() => CounterTitleText = "Muertes";
+    private void UseTitleMuertes() => CounterTitleText = OverlayTitles.Deaths;
 
     [RelayCommand]
     private void ResetOverlayLook()
@@ -209,8 +204,8 @@ public sealed partial class StudioViewModel
         _loading = true;
         _shell.Prefs.ResetOverlayLook();
         OverlayScale = _shell.Prefs.ResolveOverlayScale();
-        CounterTitleText = LivesMode ? "Vidas" : "Muertes";
-        GiftsTitleText = "Regalos";
+        CounterTitleText = OverlayTitles.Counter(LivesMode);
+        GiftsTitleText = OverlayTitles.Gifts;
         ShowGiftsTitle = true;
         OverlayShowBackground = true;
         OverlayBackgroundOpacity = 0.94;
@@ -240,9 +235,7 @@ public sealed partial class StudioViewModel
         OverlayScale = _shell.Prefs.ResolveOverlayScale();
         var resolvedTitle = _shell.Prefs.ResolveOverlayTitle();
         CounterTitleText = resolvedTitle;
-        GiftsTitleText = string.IsNullOrWhiteSpace(_shell.Prefs.GiftsOverlayTitle)
-            ? "Regalos"
-            : _shell.Prefs.GiftsOverlayTitle;
+        GiftsTitleText = OverlayTitles.ResolveGifts(_shell.Prefs.GiftsOverlayTitle);
         ShowGiftsTitle = _shell.Prefs.ShowGiftsOverlayTitle;
         OverlayShowBackground = _shell.Prefs.OverlayShowBackground;
         OverlayBackgroundOpacity = OverlayLook.BackgroundOpacity(_shell.Prefs);
@@ -312,7 +305,7 @@ public sealed partial class StudioViewModel
         OnPropertyChanged(nameof(OverlayTitleIsDeaths));
         if (IsDefaultCounterTitle())
         {
-            CounterTitleText = value ? "Vidas" : "Muertes";
+            CounterTitleText = OverlayTitles.Counter(value);
         }
 
         ApplyDeath(reset: true);

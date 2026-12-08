@@ -12,6 +12,7 @@ using HiveShock.Avalonia.Services;
 using HiveShock.Avalonia.Themes;
 using HiveShock.Live;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Overlays;
 
@@ -222,7 +223,7 @@ public sealed class GoalBoardView : Grid
         {
             _stack.Children.Add(new TextBlock
             {
-                Text = "Sin metas",
+                Text = Loc.T("goal_board.empty"),
                 FontSize = OverlayLook.TitleSize(look) * u,
                 Foreground = new SolidColorBrush(OverlayLook.Title(look)),
             });
@@ -263,7 +264,7 @@ public sealed class GoalBoardView : Grid
 
         var label = new TextBlock
         {
-            Text = string.IsNullOrWhiteSpace(goal.Label) ? "Meta" : goal.Label,
+            Text = string.IsNullOrWhiteSpace(goal.Label) ? Loc.T("goals.default_name") : goal.Label,
             FontSize = OverlayLook.TitleSize(look) * u,
             FontWeight = FontWeight.Bold,
             Foreground = new SolidColorBrush(OverlayLook.Title(look)),

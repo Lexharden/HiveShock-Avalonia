@@ -6,6 +6,7 @@ using HiveShock.Configuration;
 using HiveShock.Hosting;
 using HiveShock;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -20,7 +21,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         _editor = new GiftFileEditor(shell.Runtime.GiftsPath);
         SaveStatus = new SaveStatusViewModel(shell.Prefs);
         // gifts.json es un solo archivo: regalos, metas y eventos comparten estado y guardado.
-        AutoSaver = new AutoSaver(SaveStatus, SaveToDisk, "Regalos, metas y eventos");
+        AutoSaver = new AutoSaver(SaveStatus, SaveToDisk, "gifts.save_label");
         AutoSaver.Track(Rows, IgnoreRowProperty);
         // Un regalo recién añadido tiene que verse aunque no case con el buscador.
         Rows.CollectionChanged += (_, e) =>
@@ -55,7 +56,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
             return true;
         }
 
-        _shell.Dialogs.Error(title, AutoSaver.LastError ?? "Error desconocido.");
+        _shell.Dialogs.Error(title, AutoSaver.LastError ?? Loc.T("common.unknown_error"));
         return false;
     }
 
@@ -157,7 +158,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         _shell.Events?.RefreshBroken();
         if (!automatic)
         {
-            BridgeLog.Info("Regalos guardados.");
+            BridgeLog.Info("Regalos guardados.", Activity.Of(Activity.GiftsSaved));
         }
     }
 
@@ -241,7 +242,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         if (existing != null)
         {
             Selected = existing;
-            BridgeLog.Info($"Ya estaba en regalos: {existing.Name}");
+            BridgeLog.Info($"Ya estaba en regalos: {existing.Name}", Activity.Of(Activity.GiftExists, existing.Name));
             return;
         }
 
@@ -280,7 +281,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         _shell.Overlays.RefreshGifts(Models);
         BridgeLog.Info(SaveStatus.AutoSaveEnabled
             ? $"Añadido a regalos: {gift.Gift}"
-            : $"Añadido a regalos: {gift.Gift} (pulsa Guardar)");
+            : $"Añadido a regalos: {gift.Gift} (pulsa Guardar)", Activity.Of(SaveStatus.AutoSaveEnabled ? Activity.GiftAdded : Activity.GiftAddedUnsaved, gift.Gift));
     }
 
     /// <summary>
@@ -293,7 +294,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         var inUse = Rows.FirstOrDefault(r => SystemEffectIds.IsSystemEffect(r.Effect));
         if (inUse != null)
         {
-            return $"El reinicio ya está asignado al regalo «{inUse.Name}».";
+            return Loc.T("gifts.restart_in_use", inUse.Name);
         }
 
         var taken = Rows.FirstOrDefault(r =>
@@ -301,7 +302,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
             string.Equals(r.Name, "Lion", StringComparison.OrdinalIgnoreCase));
         if (taken != null)
         {
-            return $"El regalo León ya hace otra cosa en este perfil ({taken.EffectLabel}). Asigna «{SystemEffectIds.RestartPcLabel}» al regalo que quieras.";
+            return Loc.T("gifts.restart_lion_taken", taken.EffectLabel, SystemEffectIds.RestartPcLabel);
         }
 
         var gift = new EditableGift
@@ -311,18 +312,18 @@ public sealed partial class GiftsViewModel : ViewModelBase
             Also = ["León"],
             Diamonds = 29999,
             Effect = SystemEffectIds.RestartPc,
-            What = "Reinicia el equipo con cuenta atrás",
+            What = Loc.T("gifts.restart_what"),
         };
         var row = Wrap(gift);
         Rows.Add(row);
         Selected = row;
-        return "Asigné el regalo León (Lion) para que dispare el reinicio. Puedes cambiarlo en Regalos.";
+        return Loc.T("gifts.restart_assigned");
     }
 
     [RelayCommand]
     private void NewGift()
     {
-        var gift = new EditableGift { Gift = "Nuevo", Effect = DefaultEffectId() };
+        var gift = new EditableGift { Gift = Loc.T("gifts.new_gift"), Effect = DefaultEffectId() };
         var row = Wrap(gift);
         Rows.Add(row);
         Selected = row;
@@ -335,7 +336,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         var list = _shell.Runtime.Catalog.ListSorted();
         if (list.Count == 0)
         {
-            _shell.Dialogs.Info("Catálogo", "El catálogo está vacío. Revisa que tiktok_gifts.json esté junto al programa o conecta en «Anotar regalos» durante un live.");
+            _shell.Dialogs.Info(Loc.T("gifts.catalog_title"), Loc.T("gifts.catalog_empty"));
             return;
         }
 
@@ -351,7 +352,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
     [RelayCommand]
     private void DeleteGift() =>
         _shell.Undo.RemoveWithUndo(Rows, UndoBarViewModel.Targets(SelectedRows, Selected),
-            r => $"Regalo «{r.Name}» eliminado", n => $"{n} regalos eliminados", r => Selected = r);
+            r => Loc.T("gifts.gift_removed", r.Name), n => Loc.T("gifts.gifts_removed", n), r => Selected = r);
 
     [RelayCommand]
     private void Reload()
@@ -364,7 +365,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
     [RelayCommand]
     private void Save()
     {
-        SaveManual("Regalos");
+        SaveManual(OverlayTitles.Gifts);
     }
 
     [RelayCommand]
@@ -372,13 +373,13 @@ public sealed partial class GiftsViewModel : ViewModelBase
     {
         if (Selected == null)
         {
-            _shell.Dialogs.Info("Probar", "Elige un regalo de la lista.");
+            _shell.Dialogs.Info(Loc.T("gifts.test_title"), Loc.T("gifts.test_pick"));
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Selected.Effect))
         {
-            _shell.Dialogs.Warn("Probar", "Ese regalo no tiene efecto. Elige qué hace y guarda.");
+            _shell.Dialogs.Warn(Loc.T("gifts.test_title"), Loc.T("gifts.test_no_effect"));
             return;
         }
 
@@ -393,7 +394,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Probar", ex.Message);
+            _shell.Dialogs.Error(Loc.T("gifts.test_title"), ex.Message);
         }
     }
 
@@ -407,7 +408,7 @@ public sealed partial class GiftsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Warn("Imágenes", ex.Message);
+            _shell.Dialogs.Warn(Loc.T("gifts.images_title"), ex.Message);
         }
     }
 }

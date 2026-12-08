@@ -6,6 +6,7 @@ using HiveShock.Networking;
 using Microsoft.Extensions.Hosting;
 using TikTokLive;
 using TikTokLive.Proto;
+using HiveShock.Localization;
 
 namespace HiveShock.Services;
 
@@ -192,7 +193,7 @@ public sealed class TikTokLiveHostedService : BackgroundService, ILivePort
     {
         if (_options.DevMode)
         {
-            BridgeLog.Info("Modo pruebas: canales desactivados (solo puerto local → juego)");
+            BridgeLog.Info("Modo pruebas: canales desactivados (solo puerto local → juego)", Activity.Of(Activity.TestReady));
             return;
         }
 
@@ -204,11 +205,11 @@ public sealed class TikTokLiveHostedService : BackgroundService, ILivePort
         _hub.Set(LivePortIds.TikTok, "TikTok", LivePortStatus.Connecting, "");
         if (_options.CaptureOnly)
         {
-            BridgeLog.Info($"Captura de regalos @{_options.TikTokUniqueId} → {_catalog.Path}");
+            BridgeLog.Info($"Captura de regalos @{_options.TikTokUniqueId} → {_catalog.Path}", Activity.Of(Activity.CaptureStarted));
         }
         else
         {
-            BridgeLog.Info($"TikTok conectando @{_options.TikTokUniqueId}");
+            BridgeLog.Info($"TikTok conectando @{_options.TikTokUniqueId}", Activity.Of(Activity.TikTokConnecting));
         }
 
         var backoff = new ReconnectBackoff();
@@ -218,7 +219,7 @@ public sealed class TikTokLiveHostedService : BackgroundService, ILivePort
             try
             {
                 await ConnectOnceAsync(stoppingToken, () => reachedLive = true).ConfigureAwait(false);
-                _hub.Set(LivePortIds.TikTok, "TikTok", LivePortStatus.Connecting, "Reintentando…");
+                _hub.Set(LivePortIds.TikTok, "TikTok", LivePortStatus.Connecting, Loc.T("ports.retrying"));
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -236,7 +237,7 @@ public sealed class TikTokLiveHostedService : BackgroundService, ILivePort
                 }
                 else
                 {
-                    BridgeLog.Warn($"TikTok: {ex.Message}");
+                    BridgeLog.Warn($"TikTok: {ex.Message}", Activity.Of(Activity.TikTokDropped));
                 }
 
                 _hub.Set(LivePortIds.TikTok, "TikTok", LivePortStatus.Error, ex.Message);
@@ -244,7 +245,7 @@ public sealed class TikTokLiveHostedService : BackgroundService, ILivePort
 
             _gap.NoteDown();
             var wait = backoff.NextDelay(reachedLive);
-            BridgeLog.Warn($"TikTok desconectado. Reintento en {wait.TotalSeconds:0}s");
+            BridgeLog.Warn($"TikTok desconectado. Reintento en {wait.TotalSeconds:0}s", Activity.Of(Activity.TikTokDropped));
             if (!await DelayAsync(wait, stoppingToken).ConfigureAwait(false))
             {
                 break;
@@ -297,7 +298,7 @@ public sealed class TikTokLiveHostedService : BackgroundService, ILivePort
             var gap = _gap.NoteUp();
             var note = gap is { } g ? ConnectionGap.Describe("TikTok", g) : "";
             _hub.Set(LivePortIds.TikTok, "TikTok", LivePortStatus.Live, note);
-            BridgeLog.Info($"TikTok conectado room={roomId}");
+            BridgeLog.Info($"TikTok conectado room={roomId}", Activity.Of(Activity.TikTokLive));
             if (note.Length > 0)
             {
                 BridgeLog.Warn(note);
@@ -306,20 +307,20 @@ public sealed class TikTokLiveHostedService : BackgroundService, ILivePort
 
         client.OnDisconnected += () =>
         {
-            BridgeLog.Warn("TikTok desconectado");
+            BridgeLog.Warn("TikTok desconectado", Activity.Of(Activity.TikTokDropped));
         };
 
         client.OnReconnecting += info =>
         {
             _gap.NoteDown();
-            BridgeLog.Warn($"TikTok reconectando {info.Attempt}/{info.MaxRetries}");
+            BridgeLog.Warn($"TikTok reconectando {info.Attempt}/{info.MaxRetries}", Activity.Of(Activity.TikTokReconnecting));
         };
 
         client.OnLiveEnded += _ =>
         {
             _resume.Clear();
-            _hub.Set(LivePortIds.TikTok, "TikTok", LivePortStatus.Ended, "Live cerrado");
-            BridgeLog.Info("TikTok live terminado");
+            _hub.Set(LivePortIds.TikTok, "TikTok", LivePortStatus.Ended, Loc.T("ports.ended"));
+            BridgeLog.Info("TikTok live terminado", Activity.Of(Activity.TikTokEnded));
         };
 
         client.OnGift += gift =>

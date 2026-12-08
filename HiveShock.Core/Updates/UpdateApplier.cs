@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using HiveShock.Localization;
 
 namespace HiveShock.Updates;
 
@@ -177,7 +178,7 @@ public static class UpdateApplier
             launched = host.Launch(plan.Executable);
             if (!host.WaitForFile(plan.OkMarker, TimeSpan.FromSeconds(plan.OkTimeoutSeconds)))
             {
-                throw new UpdateException("La versión nueva no confirmó que arrancó.");
+                throw new UpdateException(Loc.T("error.update_no_start_confirm"));
             }
 
             result.Ok = true;
@@ -251,7 +252,7 @@ public static class UpdateApplier
         }
 
         TryDelete(temp);
-        throw new UpdateException($"No se pudo reemplazar {Path.GetFileName(dest)}: {last?.Message}", last);
+        throw new UpdateException(Loc.T("error.update_replace_failed", Path.GetFileName(dest), last?.Message), last);
     }
 
     private static void WriteResult(ApplyPlan plan, UpdateResult result)

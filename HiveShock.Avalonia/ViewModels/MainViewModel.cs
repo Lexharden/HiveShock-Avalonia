@@ -6,6 +6,7 @@ using HiveShock.Avalonia.Services;
 using HiveShock.Avalonia.Themes;
 using HiveShock.Hosting;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -18,7 +19,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private static readonly TimeSpan LogFlushInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly Queue<string> _logLines = new();
-    private readonly Queue<string> _activityLines = new();
+    private readonly Queue<(DateTime Timestamp, ActivityEvent Event)> _activityLines = new();
     private readonly System.Collections.Concurrent.ConcurrentQueue<LogEntry> _incomingLog = new();
     private readonly DispatcherTimer _logTimer;
     private int _logFlushScheduled;
@@ -153,7 +154,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private Task ShowWhatsNewAsync()
     {
         var entries = WhatsNew.ForVersion(About.Version);
-        return Dialogs.ShowWhatsNewAsync(entries, $"Novedades de HiveShock {About.Version}", Subtitle(entries));
+        return Dialogs.ShowWhatsNewAsync(entries, Loc.T("shell.whats_new_title", About.Version), Subtitle(entries));
     }
 
     /// <summary>
@@ -165,7 +166,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         var pending = WhatsNew.TakePendingOnStartup(Prefs, About.Version);
         if (pending.Count > 0)
         {
-            await Dialogs.ShowWhatsNewAsync(pending, $"Novedades de HiveShock {About.Version}", Subtitle(pending));
+            await Dialogs.ShowWhatsNewAsync(pending, Loc.T("shell.whats_new_title", About.Version), Subtitle(pending));
         }
 
         Tutorial.StartIfFirstRun();
@@ -174,9 +175,9 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private static string? Subtitle(IReadOnlyList<HiveShock.Updates.ChangelogEntry> entries) =>
         entries.Count switch
         {
-            0 => "No hay notas para esta versión.",
-            1 => entries[0].DateText.Length > 0 ? $"Publicada el {entries[0].DateText}." : null,
-            _ => $"Lo nuevo en {entries.Count} versiones desde la última que abriste.",
+            0 => Loc.T("shell.whats_new_empty"),
+            1 => entries[0].DateText.Length > 0 ? Loc.T("shell.whats_new_published", entries[0].DateText) : null,
+            _ => Loc.T("shell.whats_new_many", entries.Count),
         };
 
     /// <summary>Ya empezó el cierre real (ShutdownAsync): la X o un Close() ya no deben esconder la ventana.</summary>
@@ -199,14 +200,65 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public System.Collections.ObjectModel.ObservableCollection<EffectChoice> EffectChoices { get; }
 
-    public IReadOnlyList<ThemeOption> ThemeOptions { get; } =
+    /// <summary>Opciones de tema (la etiqueta sigue al idioma sin cambiar la instancia elegida).</summary>
+    public IReadOnlyList<LocalizedOption> ThemeOptions { get; } =
     [
-        new("system", "Igual que el sistema"),
-        new("dark", "Oscuro"),
-        new("light", "Claro"),
+        new("system", "shell.theme_system"),
+        new("dark", "shell.theme_dark"),
+        new("light", "shell.theme_light"),
     ];
 
-    public ThemeOption? SelectedTheme
+    /// <summary>Idiomas de la interfaz (Preferencias). Cambiar uno traduce la app al momento y lo recuerda.</summary>
+    public IReadOnlyList<HiveShock.Localization.LanguageInfo> LanguageOptions => Languages.All;
+
+    public HiveShock.Localization.LanguageInfo SelectedLanguage
+    {
+        get => Loc.Instance.Language;
+        set
+        {
+            if (value != null && !ReferenceEquals(value, Loc.Instance.Language))
+            {
+                LanguageStore.Choose(value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Cambió el idioma: textos de estado y, cuando todos los ViewModels ya rehicieron los suyos, la página abierta se
+    /// vuelve a crear para que sus listas y etiquetas salgan en el idioma nuevo.
+    /// </summary>
+    public override void OnLanguageChanged()
+    {
+        if (_activityLines.Count == 0)
+        {
+            LastActivityLine = Loc.T("shell.no_activity_line");
+            ActivityText = Loc.T("shell.no_activity_text");
+        }
+        else
+        {
+            // Las líneas se guardan como eventos: el panel entero se vuelve a decir en el idioma nuevo.
+            RenderActivity();
+            LastActivityLine = ActivityCopy.ToViewerLine(_activityLines.Last().Event);
+        }
+
+        RefreshStatus();
+
+        // Nombres de los efectos (los del perfil se traducen): en su sitio, para no perder lo elegido en los selectores.
+        foreach (var choice in EffectChoices)
+        {
+            choice.Display = Runtime.Effects.Describe(choice.Id);
+        }
+
+        base.OnLanguageChanged();
+        Dispatcher.UIThread.Post(() =>
+        {
+            var page = CurrentPage;
+            CurrentPage = null;
+            CurrentPage = page;
+        }, DispatcherPriority.Background);
+    }
+
+    public LocalizedOption? SelectedTheme
     {
         get => ThemeOptions.FirstOrDefault(t => t.Id == SelectedThemeId) ?? ThemeOptions[0];
         set
@@ -220,17 +272,16 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     [ObservableProperty] private object? _currentPage;
     [ObservableProperty] private string _currentPageKey = "studio";
-    [ObservableProperty] private string _statusText = "Listo";
+    [ObservableProperty] private string _statusText = Loc.T("shell.status_ready");
     [ObservableProperty] private string _statusTone = "idle";
     [ObservableProperty] private bool _isRunning;
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private bool _detailLogOpen;
     [ObservableProperty] private bool _activityPanelOpen;
     [ObservableProperty] private double _activityPanelWidth = 340;
-    [ObservableProperty] private string _lastActivityLine = NoActivityLine;
+    [ObservableProperty] private string _lastActivityLine = Loc.T("shell.no_activity_line");
 
-    private const string NoActivityLine = "Sin actividad todavía. Cuando conectes, aquí verás lo último que pasó.";
-    [ObservableProperty] private string _activityText = "Nada todavía. Cuando conectes, aquí verás lo que pasa.";
+    [ObservableProperty] private string _activityText = Loc.T("shell.no_activity_text");
     [ObservableProperty] private string _detailLogText = "";
     [ObservableProperty] private string _selectedThemeId = "system";
     [ObservableProperty] private bool _navExpanded = true;
@@ -238,10 +289,10 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     /// <summary>La X deja HiveShock en la bandeja (Preferencias). Se guarda en <see cref="UiPreferences.CloseToTray"/>.</summary>
     [ObservableProperty] private bool _closeToTray = true;
 
-    public string PauseButtonText => ViewerEffectsPaused ? "▶ Efectos en pausa · Reanudar" : "⏸ Pausar efectos";
+    public string PauseButtonText => ViewerEffectsPaused ? Loc.T("shell.pause_button_paused") : Loc.T("shell.pause_button");
 
     /// <summary>Texto corto del botón de pausa de la barra de título (el icono ya indica el estado).</summary>
-    public string PauseShortText => ViewerEffectsPaused ? "En pausa · Reanudar" : "Pausar efectos";
+    public string PauseShortText => ViewerEffectsPaused ? Loc.T("shell.pause_short_paused") : Loc.T("shell.pause_short");
 
     public bool IsStudioNav => CurrentPageKey == "studio";
     public bool IsTikTokNav => CurrentPageKey is "tiktok" or "gifts" or "catalog";
@@ -260,7 +311,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     public bool StatusOn => StatusTone is "connecting" or "ok" or "live";
     public bool NavCollapsed => !NavExpanded;
     public double SidebarWidth => NavExpanded ? 220 : 64;
-    public string NavToggleTip => NavExpanded ? "Ocultar menú (Ctrl+B)" : "Mostrar menú (Ctrl+B)";
+    public string NavToggleTip => NavExpanded ? Loc.T("shell.nav_hide") : Loc.T("shell.nav_show");
 
     public void Attach()
     {
@@ -347,14 +398,14 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         BridgeLog.Warn($"Cambios sin guardar: {error}");
         if (warnTitle != null)
         {
-            Dialogs.Warn(warnTitle, $"Hay cambios sin guardar que no se pudieron guardar ({error}). Corrígelos o guárdalos antes de continuar.");
+            Dialogs.Warn(warnTitle, Loc.T("shell.unsaved_blocked", error));
         }
 
         return false;
     }
 
     /// <summary>Perfil activo, siempre visible en la barra superior para no confundir a qué perfil pertenece lo que editas.</summary>
-    public string ActiveProfileText => $"Perfil: {Runtime.Profile.ShortDisplayName}";
+    public string ActiveProfileText => Loc.T("shell.active_profile", Runtime.Profile.ShortDisplayName);
 
     /// <summary>Nombre corto del perfil activo (píldora de la barra de título).</summary>
     public string ActiveProfileName => Runtime.Profile.ShortDisplayName;
@@ -383,23 +434,23 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         if (!Runtime.IsRunning)
         {
             _sessionReady = false;
-            StatusText = "Listo";
+            StatusText = Loc.T("shell.status_ready");
             StatusTone = "idle";
         }
         else if (!_sessionReady &&
                  Runtime.ActiveMode is BridgeRunMode.Live or BridgeRunMode.Capture)
         {
-            StatusText = "Conectando…";
+            StatusText = Loc.T("shell.status_connecting");
             StatusTone = "connecting";
         }
         else
         {
             (StatusText, StatusTone) = Runtime.ActiveMode switch
             {
-                BridgeRunMode.Capture => ("Anotando", "ok"),
-                BridgeRunMode.Sdk => ("En pruebas", "ok"),
+                BridgeRunMode.Capture => (Loc.T("shell.status_capturing"), "ok"),
+                BridgeRunMode.Sdk => (Loc.T("shell.status_testing"), "ok"),
                 _ => (string.IsNullOrWhiteSpace(Runtime.Ports.StatusSummary())
-                    ? "En vivo"
+                    ? Loc.T("shell.status_live")
                     : Runtime.Ports.StatusSummary(), "live"),
             };
         }
@@ -444,7 +495,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         if (Runtime.IsRunning)
         {
             IsBusy = true;
-            StatusText = "Desconectando…";
+            StatusText = Loc.T("shell.status_disconnecting");
             StatusTone = "connecting";
             Studio.RefreshConnectLabel();
             try
@@ -471,7 +522,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
         IsBusy = true;
         _sessionReady = false;
-        StatusText = "Conectando…";
+        StatusText = Loc.T("shell.status_connecting");
         StatusTone = "connecting";
         ActivityPanelOpen = true;
         Studio.RefreshConnectLabel();
@@ -491,7 +542,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
         catch (Exception ex)
         {
-            Dialogs.Error("Conectar", ex.Message);
+            Dialogs.Error(Loc.T("shell.connect_error_title"), ex.Message);
         }
         finally
         {
@@ -636,7 +687,7 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         _logLines.Clear();
         ActivityText = "";
         DetailLogText = "";
-        LastActivityLine = NoActivityLine;
+        LastActivityLine = Loc.T("shell.no_activity_line");
     }
 
     [RelayCommand]
@@ -656,8 +707,8 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private void SaveAll()
     {
         LastActivityLine = AutoSaver.FlushAll(out var error)
-            ? "Todo guardado."
-            : $"No se pudo guardar: {error}";
+            ? Loc.T("shell.all_saved")
+            : Loc.T("shell.save_failed", error);
     }
 
     private void OnViewerPauseChanged(bool paused) => Dispatch(() => ViewerEffectsPaused = paused);
@@ -812,20 +863,18 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         var logChanged = false;
         var activityChanged = false;
         var sessionReady = false;
-        string? lastFriendly = null;
+        ActivityEvent? lastActivity = null;
         while (_incomingLog.TryDequeue(out var entry))
         {
             logChanged = true;
             _logLines.Enqueue(entry.Formatted);
-            var friendly = ActivityCopy.ToViewerLine(entry);
-            if (friendly != null)
+            if (entry.Activity is { } activity)
             {
                 activityChanged = true;
-                _activityLines.Enqueue($"{entry.Timestamp:HH:mm}  {friendly}");
-                lastFriendly = friendly;
+                _activityLines.Enqueue((entry.Timestamp, activity));
+                lastActivity = activity;
+                sessionReady |= activity.MarksSessionReady;
             }
-
-            sessionReady |= MarksSessionReady(entry.Message);
         }
 
         if (!logChanged)
@@ -847,8 +896,8 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
                 _activityLines.Dequeue();
             }
 
-            ActivityText = string.Join(Environment.NewLine, _activityLines);
-            LastActivityLine = lastFriendly!;
+            RenderActivity();
+            LastActivityLine = ActivityCopy.ToViewerLine(lastActivity!);
         }
 
         if (sessionReady)
@@ -858,12 +907,8 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
     }
 
-    private static bool MarksSessionReady(string message) =>
-        message.StartsWith("TikTok conectado", StringComparison.Ordinal) ||
-        message.StartsWith("Twitch conectado", StringComparison.Ordinal) ||
-        message.StartsWith("Pruebas escuchando", StringComparison.Ordinal) ||
-        message.StartsWith("Captura de regalos", StringComparison.Ordinal) ||
-        message.StartsWith("Modo pruebas:", StringComparison.Ordinal);
+    private void RenderActivity() =>
+        ActivityText = string.Join(Environment.NewLine, _activityLines.Select(l => ActivityCopy.ToPanelLine(l.Timestamp, l.Event)));
 
     private static void Dispatch(Action action)
     {
@@ -926,4 +971,3 @@ public sealed partial class MainViewModel : ViewModelBase, IAsyncDisposable
     public async ValueTask DisposeAsync() => await ShutdownAsync().ConfigureAwait(true);
 }
 
-public sealed record ThemeOption(string Id, string Label);

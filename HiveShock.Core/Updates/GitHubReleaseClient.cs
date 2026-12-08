@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using HiveShock.Localization;
 
 namespace HiveShock.Updates;
 
@@ -51,7 +52,7 @@ public sealed class GitHubReleaseClient
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            throw new UpdateException("No se pudo contactar con GitHub (¿sin conexión?).", ex);
+            throw new UpdateException(Loc.T("error.update_github_unreachable"), ex);
         }
 
         using (res)
@@ -63,12 +64,12 @@ public sealed class GitHubReleaseClient
 
             if (res.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
             {
-                throw new UpdateException("GitHub limitó las consultas; se reintentará más tarde.");
+                throw new UpdateException(Loc.T("error.update_rate_limited"));
             }
 
             if (!res.IsSuccessStatusCode)
             {
-                throw new UpdateException($"GitHub respondió {(int)res.StatusCode}.");
+                throw new UpdateException(Loc.T("error.update_github_status", (int)res.StatusCode));
             }
 
             var json = await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
@@ -86,14 +87,14 @@ public sealed class GitHubReleaseClient
         }
         catch (JsonException ex)
         {
-            throw new UpdateException("La respuesta de GitHub no se pudo leer.", ex);
+            throw new UpdateException(Loc.T("error.update_unreadable"), ex);
         }
 
         using (doc)
         {
             if (doc.RootElement.ValueKind != JsonValueKind.Array)
             {
-                throw new UpdateException("La respuesta de GitHub no tiene el formato esperado.");
+                throw new UpdateException(Loc.T("error.update_bad_format"));
             }
 
             var list = new List<ReleaseInfo>();

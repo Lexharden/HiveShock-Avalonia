@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
+using HiveShock.Localization;
 
 namespace HiveShock.Updates;
 
@@ -42,11 +43,11 @@ public sealed class UpdateDownloader
             TryDelete(zipPath);
             if (attempt == 1)
             {
-                throw new UpdateException($"La descarga no es válida ({problem}). No se instaló nada.");
+                throw new UpdateException(Loc.T("error.update_invalid_detail", problem));
             }
         }
 
-        throw new UpdateException("La descarga no es válida.");
+        throw new UpdateException(Loc.T("error.update_invalid"));
     }
 
     private async Task<string?> FindPublishedHashAsync(ReleaseInfo release, ReleaseAsset asset, CancellationToken ct)
@@ -91,7 +92,7 @@ public sealed class UpdateDownloader
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            throw new UpdateException("Se cortó la descarga (¿sin conexión?). Se reanudará al reintentar.", ex);
+            throw new UpdateException(Loc.T("error.update_cut_offline"), ex);
         }
 
         using (res)
@@ -99,12 +100,12 @@ public sealed class UpdateDownloader
             if (res.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable)
             {
                 TryDelete(partPath);
-                throw new UpdateException("La descarga parcial no servía; reintenta.");
+                throw new UpdateException(Loc.T("error.update_partial_bad"));
             }
 
             if (!res.IsSuccessStatusCode)
             {
-                throw new UpdateException($"La descarga falló ({(int)res.StatusCode}).");
+                throw new UpdateException(Loc.T("error.update_download_status", (int)res.StatusCode));
             }
 
             var resume = res.StatusCode == HttpStatusCode.PartialContent && have > 0;
@@ -135,7 +136,7 @@ public sealed class UpdateDownloader
             }
             catch (Exception ex) when (ex is IOException or HttpRequestException)
             {
-                throw new UpdateException("Se cortó la descarga. Se reanudará al reintentar.", ex);
+                throw new UpdateException(Loc.T("error.update_cut"), ex);
             }
         }
 
@@ -150,7 +151,7 @@ public sealed class UpdateDownloader
             var info = new FileInfo(zipPath);
             if (asset.Size > 0 && info.Length != asset.Size)
             {
-                return "tamaño distinto al publicado";
+                return Loc.T("error.update_problem_size");
             }
 
             if (expectedSha256 is not null)
@@ -159,7 +160,7 @@ public sealed class UpdateDownloader
                 var hash = Convert.ToHexString(SHA256.HashData(fs)).ToLowerInvariant();
                 if (!string.Equals(hash, expectedSha256, StringComparison.OrdinalIgnoreCase))
                 {
-                    return "la suma SHA-256 no coincide";
+                    return Loc.T("error.update_problem_hash");
                 }
             }
 
@@ -168,7 +169,7 @@ public sealed class UpdateDownloader
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException)
         {
-            return "el zip está dañado";
+            return Loc.T("error.update_problem_zip");
         }
     }
 

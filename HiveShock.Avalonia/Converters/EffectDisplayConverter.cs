@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
 using HiveShock.Avalonia.ViewModels;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Converters;
 
@@ -15,7 +16,7 @@ public sealed class EffectDisplayConverter : IMultiValueConverter
         var id = values.Count > 0 ? values[0] as string : null;
         if (string.IsNullOrEmpty(id))
         {
-            return "Sin efecto";
+            return Loc.T("common.no_effect");
         }
 
         if (values.Count > 1 && values[1] is IEnumerable<EffectChoice> choices)

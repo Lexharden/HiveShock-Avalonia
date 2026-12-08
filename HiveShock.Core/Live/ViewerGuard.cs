@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using HiveShock.Configuration;
+using HiveShock.Localization;
 using HiveShock.Logging;
 
 namespace HiveShock.Live;
@@ -37,7 +38,8 @@ public sealed class ViewerBlocklistFile
 }
 
 /// <summary>Un evento de un espectador que activó (o intentó activar) un efecto, para la lista de moderación.</summary>
-public sealed record ViewerActivity(DateTime AtUtc, ViewerIdentity Viewer, string What, ViewerVerdict Verdict);
+/// <param name="What">Qué hizo (se traduce al mostrarlo).</param>
+public sealed record ViewerActivity(DateTime AtUtc, ViewerIdentity Viewer, LocText What, ViewerVerdict Verdict);
 
 /// <summary>
 /// Freno manual del streamer sobre los efectos que mandan los espectadores: pausa de emergencia y lista de
@@ -111,7 +113,7 @@ public sealed class ViewerGuard
         }
 
         _paused = paused;
-        BridgeLog.Info(paused ? "Efectos de espectadores pausados." : "Efectos de espectadores reanudados.");
+        BridgeLog.Info(paused ? "Efectos de espectadores pausados." : "Efectos de espectadores reanudados.", Activity.Of(paused ? Activity.EffectsPaused : Activity.EffectsResumed));
         PausedChanged?.Invoke(paused);
         Changed?.Invoke();
     }
@@ -123,7 +125,7 @@ public sealed class ViewerGuard
     public bool IsBlocked(ViewerIdentity viewer) => FindBlocked(viewer) != null;
 
     /// <summary>Evalúa y anota el evento en la actividad reciente (para poder bloquear a quien lo mandó).</summary>
-    public ViewerVerdict Check(ViewerIdentity viewer, string what)
+    public ViewerVerdict Check(ViewerIdentity viewer, LocText what)
     {
         var verdict = Evaluate(viewer);
         Record(viewer, what, verdict);
@@ -131,7 +133,7 @@ public sealed class ViewerGuard
     }
 
     /// <summary>Los bloqueados no se anotan: un spammer ya bloqueado llenaría la lista y taparía a los demás.</summary>
-    public void Record(ViewerIdentity viewer, string what, ViewerVerdict verdict)
+    public void Record(ViewerIdentity viewer, LocText what, ViewerVerdict verdict)
     {
         if (verdict == ViewerVerdict.Blocked)
         {
@@ -201,7 +203,7 @@ public sealed class ViewerGuard
             Commit();
         }
 
-        BridgeLog.Info($"Bloqueado {viewer.Detail} ({viewer.PortId}): sus eventos ya no activan efectos.");
+        BridgeLog.Info($"Bloqueado {viewer.Detail} ({viewer.PortId}): sus eventos ya no activan efectos.", Activity.Of(Activity.Blocked, viewer.Detail));
         Changed?.Invoke();
         return true;
     }
@@ -225,7 +227,7 @@ public sealed class ViewerGuard
             Commit();
         }
 
-        BridgeLog.Info($"Desbloqueado {removed.Identity.Detail} ({removed.PortId}).");
+        BridgeLog.Info($"Desbloqueado {removed.Identity.Detail} ({removed.PortId}).", Activity.Of(Activity.Unblocked, removed.Identity.Detail));
         Changed?.Invoke();
         return true;
     }

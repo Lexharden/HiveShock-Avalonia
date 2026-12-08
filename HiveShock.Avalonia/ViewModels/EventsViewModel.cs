@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Live;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -107,7 +108,7 @@ public sealed partial class EventsViewModel : ViewModelBase
     private readonly Dictionary<string, TwitchChannelReward> _channelRewardData = new(StringComparer.OrdinalIgnoreCase);
 
     public IEnumerable<EffectChoice> EffectsWithNone =>
-        new EffectChoice[] { new("", "Ninguno") }.Concat(_shell.EffectChoices);
+        new EffectChoice[] { new("", Loc.T("common.none")) }.Concat(_shell.EffectChoices);
 
     public ObservableCollection<ChatCommandRowViewModel> ChatCommands { get; } = [];
     public ObservableCollection<ChatCommandRowViewModel> TwitchChatCommands { get; } = [];
@@ -150,13 +151,13 @@ public sealed partial class EventsViewModel : ViewModelBase
         broken.AddRange(TwitchChatCommands.SelectMany(c => new[] { c.Effect }.Concat(MissingSteps(c.Steps)).Where(Missing)
             .Select(e => $"Twitch {TwitchChatPrefix}{c.Word} → {e}")));
         broken.AddRange(TwitchBits.SelectMany(b => new[] { b.Effect }.Concat(MissingSteps(b.Steps)).Where(Missing)
-            .Select(e => $"Bits {b.MinText} → {e}")));
+            .Select(e => Loc.T("events.broken_bits", b.MinText, e))));
         broken.AddRange(TwitchRewards.SelectMany(r => new[] { r.Effect }.Concat(MissingSteps(r.Steps)).Where(Missing)
-            .Select(e => $"Recompensa «{r.DisplayTitle}» → {e}")));
+            .Select(e => Loc.T("events.broken_reward", r.DisplayTitle, e))));
         foreach (var (what, steps) in new[]
                  {
-                     ("Likes", LikesSteps), ("Seguir", FollowSteps), ("Compartir", ShareSteps),
-                     ("Seguir en Twitch", TwitchFollowSteps),
+                     (Loc.T("events.what_likes"), LikesSteps), (Loc.T("events.what_follow"), FollowSteps), (Loc.T("events.what_share"), ShareSteps),
+                     (Loc.T("events.what_twitch_follow"), TwitchFollowSteps),
                  })
         {
             broken.AddRange(MissingSteps(steps).Select(e => $"{what} → {e}"));
@@ -164,8 +165,8 @@ public sealed partial class EventsViewModel : ViewModelBase
 
         foreach (var (what, effect) in new[]
                  {
-                     ("Likes", LikesEffect), ("Seguir", FollowEffect), ("Compartir", ShareEffect),
-                     ("Seguir en Twitch", TwitchFollowEffect),
+                     (Loc.T("events.what_likes"), LikesEffect), (Loc.T("events.what_follow"), FollowEffect), (Loc.T("events.what_share"), ShareEffect),
+                     (Loc.T("events.what_twitch_follow"), TwitchFollowEffect),
                  })
         {
             if (Missing(effect))
@@ -176,7 +177,7 @@ public sealed partial class EventsViewModel : ViewModelBase
 
         BrokenText = broken.Count == 0
             ? ""
-            : "Sin efecto (la macro o el efecto ya no existe): " + string.Join(" · ", broken);
+            : Loc.T("events.broken", string.Join(" · ", broken));
     }
 
     public void LoadFromEditor(GiftFileEditor editor)
@@ -336,8 +337,8 @@ public sealed partial class EventsViewModel : ViewModelBase
     private async Task ClearFollowHistoryAsync()
     {
         if (!await _shell.Dialogs.ConfirmAsync(
-                "Olvidar seguidores",
-                "Todos los usuarios volverán a poder disparar el efecto de seguir una vez. ¿Continuar?"))
+                Loc.T("common.olvidar_seguidores"),
+                Loc.T("events.forget_followers_confirm")))
         {
             return;
         }
@@ -345,11 +346,11 @@ public sealed partial class EventsViewModel : ViewModelBase
         try
         {
             _shell.Runtime.ClearFollowHistory();
-            _shell.Dialogs.Info("Olvidar seguidores", "Historial de seguidores borrado.");
+            _shell.Dialogs.Info(Loc.T("common.olvidar_seguidores"), Loc.T("events.forget_followers_done"));
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Warn("Olvidar seguidores", ex.Message);
+            _shell.Dialogs.Warn(Loc.T("common.olvidar_seguidores"), ex.Message);
         }
     }
 
@@ -382,7 +383,7 @@ public sealed partial class EventsViewModel : ViewModelBase
     [RelayCommand]
     private void RemoveBitsRule() =>
         _shell.Undo.RemoveWithUndo(TwitchBits, UndoBarViewModel.Targets(SelectedBitsRules, SelectedBitsRule),
-            r => $"Regla de {r.MinText} bits eliminada", n => $"{n} reglas de bits eliminadas", r => SelectedBitsRule = r);
+            r => Loc.T("events.bits_rule_removed", r.MinText), n => Loc.T("events.bits_rules_removed", n), r => SelectedBitsRule = r);
 
     /// <summary>Nueva regla: la primera recompensa del canal que aún no tiene efecto; sin lista, una para escribir el nombre.</summary>
     [RelayCommand]
@@ -401,7 +402,7 @@ public sealed partial class EventsViewModel : ViewModelBase
     [RelayCommand]
     private void RemoveReward() =>
         _shell.Undo.RemoveWithUndo(TwitchRewards, UndoBarViewModel.Targets(SelectedRewards, SelectedReward),
-            r => $"Recompensa «{r.DisplayTitle}» eliminada", n => $"{n} recompensas eliminadas", r => SelectedReward = r);
+            r => Loc.T("events.reward_removed", r.DisplayTitle), n => Loc.T("events.rewards_removed", n), r => SelectedReward = r);
 
     /// <summary>Al abrir la pestaña Twitch: lee las recompensas del canal una vez (luego, con «Actualizar»).</summary>
     public void EnsureChannelRewards()
@@ -423,7 +424,7 @@ public sealed partial class EventsViewModel : ViewModelBase
         }
 
         ChannelRewardsBusy = true;
-        ChannelRewardsStatus = "Leyendo las recompensas de tu canal…";
+        ChannelRewardsStatus = Loc.T("events.reading_rewards");
         try
         {
             var result = await _shell.Runtime.ListTwitchRewardsAsync().ConfigureAwait(true);
@@ -522,7 +523,7 @@ public sealed partial class EventsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Crear recompensa", TwitchRewardError(ex.Message));
+            _shell.Dialogs.Error(Loc.T("events.create_reward"), TwitchRewardError(ex.Message));
             return;
         }
         finally
@@ -560,7 +561,7 @@ public sealed partial class EventsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Editar recompensa", TwitchRewardError(ex.Message));
+            _shell.Dialogs.Error(Loc.T("events.edit_reward"), TwitchRewardError(ex.Message));
             return;
         }
         finally
@@ -580,9 +581,8 @@ public sealed partial class EventsViewModel : ViewModelBase
         }
 
         if (!await _shell.Dialogs.ConfirmAsync(
-                "Borrar de Twitch",
-                $"Se borra «{row.DisplayTitle}» de tu canal de Twitch y los espectadores dejarán de verla. " +
-                "No se puede deshacer. ¿Seguir?").ConfigureAwait(true))
+                Loc.T("events.delete_from_twitch"),
+                Loc.T("events.delete_from_twitch_confirm", row.DisplayTitle)).ConfigureAwait(true))
         {
             return;
         }
@@ -594,7 +594,7 @@ public sealed partial class EventsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            _shell.Dialogs.Error("Borrar de Twitch", TwitchRewardError(ex.Message));
+            _shell.Dialogs.Error(Loc.T("events.delete_from_twitch"), TwitchRewardError(ex.Message));
             return;
         }
         finally
@@ -611,11 +611,11 @@ public sealed partial class EventsViewModel : ViewModelBase
     /// <summary>Los códigos de error de Twitch más típicos, en palabras.</summary>
     private static string TwitchRewardError(string message) =>
         message.Contains("DUPLICATE", StringComparison.OrdinalIgnoreCase)
-            ? "Ya hay una recompensa con ese nombre en tu canal. Usa otro."
+            ? Loc.T("events.reward_duplicate")
             : message.Contains("affiliate", StringComparison.OrdinalIgnoreCase) || message.Contains("partner", StringComparison.OrdinalIgnoreCase)
-                ? "Los puntos del canal solo existen en canales Afiliado o Partner de Twitch."
+                ? Loc.T("events.reward_not_affiliate")
                 : message.Contains("MAX", StringComparison.OrdinalIgnoreCase) && message.Contains("REWARD", StringComparison.OrdinalIgnoreCase)
-                    ? "Tu canal ya tiene el máximo de recompensas que permite Twitch. Borra alguna antes."
+                    ? Loc.T("events.reward_max")
                     : message;
 
     private string DefaultEffect() =>
@@ -641,7 +641,7 @@ public sealed partial class EventsViewModel : ViewModelBase
                          string.Equals(e.Id, "impulse", StringComparison.OrdinalIgnoreCase))?.Id
                      ?? _shell.EffectChoices.FirstOrDefault()?.Id
                      ?? "";
-        var row = new ChatCommandRowViewModel { Word = "salto", Effect = effect };
+        var row = new ChatCommandRowViewModel { Word = Loc.T("events.default_command_word"), Effect = effect };
         row.AttachSteps(NewSteps());
         list.Add(row);
         select(row);
@@ -653,11 +653,11 @@ public sealed partial class EventsViewModel : ViewModelBase
         ChatCommandRowViewModel? current,
         Action<ChatCommandRowViewModel?> assign) =>
         _shell.Undo.RemoveWithUndo(list, UndoBarViewModel.Targets(selection, current),
-            c => $"Comando «{c.Word}» eliminado", n => $"{n} comandos eliminados", assign);
+            c => Loc.T("events.command_removed", c.Word), n => Loc.T("events.commands_removed", n), assign);
 
     [RelayCommand]
     private void Save()
     {
-        _shell.Gifts.SaveManual("Eventos");
+        _shell.Gifts.SaveManual(Loc.T("events.save_label"));
     }
 }

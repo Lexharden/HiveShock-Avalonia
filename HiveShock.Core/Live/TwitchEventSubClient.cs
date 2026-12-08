@@ -3,6 +3,7 @@ using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Live;
 
@@ -48,12 +49,12 @@ public sealed class TwitchEventSubClient
                 }
                 catch (OperationCanceledException)
                 {
-                    BridgeLog.Warn("Twitch: sin keepalive, reconectando.");
+                    BridgeLog.Warn("Twitch: sin keepalive, reconectando.", Activity.Of(Activity.TwitchDropped));
                     break;
                 }
                 catch (WebSocketException ex)
                 {
-                    BridgeLog.Warn($"Twitch socket: {ex.Message}");
+                    BridgeLog.Warn($"Twitch socket: {ex.Message}", Activity.Of(Activity.TwitchDropped));
                     break;
                 }
 
@@ -97,7 +98,7 @@ public sealed class TwitchEventSubClient
                         HandleNotification(root, onChat, onFollow, onCheer, isNew, onRedeem);
                         break;
                     case "revocation":
-                        throw new InvalidOperationException("Twitch canceló la suscripción. Vuelve a conectar.");
+                        throw new InvalidOperationException(Loc.T("error.twitch_subscription_revoked"));
                 }
             }
 
@@ -257,7 +258,7 @@ public sealed class TwitchEventSubClient
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            BridgeLog.Warn($"Twitch follow: {ex.Message}");
+            BridgeLog.Warn($"Twitch follow: {ex.Message}", Activity.Of(Activity.TwitchDropped));
         }
 
         try
@@ -277,7 +278,7 @@ public sealed class TwitchEventSubClient
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            BridgeLog.Warn($"Twitch bits: {ex.Message}");
+            BridgeLog.Warn($"Twitch bits: {ex.Message}", Activity.Of(Activity.TwitchBitsPermission));
         }
 
         if (!redemptions)
@@ -303,7 +304,7 @@ public sealed class TwitchEventSubClient
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            BridgeLog.Warn($"Twitch recompensas: {ex.Message}");
+            BridgeLog.Warn($"Twitch recompensas: {ex.Message}", Activity.TwitchRewardsProblem(TwitchRewardsIssue.Setup));
         }
     }
 

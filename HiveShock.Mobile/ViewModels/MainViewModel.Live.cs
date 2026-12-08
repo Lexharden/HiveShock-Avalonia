@@ -7,6 +7,7 @@ using HiveShock.Hosting;
 using HiveShock.Live;
 using HiveShock.Logging;
 using HiveShock.Mobile.Services;
+using HiveShock.Localization;
 
 namespace HiveShock.Mobile.ViewModels;
 
@@ -33,7 +34,7 @@ public sealed partial class MainViewModel
     [ObservableProperty] private bool _isRunning;
     [ObservableProperty] private bool _isLive;
     [ObservableProperty] private bool _isConnecting;
-    [ObservableProperty] private string _statusTitle = "Listo para conectar";
+    [ObservableProperty] private string _statusTitle = Loc.T("mobile.ui.listo_para_conectar");
     [ObservableProperty] private string _statusDetail = "";
     [ObservableProperty] private string _elapsedText = "";
     [ObservableProperty] private bool _isPaused;
@@ -50,14 +51,14 @@ public sealed partial class MainViewModel
 
     public bool CanEdit => !IsRunning;
     public bool HasKeepAliveLost => KeepAliveLostText.Length > 0;
-    public string ConnectLabel => IsRunning ? "Detener directo" : IsConnecting ? "Conectando…" : "Conectar";
+    public string ConnectLabel => IsRunning ? Loc.T("mobile.ui.detener_directo") : IsConnecting ? Loc.T("shell.status_connecting") : Loc.T("mobile.ui.connect");
     public bool CanConnect => !IsConnecting;
 
     public bool SupportsCounter => Runtime.Profile.Info.SupportsDeathEvents;
     public bool SupportsRescue => Runtime.Profile.Info.SupportsRescue;
     public bool SupportsDeleteSave => Runtime.Profile.Info.SupportsDeleteSave;
     public bool HasGameActions => SupportsRescue || SupportsDeleteSave;
-    public string CounterTitle => CounterLives ? "Vidas" : "Muertes";
+    public string CounterTitle => CounterLives ? Loc.T("overlay_title.lives") : Loc.T("overlay_title.deaths");
 
     /// <summary>Falta algo para poder conectar (usuario de TikTok o cuenta de Twitch).</summary>
     public bool NeedsSetup => !Runtime.Options.HasAnyLivePort && !(TikTokEnabled && TikTokUser.Trim().TrimStart('@').Length > 0);
@@ -65,13 +66,13 @@ public sealed partial class MainViewModel
     public bool NeedsBackgroundPermissions => !Background.IsComplete;
 
     // Píldoras de estado
-    public string TikTokChip => !TikTokEnabled ? "TikTok apagado"
-        : string.IsNullOrWhiteSpace(TikTokUser) ? "TikTok sin usuario"
+    public string TikTokChip => !TikTokEnabled ? Loc.T("mobile.ui.tiktok_apagado")
+        : string.IsNullOrWhiteSpace(TikTokUser) ? Loc.T("studio.tiktok_no_user")
         : "@" + TikTokUser.Trim().TrimStart('@');
-    public string TwitchChip => !TwitchEnabled ? "Twitch apagado"
-        : string.IsNullOrWhiteSpace(Runtime.Options.TwitchUserLogin) ? "Twitch sin cuenta"
+    public string TwitchChip => !TwitchEnabled ? Loc.T("mobile.ui.twitch_apagado")
+        : string.IsNullOrWhiteSpace(Runtime.Options.TwitchUserLogin) ? Loc.T("studio.twitch_no_account")
         : "@" + Runtime.Options.TwitchUserLogin;
-    public string GameChip => $"{GameName} · {(HostIsLocal ? "este teléfono" : GameHost.Trim())}";
+    public string GameChip => $"{GameName} · {(HostIsLocal ? Loc.T("mobile.ui.this_phone") : GameHost.Trim())}";
     public bool TikTokOn => PortIs(LivePortIds.TikTok, LivePortStatus.Live);
     public bool TwitchOn => PortIs(LivePortIds.Twitch, LivePortStatus.Live);
     public bool TikTokProblem => PortIs(LivePortIds.TikTok, LivePortStatus.Error);
@@ -142,7 +143,7 @@ public sealed partial class MainViewModel
             Runtime.SetTwitchEnabled(TwitchEnabled);
             if (!Runtime.Options.HasAnyLivePort)
             {
-                Toast("Escribe tu usuario de TikTok o entra con Twitch (en Ajustes) para conectar.", error: true);
+                Toast(Loc.T("mobile.ui.escribe_tu_usuario_de_tiktok"), error: true);
                 return;
             }
 
@@ -160,7 +161,7 @@ public sealed partial class MainViewModel
             _clock.Start();
             StartKeepAlive();
             _ = WatchAsync();
-            Feed.Add(IsDryRun ? "Conectado en modo ensayo: no se manda nada al juego." : "Conectado. Puedes abrir el juego: HiveShock sigue en segundo plano.");
+            Feed.Add(IsDryRun ? Loc.T("mobile.ui.conectado_en_modo_ensayo_no") : Loc.T("mobile.ui.conectado_puedes_abrir_el_juego"));
         }
         catch (Exception ex)
         {
@@ -212,7 +213,7 @@ public sealed partial class MainViewModel
         }
         catch (Exception ex)
         {
-            Toast($"Segundo plano: {ex.Message}", error: true);
+            Toast(Loc.T("mobile.ui.background_failed", ex.Message), error: true);
         }
     }
 
@@ -230,12 +231,12 @@ public sealed partial class MainViewModel
 
     private LiveNotificationState NotificationState() => new(
         IsPaused,
-        IsPaused ? "Efectos en pausa. Toca para volver." : IsDryRun ? "Modo ensayo. Toca para volver." : "Directo activo. Toca para volver.");
+        IsPaused ? Loc.T("mobile.ui.efectos_en_pausa_toca_para") : IsDryRun ? Loc.T("mobile.ui.modo_ensayo_toca_para_volver") : Loc.T("mobile.ui.directo_activo_toca_para_volver"));
 
     /// <summary>Android cortó el segundo plano (tope de ~6 h): se da el directo por terminado y se avisa.</summary>
     private void OnKeepAliveLost() => Dispatcher.UIThread.Post(async () =>
     {
-        KeepAliveLostText = "Android cortó el segundo plano tras unas 6 horas y el directo se detuvo. Pulsa Conectar para seguir.";
+        KeepAliveLostText = Loc.T("mobile.ui.android_corto_el_segundo_plano");
         if (Runtime.IsRunning)
         {
             await StopAsync().ConfigureAwait(true);
@@ -275,13 +276,13 @@ public sealed partial class MainViewModel
             ElapsedText = "";
         }
 
-        StatusTitle = IsConnecting ? "Conectando…"
-            : !running ? "Listo para conectar"
-            : IsPaused ? "En pausa"
-            : IsLive ? "En vivo"
-            : "Esperando al directo";
+        StatusTitle = IsConnecting ? Loc.T("shell.status_connecting")
+            : !running ? Loc.T("mobile.ui.listo_para_conectar")
+            : IsPaused ? Loc.T("mobile.ui.en_pausa")
+            : IsLive ? Loc.T("common.en_vivo")
+            : Loc.T("mobile.ui.esperando_al_directo");
         StatusDetail = !running
-            ? (NeedsSetup ? "Configura TikTok o Twitch en Ajustes." : "Pulsa Conectar cuando empieces el directo.")
+            ? (NeedsSetup ? Loc.T("mobile.ui.configura_tiktok_o_twitch_en") : Loc.T("mobile.ui.pulsa_conectar_cuando_empieces_el"))
             : Runtime.Ports.StatusSummary();
         Profile.RefreshCanEdit();
         OnPropertyChanged(nameof(CanEdit));
@@ -365,7 +366,7 @@ public sealed partial class MainViewModel
     {
         if (SelectedEffect is null)
         {
-            Toast("Elige un efecto.", error: true);
+            Toast(Loc.T("mobile.ui.elige_un_efecto"), error: true);
             return;
         }
 
@@ -373,7 +374,7 @@ public sealed partial class MainViewModel
         {
             Runtime.SaveGameHost(GameHost);
             await Runtime.SendEffectAsync(SelectedEffect.Id).ConfigureAwait(true);
-            Feed.Add($"Prueba: {SelectedEffect.Display}", ActivityKind.Effect);
+            Feed.Add(Loc.T("mobile.ui.test_effect", SelectedEffect.Display), ActivityKind.Effect);
         }
         catch (Exception ex)
         {
@@ -481,7 +482,7 @@ public sealed partial class MainViewModel
         try
         {
             await Runtime.RescueAsync().ConfigureAwait(true);
-            Feed.Add("Rescate enviado al juego.", ActivityKind.Effect);
+            Feed.Add(Loc.T("mobile.ui.rescate_enviado_al_juego"), ActivityKind.Effect);
         }
         catch (Exception ex)
         {
@@ -503,7 +504,7 @@ public sealed partial class MainViewModel
         try
         {
             await Runtime.DeleteSaveAsync().ConfigureAwait(true);
-            Feed.Add("Borrado de partida enviado al juego.", ActivityKind.Warn);
+            Feed.Add(Loc.T("mobile.ui.borrado_de_partida_enviado_al"), ActivityKind.Warn);
         }
         catch (Exception ex)
         {
@@ -518,11 +519,11 @@ public sealed partial class MainViewModel
 
     private void OnAlert(object? sender, OverlayAlertEventArgs e) => Dispatcher.UIThread.Post(() =>
     {
-        var who = string.IsNullOrWhiteSpace(e.User) ? "Alguien" : e.User;
+        var who = string.IsNullOrWhiteSpace(e.User) ? Loc.T("sample.someone") : e.User;
         if (e.Kind == "follow")
         {
             Stats.AddFollow();
-            Feed.Add($"{who} te sigue", ActivityKind.Follow);
+            Feed.Add(Loc.T("mobile.ui.follows_you", who), ActivityKind.Follow);
             return;
         }
 
@@ -537,7 +538,7 @@ public sealed partial class MainViewModel
         var catalog = Runtime.Catalog.FindByKey(e.GiftId.Length > 0 ? e.GiftId : e.Title);
         Stats.AddGift(who, e.Count, mapped?.Diamonds ?? catalog?.Diamonds);
         var image = GiftImageCache.Load(mapped?.Model.ResolvedImagePath ?? catalog?.ImagePath);
-        Feed.Add(e.Count > 1 ? $"{who} envió {e.Title} ×{e.Count}" : $"{who} envió {e.Title}", ActivityKind.Gift, image);
+        Feed.Add(e.Count > 1 ? Loc.T("mobile.ui.sent_gift_combo", who, e.Title, e.Count) : Loc.T("mobile.ui.sent_gift", who, e.Title), ActivityKind.Gift, image);
     });
 
     private void OnEffectFired(object? sender, OverlayGiftHitEventArgs e) => Dispatcher.UIThread.Post(Stats.AddEffect);
@@ -588,6 +589,6 @@ public sealed partial class MainViewModel
     private void CopyLog()
     {
         MobileHost.CopyText(string.Join(Environment.NewLine, LogLines.Reverse().Select(l => $"{l.Time}  {l.Text}")));
-        Toast("Registro copiado.");
+        Toast(Loc.T("mobile.ui.registro_copiado"));
     }
 }

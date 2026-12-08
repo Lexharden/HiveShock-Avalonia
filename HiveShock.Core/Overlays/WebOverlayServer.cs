@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Channels;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Overlays;
 
@@ -288,7 +289,7 @@ public sealed class WebOverlayServer : IDisposable
 
         if (_token.Length > 0 && !TokenMatches(query))
         {
-            await WriteSimpleAsync(stream, 403, "text/plain", "Falta la clave (?k=...) de la URL."u8.ToArray(), head, ct).ConfigureAwait(false);
+            await WriteSimpleAsync(stream, 403, "text/plain", Encoding.UTF8.GetBytes(Loc.T("web_server.missing_key")), head, ct).ConfigureAwait(false);
             return;
         }
 
@@ -343,7 +344,8 @@ public sealed class WebOverlayServer : IDisposable
         var suffix = query.Length > 0 ? "?" + query : "";
         var sb = new StringBuilder("<!doctype html><meta charset=utf-8><title>HiveShock</title>")
             .Append("<body style=\"font:16px system-ui;background:#0E1520;color:#F7F7F7;padding:24px\">")
-            .Append("<h2>HiveShock · overlays para OBS</h2><p>Copia la dirección en una «Fuente de navegador».</p><ul>");
+            .Append("<h2>").Append(WebUtility.HtmlEncode(Loc.T("web_server.index_title"))).Append("</h2><p>")
+            .Append(WebUtility.HtmlEncode(Loc.T("web_server.index_hint"))).Append("</p><ul>");
         foreach (var name in Pages)
         {
             sb.Append($"<li><a style=\"color:#EBA00A\" href=\"/overlay/{name}{suffix}\">/overlay/{name}</a></li>");
@@ -372,7 +374,7 @@ public sealed class WebOverlayServer : IDisposable
 
         if (full)
         {
-            await WriteSimpleAsync(stream, 503, "text/plain", "Demasiadas conexiones"u8.ToArray(), false, ct).ConfigureAwait(false);
+            await WriteSimpleAsync(stream, 503, "text/plain", Encoding.UTF8.GetBytes(Loc.T("web_server.too_many")), false, ct).ConfigureAwait(false);
             return;
         }
 

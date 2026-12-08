@@ -58,7 +58,7 @@ public sealed class KeyMacroRunner : IDisposable
             var busy = _active.TryGetValue(macro.Id, out var n) && n > 0;
             if (busy && macro.Overlap == MacroOverlap.Drop)
             {
-                BridgeLog.Info($"Descartado {macro.Id} <- {user ?? "anon"} ({reason}): ya se está ejecutando");
+                BridgeLog.Info($"Descartado {macro.Id} <- {user ?? "anon"} ({reason}): ya se está ejecutando", Activity.Of(Activity.DiscardedBusy, macro.Id));
                 return false;
             }
 
@@ -153,7 +153,7 @@ public sealed class KeyMacroRunner : IDisposable
         var macro = item.Macro;
         if (item.Generation != Volatile.Read(ref _generation))
         {
-            BridgeLog.Info($"Descartado {macro.Id} <- {item.User ?? "anon"} ({item.Reason}): efectos en pausa");
+            BridgeLog.Info($"Descartado {macro.Id} <- {item.User ?? "anon"} ({item.Reason}): efectos en pausa", Activity.Of(Activity.DiscardedPaused));
             return session;
         }
 

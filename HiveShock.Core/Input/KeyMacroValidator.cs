@@ -1,3 +1,5 @@
+using HiveShock.Localization;
+
 namespace HiveShock.Input;
 
 public static class KeyMacroValidator
@@ -12,12 +14,12 @@ public static class KeyMacroValidator
         var errors = new List<string>();
         if (string.IsNullOrWhiteSpace(macro.Id))
         {
-            errors.Add("La macro no tiene id.");
+            errors.Add(Loc.T("macro_error.no_id"));
         }
 
         if (macro.Steps.Count == 0)
         {
-            errors.Add("La macro no tiene pasos.");
+            errors.Add(Loc.T("macro_error.no_steps"));
         }
 
         var ctrl = false;
@@ -28,23 +30,23 @@ public static class KeyMacroValidator
             var n = i + 1;
             if (!GameKeys.TryGet(s.Key, out _))
             {
-                errors.Add($"Paso {n}: tecla desconocida «{s.Key}».");
+                errors.Add(Loc.T("macro_error.unknown_key", n, s.Key));
                 continue;
             }
 
             if (s.Repeat is < 1 or > MaxRepeat)
             {
-                errors.Add($"Paso {n}: repetir debe estar entre 1 y {MaxRepeat}.");
+                errors.Add(Loc.T("macro_error.repeat_range", n, MaxRepeat));
             }
 
             if (s.Action == KeyAction.Hold && s.HoldMs is < 1 or > MaxHoldMs)
             {
-                errors.Add($"Paso {n}: la duración debe estar entre 1 y {MaxHoldMs} ms.");
+                errors.Add(Loc.T("macro_error.hold_range", n, MaxHoldMs));
             }
 
             if (s.DelayAfterMs < 0 || s.JitterPercent is < 0 or > 100)
             {
-                errors.Add($"Paso {n}: espera o variación fuera de rango.");
+                errors.Add(Loc.T("macro_error.wait_range", n));
             }
 
             var key = s.Key.Trim();
@@ -77,20 +79,19 @@ public static class KeyMacroValidator
 
             if (!macro.AllowDangerous && IsDangerous(key, ctrl, alt))
             {
-                errors.Add($"Paso {n}: «{key}» es una combinación bloqueada (Win, Alt+F4, Alt+Tab, Ctrl+Alt+Supr). " +
-                           "Actívala en la macro si de verdad la quieres.");
+                errors.Add(Loc.T("macro_error.blocked_combo", n, key));
             }
         }
 
         if (!string.IsNullOrWhiteSpace(macro.Hotkey) && !HotkeyCombo.TryParse(macro.Hotkey, out _))
         {
-            errors.Add($"Atajo «{macro.Hotkey}» no válido: usa modificador + tecla (Ctrl+Alt+F5).");
+            errors.Add(Loc.T("macro_error.bad_hotkey", macro.Hotkey));
         }
 
         var total = EstimateTotalMs(macro);
         if (total > macro.MaxTotalMs)
         {
-            errors.Add($"Duración estimada {total} ms supera el tope de {macro.MaxTotalMs} ms.");
+            errors.Add(Loc.T("macro_error.too_long", total, macro.MaxTotalMs));
         }
 
         return errors;

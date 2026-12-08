@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
@@ -7,28 +8,28 @@
     <ScrollViewer>
         <StackPanel Margin="16,6,16,24">
             <TextBlock Classes="caption" Margin="0,0,0,12"
-                       Text="Palabras del chat de TikTok que lanzan un efecto (por ejemplo «!salto»). El de Twitch está en su sección." />
+                       Text="{i18n:Tr mobile.chat_section.palabras_del_chat_de_tiktok}" />
 
             <Border Classes="card">
                 <StackPanel Spacing="12">
                     <DockPanel>
                         <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ChatEnabled}" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Classes="h2" Text="Comandos de chat" />
-                            <TextBlock Classes="caption" Text="Apagado: el chat no lanza nada." />
+                            <TextBlock Classes="h2" Text="{i18n:Tr tutorial.chat.title}" />
+                            <TextBlock Classes="caption" Text="{i18n:Tr mobile.chat_section.apagado_el_chat_no_lanza}" />
                         </StackPanel>
                     </DockPanel>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10" IsVisible="{Binding ChatEnabled}">
                         <StackPanel>
-                            <TextBlock Classes="label" Text="Empieza por" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.common.empieza_por}" />
                             <TextBox Text="{Binding ChatPrefix}" HorizontalContentAlignment="Center" />
                         </StackPanel>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Classes="label" Text="Espera (s) por persona" TextWrapping="Wrap" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.common.espera_s_por_persona}" TextWrapping="Wrap" />
                             <TextBox Text="{Binding ChatCooldownText}" TextInputOptions.ContentType="Digits" HorizontalContentAlignment="Center" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Classes="label" Text="Espera (s) general" TextWrapping="Wrap" />
+                            <TextBlock Classes="label" Text="{i18n:Tr mobile.common.espera_s_general}" TextWrapping="Wrap" />
                             <TextBox Text="{Binding ChatGlobalGapText}" TextInputOptions.ContentType="Digits" HorizontalContentAlignment="Center" />
                         </StackPanel>
                     </Grid>
@@ -40,19 +41,19 @@
                     <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding AddCommandCommand}">
                         <StackPanel Classes="btn">
                             <ctl:Icon Data="{StaticResource Icon.Plus}" />
-                            <TextBlock Text="Añadir" />
+                            <TextBlock Text="{i18n:Tr tik_tok.anadir}" />
                         </StackPanel>
                     </Button>
-                    <TextBlock Classes="overline" Text="PALABRAS" VerticalAlignment="Center" />
+                    <TextBlock Classes="overline" Text="{i18n:Tr mobile.chat_section.palabras}" VerticalAlignment="Center" />
                 </DockPanel>
                 <TextBlock Classes="caption" IsVisible="{Binding !HasChatCommands}" Margin="4,0,0,8"
-                           Text="Sin palabras todavía." />
+                           Text="{i18n:Tr mobile.chat_section.sin_palabras_todavia}" />
                 <ItemsControl ItemsSource="{Binding ChatCommands}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:ChatMapRow">
                             <Border Classes="card" Padding="12" Margin="0,0,0,8">
-                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
-                                    <TextBox Text="{Binding Word}" PlaceholderText="palabra (sin el prefijo)" />
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                                    <TextBox Text="{Binding Word}" PlaceholderText="{i18n:Tr mobile.common.palabra_sin_el_prefijo}" />
                                     <Button Grid.Column="1" Classes="icon"
                                             Command="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).RemoveCommandCommand}"
                                             CommandParameter="{Binding}">
@@ -62,6 +63,7 @@
                                               ItemsSource="{Binding $parent[UserControl].((vm:EventsMapViewModel)DataContext).EffectsWithNone}"
                                               SelectedValue="{Binding Effect}" SelectedValueBinding="{Binding Id}"
                                               DisplayMemberBinding="{Binding Display}" />
+                                    <ctl:MoreStepsExpander Grid.Row="2" Grid.ColumnSpan="2" DataContext="{Binding Steps}" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

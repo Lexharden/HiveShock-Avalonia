@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using HiveShock.Avalonia.Services;
 using HiveShock.Avalonia.Themes;
 using HiveShock.Overlays;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.Views.Overlays;
 
@@ -199,7 +200,7 @@ public sealed class TwitchBoardView : Grid
 
         if (_blocks.Children.Count == 0)
         {
-            _blocks.Children.Add(Muted("Activa algún bloque del panel de Twitch.", look, u));
+            _blocks.Children.Add(Muted(Loc.T("twitch_board.no_blocks"), look, u));
         }
 
         var before = _lastTotal;
@@ -281,13 +282,13 @@ public sealed class TwitchBoardView : Grid
                 FontSize = _f.Title * u * 0.85,
                 Foreground = new SolidColorBrush(_f.TitleColor),
             };
-            last.Inlines!.Add(new global::Avalonia.Controls.Documents.Run("Último: "));
+            last.Inlines!.Add(new global::Avalonia.Controls.Documents.Run(Loc.T("twitch_board.last")));
             last.Inlines.Add(new global::Avalonia.Controls.Documents.Run(tally.LastCheerUser)
             {
                 Foreground = new SolidColorBrush(_f.TextColor),
                 FontWeight = FontWeight.Bold,
             });
-            last.Inlines.Add(new global::Avalonia.Controls.Documents.Run($" · {tally.LastCheerBits.ToString("N0", Numbers)} bits"));
+            last.Inlines.Add(new global::Avalonia.Controls.Documents.Run(" · " + Loc.T("twitch_board.bits", tally.LastCheerBits.ToString("N0", Numbers))));
             body.Children.Add(last);
         }
 
@@ -306,7 +307,7 @@ public sealed class TwitchBoardView : Grid
         var seen = new HashSet<string>(StringComparer.Ordinal);
         if (rows.Count == 0)
         {
-            list.Children.Add(Muted("Aún no hay bits", look, u));
+            list.Children.Add(Muted(Loc.T("twitch_board.no_bits"), look, u));
         }
 
         for (var i = 0; i < rows.Count; i++)
@@ -342,7 +343,7 @@ public sealed class TwitchBoardView : Grid
         var seen = new HashSet<string>(StringComparer.Ordinal);
         if (rows.Count == 0)
         {
-            list.Children.Add(Muted("Aún no hay canjes", look, u));
+            list.Children.Add(Muted(Loc.T("twitch_board.no_redeems"), look, u));
         }
 
         foreach (var r in rows)

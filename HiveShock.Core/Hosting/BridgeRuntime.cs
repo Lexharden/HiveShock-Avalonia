@@ -9,6 +9,7 @@ using HiveShock.Platform;
 using HiveShock.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using HiveShock.Localization;
 
 namespace HiveShock.Hosting;
 
@@ -164,7 +165,7 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         gifts.Reload(profile.GiftsPath);
         var catalog = GiftCatalogStore.LoadOrCreate();
 
-        BridgeLog.Info($"Perfil activo: {profile.DisplayName} ({profile.Id}) → {options.GameHost}:{options.GamePort}");
+        BridgeLog.Info($"Perfil activo: {profile.DisplayName} ({profile.Id}) → {options.GameHost}:{options.GamePort}", Activity.Of(Activity.ProfileChanged, profile.DisplayName));
         var runtime = new BridgeRuntime(options, profile, effects, gifts, catalog, library);
         runtime.Goals.ApplyDefinitions(gifts.Snapshot.Goals);
         runtime.ApplyHotkeys();
@@ -264,7 +265,7 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
             DeathCounter.Reset();
             if (string.Equals(e.Event, "save_deleted", StringComparison.OrdinalIgnoreCase))
             {
-                BridgeLog.Info("Partida borrada en el juego.");
+                BridgeLog.Info("Partida borrada en el juego.", Activity.Of(Activity.SaveDeleted));
             }
         }
     }
@@ -292,7 +293,7 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         {
             if (_host != null)
             {
-                throw new InvalidOperationException("El bridge ya está en marcha.");
+                throw new InvalidOperationException(Loc.T("error.already_running"));
             }
         }
 
@@ -314,12 +315,12 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
 
         if (mode is BridgeRunMode.Capture && !Options.TikTokReady)
         {
-            throw new InvalidOperationException("Anotar regalos necesita el canal TikTok activo y un usuario.");
+            throw new InvalidOperationException(Loc.T("error.capture_needs_tiktok"));
         }
 
         if (mode is BridgeRunMode.Live && !Options.HasAnyLivePort)
         {
-            throw new InvalidOperationException("Activa al menos un canal (TikTok o Twitch) antes de conectar.");
+            throw new InvalidOperationException(Loc.T("error.no_channel"));
         }
 
         Ports.ResetSession();
@@ -513,7 +514,7 @@ public sealed partial class BridgeRuntime : IAsyncDisposable
         RewardManager.SettleOutstanding(keepPending);
         SyncTwitchRewards();
         await RewardManager.FlushAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
-        BridgeLog.Info("Detenido.");
+        BridgeLog.Info("Detenido.", Activity.Of(Activity.Stopped));
     }
 
     public async ValueTask DisposeAsync()

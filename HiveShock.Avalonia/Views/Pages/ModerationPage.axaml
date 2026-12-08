@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Avalonia.ViewModels"
              xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -7,8 +8,8 @@
     <!-- Izquierda: controles de emergencia. Derecha: espectadores (recientes y bloqueados), a todo el alto. -->
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16" Spacing="2">
-            <TextBlock Classes="h1" Text="Moderación" />
-            <TextBlock Classes="caption" Text="Frena a los espectadores que abusan de los efectos. No cambia lo que ya tienes configurado." />
+            <TextBlock Classes="h1" Text="{i18n:Tr common.moderacion}" />
+            <TextBlock Classes="caption" Text="{i18n:Tr moderation.frena_a_los_espectadores_que}" />
         </StackPanel>
 
         <Grid>
@@ -28,8 +29,8 @@
                                     <ctl:Icon Data="{StaticResource Icon.Pause}" Size="17" Foreground="{DynamicResource DangerBrush}" />
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Classes="h2" Text="Pausa de emergencia" />
-                                    <TextBlock Classes="caption" Text="También en la barra de arriba" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr moderation.pausa_de_emergencia}" />
+                                    <TextBlock Classes="caption" Text="{i18n:Tr moderation.tambien_en_la_barra_de}" />
                                 </StackPanel>
                             </StackPanel>
                             <TextBlock Text="{Binding PauseStatus}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" />
@@ -37,7 +38,7 @@
                                     HorizontalContentAlignment="Center" Margin="0,0,0,10"
                                     Content="{Binding PauseLabel}" Command="{Binding TogglePauseCommand}" />
                             <TextBlock Classes="caption"
-                                       Text="Con la pausa, regalos, seguidores, likes, compartidos, bits y comandos de chat dejan de activar efectos y metas, y lo que ya esperaba turno se descarta. Los avisos siguen igual. La pausa no se guarda: al abrir HiveShock siempre empieza reanudada." />
+                                       Text="{i18n:Tr moderation.con_la_pausa_regalos_seguidores}" />
                         </StackPanel>
                     </Border>
 
@@ -48,33 +49,33 @@
                                     <ctl:Icon Data="{StaticResource Icon.Power}" Size="17" Foreground="{DynamicResource GoldTextBrush}" />
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Classes="h2" Text="Reiniciar el equipo" />
-                                    <TextBlock Classes="caption" Text="Efecto «Sistema: Reiniciar el equipo»" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr moderation.reiniciar_el_equipo}" />
+                                    <TextBlock Classes="caption" Text="{i18n:Tr moderation.efecto_sistema_reiniciar_el_equipo}" />
                                 </StackPanel>
                             </StackPanel>
                             <TextBlock Text="{Binding SystemFx.StatusText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" />
                             <TextBlock Classes="caption" Margin="0,0,0,12"
-                                       Text="Puedes asignarlo a un regalo, comando, bits o meta. Empieza desarmado en cada sesión y, al dispararse, hay una cuenta atrás que puedes cancelar. Solo se ejecuta una vez por sesión y nunca en modo ensayo ni con la pausa." />
+                                       Text="{i18n:Tr moderation.puedes_asignarlo_a_un_regalo}" />
                             <UniformGrid Columns="2" Margin="0,0,0,12">
                                 <Button Classes="secondary" Classes.danger="{Binding SystemFx.Armed}" Margin="0,0,4,0"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                         Content="{Binding SystemFx.ArmLabel}" Command="{Binding SystemFx.ToggleArmCommand}" />
                                 <Button Classes="secondary" Margin="4,0,0,0"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                        Content="Probar" Command="{Binding SystemFx.PreviewCommand}"
-                                        ToolTip.Tip="Muestra la cuenta atrás sin reiniciar nada." />
+                                        Content="{i18n:Tr moderation.probar}" Command="{Binding SystemFx.PreviewCommand}"
+                                        ToolTip.Tip="{i18n:Tr moderation.muestra_la_cuenta_atras_sin}" />
                             </UniformGrid>
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,2">
-                                <TextBlock Classes="fieldLabel" Text="Cuenta atrás" Margin="0" VerticalAlignment="Center" />
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Tr moderation.cuenta_atras}" Margin="0" VerticalAlignment="Center" />
                                 <TextBox Text="{Binding SystemFx.CountdownText}" Width="80" HorizontalContentAlignment="Center" />
-                                <TextBlock Classes="caption" Text="s (10 a 300)" VerticalAlignment="Center" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr moderation.s_10_a_300}" VerticalAlignment="Center" />
                             </StackPanel>
-                            <CheckBox Content="Forzar: cerrar programas sin preguntar" Margin="0,8,0,0"
-                                      ToolTip.Tip="Se pierde lo que no esté guardado."
+                            <CheckBox Content="{i18n:Tr moderation.forzar_cerrar_programas_sin_preguntar}" Margin="0,8,0,0"
+                                      ToolTip.Tip="{i18n:Tr moderation.se_pierde_lo_que_no}"
                                       IsChecked="{Binding SystemFx.Force}" />
                             <Border Classes="callout warn" Margin="0,10,0,0">
                                 <TextBlock Classes="caption" Foreground="{DynamicResource TextBrush}"
-                                           Text="Al armarlo se asigna el regalo León (Lion) como disparador si tu perfil no lo usa ya. Mientras cuenta, Ctrl+Alt+Shift+F12 lo cancela aunque estés en el juego." />
+                                           Text="{i18n:Tr moderation.al_armarlo_se_asigna_el}" />
                             </Border>
                             <TextBlock Text="{Binding SystemFx.Message}" Classes="caption" Margin="0,8,0,0"
                                        IsVisible="{Binding SystemFx.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -90,11 +91,11 @@
                         <Border DockPanel.Dock="Top" Classes="paneHeader">
                             <StackPanel VerticalAlignment="Center" Spacing="2">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Classes="h2" Text="Quién activó efectos hace poco" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr moderation.quien_activo_efectos_hace_poco}" />
                                     <Border Classes="pill"><TextBlock Text="{Binding Recent.Count}" /></Border>
                                 </StackPanel>
                                 <TextBlock Classes="caption" FontSize="11"
-                                           Text="Se reconocen por su ID, aunque cambien de @usuario." />
+                                           Text="{i18n:Tr moderation.se_reconocen_por_su_id}" />
                             </StackPanel>
                         </Border>
                         <Panel>
@@ -109,7 +110,7 @@
                                                             Command="{Binding $parent[UserControl].((vm:ModerationViewModel)DataContext).BlockCommand}">
                                                         <StackPanel Classes="btnContent">
                                                             <ctl:Icon Data="{StaticResource Icon.Shield}" />
-                                                            <TextBlock Text="Bloquear" />
+                                                            <TextBlock Text="{i18n:Tr moderation.bloquear}" />
                                                         </StackPanel>
                                                     </Button>
                                                     <Border DockPanel.Dock="Right" Classes="pill" Margin="8,0,0,0"
@@ -129,8 +130,8 @@
                             </ScrollViewer>
                             <StackPanel Classes="empty" IsVisible="{Binding !HasRecent}">
                                 <ctl:Icon Data="{StaticResource Icon.Activity}" />
-                                <TextBlock Classes="h2" Text="Nadie todavía" />
-                                <TextBlock Classes="caption" Text="Cuando haya actividad en el directo aparecerá aquí quién disparó cada efecto." />
+                                <TextBlock Classes="h2" Text="{i18n:Tr moderation.nadie_todavia}" />
+                                <TextBlock Classes="caption" Text="{i18n:Tr moderation.cuando_haya_actividad_en_el}" />
                             </StackPanel>
                         </Panel>
                     </DockPanel>
@@ -141,11 +142,11 @@
                         <Border DockPanel.Dock="Top" Classes="paneHeader">
                             <StackPanel VerticalAlignment="Center" Spacing="2">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Classes="h2" Text="Bloqueados" />
+                                    <TextBlock Classes="h2" Text="{i18n:Tr moderation.bloqueados}" />
                                     <Border Classes="pill"><TextBlock Text="{Binding Blocked.Count}" /></Border>
                                 </StackPanel>
                                 <TextBlock Classes="caption" FontSize="11"
-                                           Text="No activan efectos ni metas y no cuentan como seguidores." />
+                                           Text="{i18n:Tr moderation.no_activan_efectos_ni_metas}" />
                             </StackPanel>
                         </Border>
                         <!-- Bloquear a mano -->
@@ -156,12 +157,12 @@
                                         <RadioButton Classes="chip seg" Content="TikTok" IsChecked="{Binding NewIsTikTok}" GroupName="ModerationPort" />
                                         <RadioButton Classes="chip seg" Content="Twitch" IsChecked="{Binding NewIsTwitch}" GroupName="ModerationPort" />
                                     </UniformGrid>
-                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="Bloquear por @usuario" />
+                                    <TextBlock Classes="fieldLabel" Margin="0" VerticalAlignment="Center" Text="{i18n:Tr moderation.bloquear_por_usuario}" />
                                 </DockPanel>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0"
-                                            Content="Bloquear" Command="{Binding AddHandleCommand}" />
-                                    <TextBox Text="{Binding NewHandle}" PlaceholderText="@usuario o enlace de su perfil" />
+                                            Content="{i18n:Tr moderation.bloquear}" Command="{Binding AddHandleCommand}" />
+                                    <TextBox Text="{Binding NewHandle}" PlaceholderText="{i18n:Tr moderation.usuario_o_enlace_de_su}" />
                                 </DockPanel>
                                 <TextBlock Text="{Binding Message}" Classes="caption"
                                            IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -175,7 +176,7 @@
                                             <Border Padding="10,8">
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" Classes="ghost" Margin="8,0,0,0"
-                                                            Content="Desbloquear" CommandParameter="{Binding}"
+                                                            Content="{i18n:Tr moderation.desbloquear}" CommandParameter="{Binding}"
                                                             Command="{Binding $parent[UserControl].((vm:ModerationViewModel)DataContext).UnblockCommand}" />
                                                     <StackPanel VerticalAlignment="Center" Spacing="2">
                                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -190,7 +191,7 @@
                             </ScrollViewer>
                             <StackPanel Classes="empty" IsVisible="{Binding !HasBlocked}">
                                 <ctl:Icon Data="{StaticResource Icon.Shield}" />
-                                <TextBlock Classes="h2" Text="No hay nadie bloqueado" />
+                                <TextBlock Classes="h2" Text="{i18n:Tr moderation.no_hay_nadie_bloqueado}" />
                             </StackPanel>
                         </Panel>
                     </DockPanel>

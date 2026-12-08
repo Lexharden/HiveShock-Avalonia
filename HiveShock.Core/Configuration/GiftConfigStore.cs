@@ -1,5 +1,6 @@
 using System.Globalization;
 using HiveShock.Input;
+using HiveShock.Localization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -104,7 +105,7 @@ public sealed class GiftConfigStore
         var groups = Snapshot.Groups;
         if (groups.Count == 0)
         {
-            Console.WriteLine("  (sin mapeos)");
+            Console.WriteLine("  " + Loc.T("cli.no_mappings"));
             return;
         }
 

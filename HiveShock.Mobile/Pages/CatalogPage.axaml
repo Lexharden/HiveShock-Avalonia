@@ -1,13 +1,14 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.CatalogPage"
              x:DataType="vm:GiftsMapViewModel"
-             Header="Catálogo de TikTok">
+             Header="{i18n:Tr mobile.catalog.catalogo_de_tiktok}">
     <DockPanel Margin="16,12,16,0">
         <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-            <TextBox x:Name="Search" Text="{Binding CatalogSearch}" PlaceholderText="Buscar por nombre o id…">
+            <TextBox x:Name="Search" Text="{Binding CatalogSearch}" PlaceholderText="{i18n:Tr mobile.catalog.buscar_por_nombre_o_id}">
                 <TextBox.InnerLeftContent>
                     <ctl:Icon Data="{StaticResource Icon.Search}" Size="18" Margin="10,0,0,0"
                               Foreground="{DynamicResource MutedBrush}" />

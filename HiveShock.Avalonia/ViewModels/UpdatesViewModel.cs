@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using HiveShock.Configuration;
 using HiveShock.Logging;
 using HiveShock.Updates;
+using HiveShock.Localization;
 
 namespace HiveShock.Avalonia.ViewModels;
 
@@ -62,7 +63,14 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
     public ObservableCollection<ReleaseRow> Rows { get; } = [];
 
-    public string CurrentVersionText => $"Versión instalada: {_service.CurrentVersion}";
+    public string CurrentVersionText => Loc.T("updates.installed_version", _service.CurrentVersion);
+
+    /// <summary>Cambió el idioma: estado y filas de versiones en el nuevo.</summary>
+    public override void OnLanguageChanged()
+    {
+        Refresh();
+        base.OnLanguageChanged();
+    }
 
     [ObservableProperty] private bool _checkOnStart = true;
     [ObservableProperty] private bool _includePrereleases;
@@ -125,14 +133,14 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             if (result.Ok)
             {
                 BridgeLog.Info($"HiveShock se actualizó a la versión {result.ToVersion}.");
-                _shell.Dialogs.Info("Actualización lista", $"HiveShock se actualizó a la versión {result.ToVersion}.");
+                _shell.Dialogs.Info(Loc.T("updates.done_title"), Loc.T("updates.done", result.ToVersion));
             }
             else
             {
-                var restored = result.RolledBack ? "Se restauró la versión anterior." : "No se pudo restaurar del todo la versión anterior.";
+                var restored = result.RolledBack ? Loc.T("updates.rolled_back") : Loc.T("updates.rollback_partial");
                 BridgeLog.Warn($"La actualización a {result.ToVersion} falló: {result.Error}");
-                _shell.Dialogs.Warn("La actualización falló",
-                    $"No se pudo instalar la versión {result.ToVersion}. {restored}\n\nMotivo: {result.Error}");
+                _shell.Dialogs.Warn(Loc.T("updates.failed_title"),
+                    Loc.T("updates.failed", result.ToVersion, restored, result.Error));
             }
         }
 
@@ -160,7 +168,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             : _shell.Dialogs.ShowWhatsNewAsync(
                 [new ChangelogEntry(row.Version, null, row.Release.Notes)],
                 $"HiveShock {row.Version}",
-                row.DateText.Length > 0 ? $"Publicada el {row.DateText}." : null);
+                row.DateText.Length > 0 ? Loc.T("shell.whats_new_published", row.DateText) : null);
 
     [RelayCommand]
     private void SkipLatest()
@@ -182,12 +190,11 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
         var older = release.Semver is { } v && SemVer.TryParse(_service.CurrentVersion) is { } cur && v < cur;
         var live = _shell.IsRunning
-            ? "\n\nAhora mismo estás conectado: la conexión se cerrará y los efectos pendientes se perderán."
+            ? "\n\n" + Loc.T("updates.connected_warning")
             : "";
-        var verb = older ? $"Volver a la versión {release.Version} (anterior a la tuya)" : $"Instalar la versión {release.Version}";
-        var ok = await _shell.Dialogs.ConfirmAsync("Actualizar HiveShock",
-            $"{verb}.\n\nHiveShock se cerrará y se volverá a abrir solo en unos segundos. Tus perfiles, regalos, metas y credenciales no se tocan; " +
-            $"si algo falla se restaura la versión actual.{live}").ConfigureAwait(true);
+        var verb = older ? Loc.T("updates.verb_downgrade", release.Version) : Loc.T("updates.verb_install", release.Version);
+        var ok = await _shell.Dialogs.ConfirmAsync(Loc.T("updates.confirm_title"),
+            Loc.T("updates.confirm", verb) + live).ConfigureAwait(true);
         if (!ok)
         {
             return;
@@ -206,8 +213,8 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
             if (!_service.DownloadVerified)
             {
-                var go = await _shell.Dialogs.ConfirmAsync("Sin código de verificación",
-                    "Esta versión no trae código de verificación, así que solo se comprobó que la descarga está completa. ¿Instalar igualmente?")
+                var go = await _shell.Dialogs.ConfirmAsync(Loc.T("updates.unverified_title"),
+                    Loc.T("updates.unverified"))
                     .ConfigureAwait(true);
                 if (!go)
                 {
@@ -244,20 +251,20 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         ProgressPercent = s.Progress * 100;
         HasError = s.Error.Length > 0 && s.State == UpdateState.Failed;
         HasUpdate = announce is not null;
-        BadgeText = announce is null ? "" : $"Nueva versión {announce.Version}";
-        InstallLatestText = latest is null ? "" : $"Instalar {latest.Version}";
+        BadgeText = announce is null ? "" : Loc.T("updates.badge_new", announce.Version);
+        InstallLatestText = latest is null ? "" : Loc.T("updates.install_version", latest.Version);
 
         (StatusText, StatusDetail) = s.State switch
         {
-            UpdateState.Checking => ("Buscando actualizaciones…", ""),
-            UpdateState.Downloading => ($"Descargando {s.Downloaded?.Version}… {s.Progress:P0}", "Puedes seguir usando HiveShock."),
+            UpdateState.Checking => (Loc.T("updates.state_checking"), ""),
+            UpdateState.Downloading => (Loc.T("updates.state_downloading", s.Downloaded?.Version, s.Progress), Loc.T("updates.state_downloading_detail")),
             UpdateState.Ready when s.Downloaded is not null =>
-                ($"La versión {s.Downloaded.Version} está lista para instalar", "Ya está descargada y verificada."),
-            UpdateState.Applying => ("Instalando…", "HiveShock se cerrará y se volverá a abrir."),
-            UpdateState.Failed => ("No se pudo completar", s.Error),
-            _ when latest is not null => ($"Hay una versión nueva: {latest.Version}", latest.Prerelease ? "Es una versión beta: puede tener fallos." : ""),
-            UpdateState.UpToDate => ("Estás al día", s.LastChecked is { } t ? $"Última comprobación: {t:g}" : ""),
-            _ => ("Aún no se ha comprobado", "Pulsa «Buscar actualizaciones»."),
+                (Loc.T("updates.state_ready", s.Downloaded.Version), Loc.T("updates.state_ready_detail")),
+            UpdateState.Applying => (Loc.T("updates.state_applying"), Loc.T("updates.state_applying_detail")),
+            UpdateState.Failed => (Loc.T("updates.state_failed"), s.Error),
+            _ when latest is not null => (Loc.T("updates.state_available", latest.Version), latest.Prerelease ? Loc.T("updates.state_beta") : ""),
+            UpdateState.UpToDate => (Loc.T("updates.state_up_to_date"), s.LastChecked is { } t ? Loc.T("updates.last_checked", t.ToLocalTime()) : ""),
+            _ => (Loc.T("updates.state_unknown"), Loc.T("updates.state_unknown_detail")),
         };
 
         Rows.Clear();
@@ -295,14 +302,14 @@ public sealed partial class UpdatesViewModel : ViewModelBase
             Release = r,
             Version = r.Version,
             Title = r.Title,
-            DateText = r.PublishedAt is { } d ? d.LocalDateTime.ToString("d MMM yyyy") : "",
-            Badge = current ? "Instalada" : newer ? "Más nueva" : "Anterior",
+            DateText = r.PublishedAt is { } d ? d.LocalDateTime.ToString("d MMM yyyy", Loc.Instance.Culture) : "",
+            Badge = current ? Loc.T("updates.badge_installed") : newer ? Loc.T("updates.badge_newer") : Loc.T("updates.badge_older"),
             BadgeTone = current ? "current" : newer ? "newer" : "older",
             IsPrerelease = r.Prerelease,
             Notes = notes,
             CanInstall = !current && asset is not null,
-            ActionText = newer ? "Instalar" : "Volver a esta",
-            Unavailable = !current && asset is null ? "Sin paquete para tu sistema" : "",
+            ActionText = newer ? Loc.T("updates.action_install") : Loc.T("updates.action_downgrade"),
+            Unavailable = !current && asset is null ? Loc.T("updates.no_package") : "",
         };
     }
 }

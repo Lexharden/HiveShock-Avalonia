@@ -10,7 +10,8 @@ public enum LogLevel
     Error,
 }
 
-public sealed record LogEntry(DateTime Timestamp, LogLevel Level, string Message)
+/// <param name="Activity">Lo que cuenta el panel de actividad de esta línea (traducible), si cuenta algo.</param>
+public sealed record LogEntry(DateTime Timestamp, LogLevel Level, string Message, ActivityEvent? Activity = null)
 {
     public string Formatted => $"{Timestamp:HH:mm:ss} [{Level.ToString().ToUpperInvariant()}] {Message}";
 }
@@ -96,11 +97,20 @@ public static class BridgeLog
         }
     }
 
-    public static void Info(string message) => Write(LogLevel.Info, message);
+    public static void Info(string message) => Write(LogLevel.Info, message, null);
 
-    public static void Warn(string message) => Write(LogLevel.Warn, message);
+    public static void Warn(string message) => Write(LogLevel.Warn, message, null);
 
-    public static void Error(string message) => Write(LogLevel.Error, message);
+    public static void Error(string message) => Write(LogLevel.Error, message, null);
+
+    /// <summary>Línea del registro (en español) que además se cuenta en el panel de actividad.</summary>
+    public static void Info(string message, ActivityEvent activity) => Write(LogLevel.Info, message, activity);
+
+    /// <inheritdoc cref="Info(string, ActivityEvent)"/>
+    public static void Warn(string message, ActivityEvent activity) => Write(LogLevel.Warn, message, activity);
+
+    /// <inheritdoc cref="Info(string, ActivityEvent)"/>
+    public static void Error(string message, ActivityEvent activity) => Write(LogLevel.Error, message, activity);
 
     public static void Close()
     {
@@ -111,9 +121,9 @@ public static class BridgeLog
         }
     }
 
-    private static void Write(LogLevel level, string message)
+    private static void Write(LogLevel level, string message, ActivityEvent? activity)
     {
-        var entry = new LogEntry(DateTime.Now, level, message);
+        var entry = new LogEntry(DateTime.Now, level, message, activity);
         var line = $"{entry.Timestamp:yyyy-MM-dd HH:mm:ss} [{level.ToString().ToUpperInvariant()}] {message}";
 
         try

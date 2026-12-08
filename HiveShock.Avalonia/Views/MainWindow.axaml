@@ -1,4 +1,5 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:HiveShock.Avalonia.ViewModels"
         xmlns:ctl="using:HiveShock.Avalonia.Views.Controls"
@@ -93,7 +94,7 @@
                 <Button Grid.Column="2" Classes="ghost" Margin="14,0,0,0" Padding="10,4" MinHeight="28"
                         HorizontalAlignment="Left" VerticalAlignment="Center"
                         Command="{Binding NavStudioCommand}"
-                        ToolTip.Tip="Perfil activo. Los regalos, comandos y metas que ves pertenecen a este perfil; las macros de teclas son de todos. Pulsa para cambiarlo en Inicio.">
+                        ToolTip.Tip="{i18n:Tr shell.perfil_activo_los_regalos_comandos}">
                     <StackPanel Classes="btnContent">
                         <ctl:Icon Data="{StaticResource Icon.Gamepad}" Foreground="{DynamicResource GoldTextBrush}" />
                         <TextBlock Text="{Binding ActiveProfileName}" FontSize="12" MaxWidth="260"
@@ -105,7 +106,7 @@
                     <Button Classes="ghost" Padding="10,4" MinHeight="28"
                             IsVisible="{Binding UpdateBadgeVisible}"
                             Command="{Binding NavUpdatesCommand}"
-                            ToolTip.Tip="Hay una versión nueva de HiveShock. Pulsa para verla e instalarla.">
+                            ToolTip.Tip="{i18n:Tr shell.hay_una_version_nueva_de}">
                         <StackPanel Classes="btnContent">
                             <ctl:Icon Data="{StaticResource Icon.Download}" Foreground="{DynamicResource GoldTextBrush}" />
                             <TextBlock Text="{Binding UpdateBadgeText}" FontSize="12"
@@ -116,7 +117,7 @@
                     <Button ctl:Tour.Key="titlebar.pause" Classes="ghost pauseBtn" Classes.paused="{Binding ViewerEffectsPaused}"
                             Padding="10,4" MinHeight="28"
                             Command="{Binding ToggleViewerEffectsPauseCommand}"
-                            ToolTip.Tip="Pausa de emergencia (Ctrl+Shift+P): los espectadores dejan de activar efectos en el juego. Se reanuda sola al reabrir HiveShock.">
+                            ToolTip.Tip="{i18n:Tr shell.pausa_de_emergencia_ctrl_shift}">
                         <StackPanel Classes="btnContent">
                             <Panel>
                                 <ctl:Icon Data="{StaticResource Icon.Pause}" IsVisible="{Binding !ViewerEffectsPaused}" />
@@ -128,36 +129,48 @@
 
                     <Border Width="1" Height="18" Margin="4,0" Background="{DynamicResource BorderBrush}" />
 
-                    <Button x:Name="PrefsButton" ctl:Tour.Key="titlebar.prefs" Classes="icon" ToolTip.Tip="Preferencias">
+                    <Button x:Name="PrefsButton" ctl:Tour.Key="titlebar.prefs" Classes="icon" ToolTip.Tip="{i18n:Tr shell.preferencias}">
                         <ctl:Icon Data="{StaticResource Icon.Sliders}" />
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
                                 <StackPanel Width="280" Spacing="14" Margin="6">
                                     <StackPanel Spacing="8">
-                                        <TextBlock Classes="overline" Text="TEMA" />
+                                        <TextBlock Classes="overline" Text="{i18n:Tr shell.tema}" />
                                         <ComboBox HorizontalAlignment="Stretch"
                                                   ItemsSource="{Binding ThemeOptions}"
                                                   SelectedItem="{Binding SelectedTheme}">
                                             <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:ThemeOption">
+                                                <DataTemplate x:DataType="i18n:LocalizedOption">
                                                     <TextBlock Text="{Binding Label}" />
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
                                     </StackPanel>
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="overline" Text="{i18n:Tr language.overline}" />
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding LanguageOptions}"
+                                                  SelectedItem="{Binding SelectedLanguage}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="i18n:LanguageInfo">
+                                                    <TextBlock Text="{Binding NativeName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
                                     <StackPanel Spacing="6">
-                                        <TextBlock Classes="overline" Text="AL CERRAR LA VENTANA (X)" />
+                                        <TextBlock Classes="overline" Text="{i18n:Tr shell.al_cerrar_la_ventana_x}" />
                                         <ToggleSwitch IsChecked="{Binding CloseToTray}"
-                                                      OnContent="Seguir en segundo plano" OffContent="Cerrar HiveShock" />
+                                                      OnContent="{i18n:Tr shell.seguir_en_segundo_plano}" OffContent="{i18n:Tr shell.cerrar_hiveshock}" />
                                         <TextBlock Classes="caption" FontSize="11"
-                                                   Text="En segundo plano el directo, los efectos y los overlays siguen funcionando. Vuelves desde el icono de la bandeja; para cerrar del todo, «Salir» en su menú." />
+                                                   Text="{i18n:Tr shell.en_segundo_plano_el_directo}" />
                                     </StackPanel>
                                     <Border Classes="divider" Margin="0" />
                                     <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                             Click="ReplayTutorial_Click">
                                         <StackPanel Classes="btnContent">
                                             <ctl:Icon Data="{StaticResource Icon.Help}" />
-                                            <TextBlock Text="Ver el tutorial otra vez" />
+                                            <TextBlock Text="{i18n:Tr shell.ver_el_tutorial_otra_vez}" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -166,7 +179,7 @@
                     </Button>
 
                     <ToggleButton ctl:Tour.Key="titlebar.activity" Classes="icon" IsChecked="{Binding ActivityPanelOpen}"
-                                  ToolTip.Tip="Actividad del directo (lo que está pasando)">
+                                  ToolTip.Tip="{i18n:Tr shell.actividad_del_directo_lo_que}">
                         <ctl:Icon Data="{StaticResource Icon.PanelRight}" />
                     </ToggleButton>
 
@@ -241,15 +254,15 @@
                     <!-- Secundarias -->
                     <StackPanel DockPanel.Dock="Bottom">
                         <Button ctl:Tour.Key="nav.help" Classes="nav" Classes.active="{Binding IsHelpNav}"
-                                Command="{Binding NavHelpCommand}" ToolTip.Tip="Ayuda (F1)">
+                                Command="{Binding NavHelpCommand}" ToolTip.Tip="{i18n:Tr shell.ayuda_f1}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <ctl:Icon Data="{StaticResource Icon.Help}" Width="42" />
-                                <TextBlock Text="Ayuda" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
+                                <TextBlock Text="{i18n:Tr common.ayuda}" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
                             </DockPanel>
                         </Button>
                         <Button Classes="nav" Classes.active="{Binding IsUpdatesNav}"
-                                Command="{Binding NavUpdatesCommand}" ToolTip.Tip="Actualizaciones">
+                                Command="{Binding NavUpdatesCommand}" ToolTip.Tip="{i18n:Tr common.actualizaciones}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <Panel Width="42">
@@ -258,33 +271,33 @@
                                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0"
                                              IsVisible="{Binding UpdateBadgeVisible}" />
                                 </Panel>
-                                <TextBlock Text="Actualizaciones" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
+                                <TextBlock Text="{i18n:Tr common.actualizaciones}" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
                             </DockPanel>
                         </Button>
                         <Button Classes="nav" Classes.active="{Binding IsAboutNav}"
-                                Command="{Binding NavAboutCommand}" ToolTip.Tip="Acerca de">
+                                Command="{Binding NavAboutCommand}" ToolTip.Tip="{i18n:Tr shell.acerca_de}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <ctl:Icon Data="{StaticResource Icon.Info}" Width="42" />
-                                <TextBlock Text="Acerca de" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
+                                <TextBlock Text="{i18n:Tr shell.acerca_de}" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
                             </DockPanel>
                         </Button>
                     </StackPanel>
 
                     <!-- Principales -->
                     <StackPanel>
-                        <TextBlock Classes="navGroup" Text="DIRECTO" IsVisible="{Binding NavExpanded}" />
+                        <TextBlock Classes="navGroup" Text="{i18n:Tr shell.directo}" IsVisible="{Binding NavExpanded}" />
                         <Border Height="14" IsVisible="{Binding NavCollapsed}" />
                         <Button Classes="nav" Classes.active="{Binding IsStudioNav}"
-                                Command="{Binding NavStudioCommand}" ToolTip.Tip="Inicio (Ctrl+1)">
+                                Command="{Binding NavStudioCommand}" ToolTip.Tip="{i18n:Tr shell.inicio_ctrl_1}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <ctl:Icon Data="{StaticResource Icon.Home}" Width="42" />
-                                <TextBlock Text="Inicio" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
+                                <TextBlock Text="{i18n:Tr common.inicio}" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
                             </DockPanel>
                         </Button>
                         <Button Classes="nav" Classes.active="{Binding IsTikTokNav}"
-                                Command="{Binding NavTikTokCommand}" ToolTip.Tip="TikTok (Ctrl+2)">
+                                Command="{Binding NavTikTokCommand}" ToolTip.Tip="{i18n:Tr shell.tiktok_ctrl_2}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <ctl:Icon Data="{StaticResource Icon.TikTok}" Width="42" />
@@ -292,7 +305,7 @@
                             </DockPanel>
                         </Button>
                         <Button Classes="nav" Classes.active="{Binding IsTwitchNav}"
-                                Command="{Binding NavTwitchCommand}" ToolTip.Tip="Twitch (Ctrl+3)">
+                                Command="{Binding NavTwitchCommand}" ToolTip.Tip="{i18n:Tr shell.twitch_ctrl_3}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <ctl:Icon Data="{StaticResource Icon.Twitch}" Width="42" />
@@ -300,23 +313,23 @@
                             </DockPanel>
                         </Button>
 
-                        <TextBlock Classes="navGroup" Text="HERRAMIENTAS" IsVisible="{Binding NavExpanded}" />
+                        <TextBlock Classes="navGroup" Text="{i18n:Tr shell.herramientas}" IsVisible="{Binding NavExpanded}" />
                         <Border Height="1" Margin="14,10" Background="{DynamicResource BorderBrush}"
                                 IsVisible="{Binding NavCollapsed}" />
                         <Button Classes="nav" Classes.active="{Binding IsModerationNav}"
-                                Command="{Binding NavModerationCommand}" ToolTip.Tip="Moderación (Ctrl+4)">
+                                Command="{Binding NavModerationCommand}" ToolTip.Tip="{i18n:Tr shell.moderacion_ctrl_4}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <ctl:Icon Data="{StaticResource Icon.Shield}" Width="42" />
-                                <TextBlock Text="Moderación" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
+                                <TextBlock Text="{i18n:Tr common.moderacion}" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
                             </DockPanel>
                         </Button>
                         <Button Classes="nav" Classes.active="{Binding IsKeyMacrosNav}"
-                                Command="{Binding NavKeyMacrosCommand}" ToolTip.Tip="Teclas (Ctrl+5)">
+                                Command="{Binding NavKeyMacrosCommand}" ToolTip.Tip="{i18n:Tr shell.teclas_ctrl_5}">
                             <DockPanel>
                                 <Border Classes="navIndicator" />
                                 <ctl:Icon Data="{StaticResource Icon.Keyboard}" Width="42" />
-                                <TextBlock Text="Teclas" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
+                                <TextBlock Text="{i18n:Tr common.teclas}" VerticalAlignment="Center" IsVisible="{Binding NavExpanded}" />
                             </DockPanel>
                         </Button>
                     </StackPanel>
@@ -333,21 +346,21 @@
                         <Border DockPanel.Dock="Top" Classes="paneHeader" Padding="14,6,8,6" MinHeight="44">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Classes="bar" Spacing="2">
-                                    <Button Classes="icon" Command="{Binding ClearActivityCommand}" ToolTip.Tip="Limpiar">
+                                    <Button Classes="icon" Command="{Binding ClearActivityCommand}" ToolTip.Tip="{i18n:Tr shell.limpiar}">
                                         <ctl:Icon Data="{StaticResource Icon.Trash}" Size="16" />
                                     </Button>
-                                    <Button Classes="icon" Command="{Binding ToggleActivityPanelCommand}" ToolTip.Tip="Cerrar panel">
+                                    <Button Classes="icon" Command="{Binding ToggleActivityPanelCommand}" ToolTip.Tip="{i18n:Tr shell.cerrar_panel}">
                                         <ctl:Icon Data="{StaticResource Icon.Close}" Size="16" />
                                     </Button>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                     <ctl:Icon Data="{StaticResource Icon.Activity}" Size="16"
                                               Foreground="{DynamicResource GoldTextBrush}" />
-                                    <TextBlock Classes="h2" FontSize="13" Text="Qué está pasando" />
+                                    <TextBlock Classes="h2" FontSize="13" Text="{i18n:Tr shell.que_esta_pasando}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
-                        <Expander DockPanel.Dock="Bottom" Header="Registro técnico" Margin="8"
+                        <Expander DockPanel.Dock="Bottom" Header="{i18n:Tr shell.registro_tecnico}" Margin="8"
                                   IsExpanded="{Binding DetailLogOpen}">
                             <TextBox Classes="mono" Height="200" FontSize="11"
                                      Text="{Binding DetailLogText, Mode=OneWay}" IsReadOnly="True"
@@ -381,7 +394,7 @@
                         CornerRadius="8" Background="{DynamicResource DangerBrush}"
                         IsVisible="{Binding SystemFx.IsCounting}">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="Cancelar" Margin="12,0,0,0" VerticalAlignment="Center"
+                        <Button DockPanel.Dock="Right" Content="{i18n:Tr shell.cancelar}" Margin="12,0,0,0" VerticalAlignment="Center"
                                 Command="{Binding SystemFx.CancelRestartCommand}" />
                         <ctl:Icon DockPanel.Dock="Left" Data="{StaticResource Icon.Warning}" Foreground="White"
                                   Margin="0,0,10,0" VerticalAlignment="Center" />
@@ -401,13 +414,13 @@
                                   Foreground="{DynamicResource MutedBrush}" />
                         <TextBlock Text="{Binding Message}" VerticalAlignment="Center" MaxWidth="420"
                                    TextTrimming="CharacterEllipsis" />
-                        <Button Classes="ghost" Command="{Binding UndoCommand}" ToolTip.Tip="Deshacer (Ctrl+Z)">
+                        <Button Classes="ghost" Command="{Binding UndoCommand}" ToolTip.Tip="{i18n:Tr shell.deshacer_ctrl_z}">
                             <StackPanel Classes="btnContent">
                                 <ctl:Icon Data="{StaticResource Icon.Undo}" Size="16" />
-                                <TextBlock Text="Deshacer" FontWeight="SemiBold" />
+                                <TextBlock Text="{i18n:Tr shell.deshacer}" FontWeight="SemiBold" />
                             </StackPanel>
                         </Button>
-                        <Button Classes="icon" Command="{Binding DismissCommand}" ToolTip.Tip="Cerrar">
+                        <Button Classes="icon" Command="{Binding DismissCommand}" ToolTip.Tip="{i18n:Tr shell.cerrar}">
                             <ctl:Icon Data="{StaticResource Icon.Close}" Size="14" />
                         </Button>
                     </StackPanel>
@@ -421,7 +434,7 @@
                     <Button Classes="ghost" Padding="0" MinHeight="0" HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Left" Background="Transparent"
                             Command="{Binding ToggleActivityPanelCommand}"
-                            ToolTip.Tip="Abrir el panel de actividad">
+                            ToolTip.Tip="{i18n:Tr shell.abrir_el_panel_de_actividad}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <ctl:Icon Data="{StaticResource Icon.Activity}" Size="14"
                                       Foreground="{DynamicResource FaintBrush}" />

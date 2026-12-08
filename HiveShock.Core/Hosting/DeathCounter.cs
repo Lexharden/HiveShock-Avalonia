@@ -1,5 +1,6 @@
 using HiveShock.Configuration;
 using HiveShock.Logging;
+using HiveShock.Localization;
 
 namespace HiveShock.Hosting;
 
@@ -18,7 +19,7 @@ public sealed class DeathCounter
     public int StartingValue { get; private set; }
     public int Value { get; private set; }
 
-    public string Title => Mode == DeathCounterMode.Lives ? "Vidas" : "Muertes";
+    public string Title => OverlayTitles.Counter(Mode == DeathCounterMode.Lives);
 
     public event EventHandler? Changed;
 
@@ -71,12 +72,12 @@ public sealed class DeathCounter
         if (Mode == DeathCounterMode.Lives)
         {
             Value = Math.Max(0, Value - 1);
-            BridgeLog.Info($"Muerte → quedan {Value} vidas");
+            BridgeLog.Info($"Muerte → quedan {Value} vidas", Activity.Of(Activity.DeathLives, Value));
         }
         else
         {
             Value++;
-            BridgeLog.Info($"Muerte → total {Value}");
+            BridgeLog.Info($"Muerte → total {Value}", Activity.Of(Activity.DeathCount, Value));
         }
 
         Changed?.Invoke(this, EventArgs.Empty);

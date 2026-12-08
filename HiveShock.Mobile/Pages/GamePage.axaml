@@ -1,17 +1,18 @@
 <ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:i18n="using:HiveShock.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HiveShock.Mobile.ViewModels"
              xmlns:ctl="using:HiveShock.Mobile.Controls"
              x:Class="HiveShock.Mobile.Pages.GamePage"
              x:DataType="vm:MainViewModel"
-             Header="Juego">
+             Header="{i18n:Tr studio.game}">
     <ScrollViewer>
         <StackPanel Margin="16,12,16,32">
 
             <!-- Qué juego -->
-            <TextBlock Classes="overline" Text="JUEGO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.game.juego}" />
             <Border Classes="callout warn" IsVisible="{Binding IsRunning}">
-                <TextBlock Classes="body" Text="Detén el directo para cambiar de juego." />
+                <TextBlock Classes="body" Text="{i18n:Tr mobile.game.deten_el_directo_para_cambiar}" />
             </Border>
             <ItemsControl ItemsSource="{Binding Profiles}">
                 <ItemsControl.ItemTemplate>
@@ -46,34 +47,34 @@
             </ItemsControl>
 
             <!-- Dónde está el juego -->
-            <TextBlock Classes="overline" Text="DÓNDE ESTÁ EL JUEGO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.game.donde_esta_el_juego}" />
             <Border Classes="card">
                 <StackPanel Spacing="10">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <TextBox Text="{Binding GameHost}" PlaceholderText="127.0.0.1" IsEnabled="{Binding CanEdit}" />
-                        <Button Grid.Column="1" Content="Este teléfono" Command="{Binding UseThisPhoneCommand}"
+                        <Button Grid.Column="1" Content="{i18n:Tr mobile.game.este_telefono}" Command="{Binding UseThisPhoneCommand}"
                                 IsEnabled="{Binding CanEdit}" IsVisible="{Binding !HostIsLocal}" />
                     </Grid>
                     <TextBlock Classes="caption" IsVisible="{Binding HostIsLocal}"
-                               Text="El juego corre en este mismo teléfono." />
+                               Text="{i18n:Tr mobile.game.el_juego_corre_en_este}" />
                     <TextBlock Classes="caption" IsVisible="{Binding !HostIsLocal}"
-                               Text="El juego corre en otro equipo de tu red. Ese equipo debe aceptar conexiones de la red (escuchar en 0.0.0.0), no solo de sí mismo." />
+                               Text="{i18n:Tr mobile.game.el_juego_corre_en_otro}" />
                 </StackPanel>
             </Border>
 
             <!-- Contador -->
             <StackPanel IsVisible="{Binding SupportsCounter}">
-                <TextBlock Classes="overline" Text="CONTADOR" />
+                <TextBlock Classes="overline" Text="{i18n:Tr mobile.game.contador}" />
                 <Border Classes="card">
                     <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton Classes="seg" GroupName="CounterMode" Content="Muertes" IsChecked="{Binding !CounterLives}" />
-                            <RadioButton Classes="seg" GroupName="CounterMode" Content="Vidas" IsChecked="{Binding CounterLives}" />
+                            <RadioButton Classes="seg" GroupName="CounterMode" Content="{i18n:Tr overlay_title.deaths}" IsChecked="{Binding !CounterLives}" />
+                            <RadioButton Classes="seg" GroupName="CounterMode" Content="{i18n:Tr overlay_title.lives}" IsChecked="{Binding CounterLives}" />
                         </StackPanel>
-                        <TextBlock Classes="caption" IsVisible="{Binding !CounterLives}" Text="Suma una con cada muerte en el juego." />
-                        <TextBlock Classes="caption" IsVisible="{Binding CounterLives}" Text="Empieza en un número y baja con cada muerte." />
+                        <TextBlock Classes="caption" IsVisible="{Binding !CounterLives}" Text="{i18n:Tr mobile.game.suma_una_con_cada_muerte}" />
+                        <TextBlock Classes="caption" IsVisible="{Binding CounterLives}" Text="{i18n:Tr mobile.game.empieza_en_un_numero_y}" />
                         <Grid ColumnDefinitions="Auto,100" ColumnSpacing="10">
-                            <TextBlock Text="Empieza en" VerticalAlignment="Center" />
+                            <TextBlock Text="{i18n:Tr studio.empieza_en}" VerticalAlignment="Center" />
                             <TextBox Grid.Column="1" Text="{Binding CounterStartText}" TextInputOptions.ContentType="Digits"
                                      HorizontalContentAlignment="Center" />
                         </Grid>
@@ -81,7 +82,7 @@
                             <Button DockPanel.Dock="Right" Command="{Binding CounterResetCommand}">
                                 <StackPanel Classes="btn">
                                     <ctl:Icon Data="{StaticResource Icon.Undo}" />
-                                    <TextBlock Text="Reiniciar" />
+                                    <TextBlock Text="{i18n:Tr mobile.game.reiniciar}" />
                                 </StackPanel>
                             </Button>
                             <StackPanel VerticalAlignment="Center">
@@ -95,14 +96,14 @@
 
             <!-- Acciones del juego -->
             <StackPanel IsVisible="{Binding HasGameActions}">
-                <TextBlock Classes="overline" Text="ACCIONES" />
+                <TextBlock Classes="overline" Text="{i18n:Tr mobile.game.acciones}" />
                 <Border Classes="card">
                     <StackPanel Spacing="10">
                         <Button IsVisible="{Binding SupportsRescue}" Command="{Binding RescueCommand}"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                             <StackPanel Classes="btn">
                                 <ctl:Icon Data="{StaticResource Icon.Shield}" />
-                                <TextBlock Text="Rescatar (sacar de un atasco)" />
+                                <TextBlock Text="{i18n:Tr mobile.game.rescatar_sacar_de_un_atasco}" />
                             </StackPanel>
                         </Button>
                         <StackPanel IsVisible="{Binding SupportsDeleteSave}" Spacing="8">
@@ -110,16 +111,16 @@
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                                 <StackPanel Classes="btn">
                                     <ctl:Icon Data="{StaticResource Icon.Trash}" />
-                                    <TextBlock Text="Borrar la partida" />
+                                    <TextBlock Text="{i18n:Tr mobile.game.borrar_la_partida}" />
                                 </StackPanel>
                             </Button>
                             <Border Classes="callout danger" IsVisible="{Binding ConfirmingDeleteSave}">
                                 <StackPanel Spacing="10">
-                                    <TextBlock Classes="body" Text="Esto borra la partida en el juego y no se puede deshacer. ¿Seguro?" />
+                                    <TextBlock Classes="body" Text="{i18n:Tr mobile.game.esto_borra_la_partida_en}" />
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                        <Button Content="Cancelar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        <Button Content="{i18n:Tr common.cancel}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                                 Command="{Binding CancelDeleteSaveCommand}" />
-                                        <Button Grid.Column="1" Classes="danger" Content="Sí, borrar" HorizontalAlignment="Stretch"
+                                        <Button Grid.Column="1" Classes="danger" Content="{i18n:Tr mobile.common.si_borrar}" HorizontalAlignment="Stretch"
                                                 HorizontalContentAlignment="Center" Command="{Binding DeleteSaveCommand}" />
                                     </Grid>
                                 </StackPanel>
@@ -130,7 +131,7 @@
             </StackPanel>
 
             <!-- Avanzado -->
-            <TextBlock Classes="overline" Text="AVANZADO" />
+            <TextBlock Classes="overline" Text="{i18n:Tr mobile.game.avanzado}" />
             <Button Classes="row" Click="OnOpenProfileEditor">
                 <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
                     <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource CardAltBrush}">
@@ -138,8 +139,8 @@
                                   Foreground="{DynamicResource MutedBrush}" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Perfil y efectos del juego" FontWeight="SemiBold" FontSize="15" />
-                        <TextBlock Classes="caption" Text="Copias propias, puertos, efectos e importar o exportar." />
+                        <TextBlock Text="{i18n:Tr mobile.game.perfil_y_efectos_del_juego}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Classes="caption" Text="{i18n:Tr mobile.game.copias_propias_puertos_efectos_e}" />
                     </StackPanel>
                     <ctl:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="18"
                               Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" />
