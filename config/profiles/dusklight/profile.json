@@ -89,7 +89,9 @@
     "darknut": "Enemigo — Darknut",
     "puppet_zelda": "Enemigo — Puppet Zelda",
     "freezard": "Enemigo — Freezard",
-    "leever": "Enemigo — Leever"
+    "leever": "Enemigo — Leever",
+    "instakill": "Muerte instantánea",
+    "kill": "Muerte"
   },
   "helpNotes": "Entra en una partida y activa el puente en Mods."
 }

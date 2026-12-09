@@ -29,6 +29,12 @@
     "spawn_hunter": "Enemigo elite — Hunter",
     "spawn_nemesis": "Jefe — Nemesis",
     "spawn_random_enemy": "Enemigo — Aleatorio",
-    "spawn_boss": "Jefe — Nemesis reforzado"
+    "spawn_boss": "Jefe — Nemesis reforzado",
+    "heal": "Ayuda — Curar",
+    "full_heal": "Ayuda — Vida completa",
+    "invincible": "Ayuda — Invencible",
+    "damage": "Ataque — Daño (nunca mata; deja 1)",
+    "insta_kill": "Mortal — Muerte instantánea",
+    "one_hit_kill": "Mortal — Un golpe mata"
   }
 }

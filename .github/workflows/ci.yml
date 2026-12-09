@@ -42,6 +42,30 @@ jobs:
       - name: Test
         run: dotnet test HiveShock.Tests/HiveShock.Tests.csproj -c Release
 
+  profiles:
+    # Los perfiles deben cumplir el formato del SDK antes de publicarse. El SDK vive solo en el repo público
+    # Lexharden/HiveShock (carpeta sdk/), que tiene su propio CI para los ejemplos; aquí solo se usa su herramienta.
+    name: Perfiles (SDK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/checkout@v6
+        with:
+          repository: Lexharden/HiveShock
+          path: public
+          sparse-checkout: sdk
+
+      - name: hiveshock.py check + esquemas
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/pip" install --quiet jsonschema
+          for dir in config/profiles/*/; do
+            echo "::group::${dir}"
+            "${RUNNER_TEMP}/venv/bin/python" public/sdk/tools/hiveshock.py check "${dir}"
+            echo "::endgroup::"
+          done
+
   android:
     name: Build (Android)
     runs-on: ubuntu-latest

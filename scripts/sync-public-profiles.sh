@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Copia los datos públicos de los perfiles (effects.json y profile.json de config/profiles/*) a la carpeta profiles/
-# del repo de descargas. La web los lee de ahí (número de efectos de cada juego), porque el repo del código es privado.
-# No son código: son los mismos archivos que viajan dentro de cada zip de la app.
+# Copia los perfiles de config/profiles/* (profile.json, effects.json, gifts.json) a profiles/ del repo de descargas.
+# La web los lee de ahí (número de efectos de cada juego) y el SDK los usa de ejemplo. Son los mismos archivos de cada
+# zip. El SDK vive solo en ese repo público (carpeta sdk/): este script no lo toca.
 #
 #   ./scripts/sync-public-profiles.sh <owner/repo> [versión]
 #
@@ -20,9 +20,9 @@ rm -rf "${WORK}/repo/profiles"
 mkdir -p "${WORK}/repo/profiles"
 for dir in "${ROOT}"/config/profiles/*/; do
   name="$(basename "${dir}")"
-  [[ -f "${dir}effects.json" && -f "${dir}profile.json" ]] || continue
+  [[ -f "${dir}effects.json" && -f "${dir}profile.json" && -f "${dir}gifts.json" ]] || continue
   mkdir -p "${WORK}/repo/profiles/${name}"
-  cp "${dir}effects.json" "${dir}profile.json" "${WORK}/repo/profiles/${name}/"
+  cp "${dir}profile.json" "${dir}effects.json" "${dir}gifts.json" "${WORK}/repo/profiles/${name}/"
 done
 
 cd "${WORK}/repo"
