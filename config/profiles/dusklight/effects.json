@@ -96,6 +96,21 @@
   "iron_boots_off": { "action": "iron_boots_off" },
   "summon_epona": { "action": "summon_epona" },
   "dismount_horse": { "action": "dismount_horse" },
+  "link_tiny": {
+    "action": "link_tiny",
+    "duration": 30,
+    "_params": {
+      "duration": { "label": "Duración", "unit": "seconds", "scale": 1, "min": 5, "max": 300, "step": 5 }
+    }
+  },
+  "link_giant": {
+    "action": "link_giant",
+    "duration": 30,
+    "_params": {
+      "duration": { "label": "Duración", "unit": "seconds", "scale": 1, "min": 5, "max": 300, "step": 5 }
+    }
+  },
+  "link_size_reset": { "action": "link_size_reset" },
   "spawn_bomb": { "action": "spawn_bomb" },
   "spawn_bombchu": { "action": "spawn_bombchu" },
   "spawn_rupee": { "action": "spawn_rupee" },
