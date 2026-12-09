@@ -16,6 +16,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 * **Resident Evil 3** y **Dusklight**: los efectos de curar, daño, invencible, muerte y «un golpe mata» ya tienen nombre (y se traducen) en vez de salir como `insta kill` o `one hit kill`.
 * **Banjo-Kazooie** y **Majora's Mask**: en el empujón y el lanzamiento, «Hacer daño» ya no sale como un deslizador de 0 a 100. Era un sí/no; el efecto sigue haciendo lo mismo que antes.
 
+## [3.9.1] - 2026-12-09
+
+### Arreglos
+* Los efectos nuevos de Dusklight (tamaño de Link) y Longshot (velocidad de Link) ya tienen su traducción al inglés y al portugués. La 3.9.0 no pasó la prueba de textos de los perfiles en el CI.
+
 ## [3.9.0] - 2026-12-09
 
 ### Perfiles
