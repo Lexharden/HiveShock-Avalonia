@@ -340,10 +340,62 @@
   },
   "rupees": {
     "action": "rupees",
-    "value": 10
+    "value": 10,
+    "_params": {
+      "value": {
+        "label": "Rupias (negativo quita)",
+        "unit": "rupees",
+        "scale": 1,
+        "min": -1000,
+        "max": 1000,
+        "step": 10
+      }
+    }
   },
   "age": {
     "action": "age"
+  },
+  "slow": {
+    "action": "slow",
+    "value": 15,
+    "_params": {
+      "value": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "super_slow": {
+    "action": "super_slow",
+    "value": 15,
+    "_params": {
+      "value": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
+  },
+  "fast": {
+    "action": "fast",
+    "value": 15,
+    "_params": {
+      "value": {
+        "label": "Segundos",
+        "unit": "seconds",
+        "scale": 1,
+        "min": 1,
+        "max": 120,
+        "step": 1
+      }
+    }
   },
   "warp_to": {
     "action": "warp_to",
