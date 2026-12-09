@@ -4,6 +4,11 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.9.1] - 2026-12-09
+
+### Arreglos
+* Los efectos nuevos de Dusklight (tamaño de Link) y Longshot (velocidad de Link) ya tienen su traducción al inglés y al portugués. La 3.9.0 no pasó la prueba de textos de los perfiles en el CI.
+
 ## [3.9.0] - 2026-12-09
 
 ### Perfiles
