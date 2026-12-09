@@ -4,6 +4,13 @@ Cambios relevantes de HiveShock. El versionado se encuentra en `Directory.Build.
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-09
+
+### Perfiles
+* **Dusklight:** nuevos efectos de tamaño de Link, `link_tiny` (diminuto) y `link_giant` (gigante), con duración configurable, y `link_size_reset`. Requieren el mod HiveShock 1.4.0 para Dusklight.
+* **Longshot:** nuevos efectos de velocidad de Link con duración en segundos (`slow`, `super_slow`, `fast`) y el efecto de rupias admite valores negativos para quitar.
+* **Hookshot:** eliminado el perfil.
+
 ## [3.8.1] - 2026-12-07
 
 ### Android
